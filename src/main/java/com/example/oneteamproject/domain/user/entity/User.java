@@ -57,9 +57,8 @@ public class User {
     private SkinType skinType;
 
     @Column(nullable = false)
-    @ColumnDefault("'ACTIVE'") // 기본값 설정, @DynamicInsert(DTO에서 값이 null일 때 DB의 DEFAULT 값을 적용)과 함께 사용
     @Enumerated(EnumType.STRING)
-    private UserStatus userStatus;
+    private UserStatus userStatus = UserStatus.ACTIVE;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -75,8 +74,6 @@ public class User {
         this.gender = gender;
         this.skinType = skinType;
         this.userRole = userRole;
-        this.userStatus = UserStatus.ACTIVE; // 기본 상태
-        this.loginAttempts = 0;
     }
 
 }
