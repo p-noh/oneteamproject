@@ -9,7 +9,7 @@ import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.ColumnDefault;
+
 
 import java.time.LocalDate;
 
@@ -43,8 +43,7 @@ public class User {
     private String profileImage;
 
     @Column(nullable = false)
-    @ColumnDefault("0")
-    private int loginAttempts;
+    private int loginAttempts = 0;
 
     private LocalDate lastLoginDate;
 
