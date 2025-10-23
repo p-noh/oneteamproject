@@ -5,6 +5,5 @@ public enum SkinType {
     OILY,
     COMBINATION,
     NORMAL,
-    SENSITIVE,
-    NONE
+    SENSITIVE
 }
