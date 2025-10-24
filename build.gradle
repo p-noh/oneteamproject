@@ -44,6 +44,7 @@ dependencies {
 
     // 2. Lombok + MapStruct 연동 (Lombok이 먼저 실행되도록 보장)
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
 }
 
 tasks.named('test') {
