@@ -1,0 +1,78 @@
+package com.example.oneteamproject.domain.user.entity;
+
+
+import com.example.oneteamproject.domain.user.Gender;
+import com.example.oneteamproject.domain.user.SkinType;
+import com.example.oneteamproject.domain.user.UserRole;
+import com.example.oneteamproject.domain.user.UserStatus;
+import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+
+import java.time.LocalDate;
+
+
+@Getter
+@NoArgsConstructor
+@Table(name = "users")
+@Entity
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long userId;
+
+    @Column(nullable = false, length = 30)
+    private String userName;
+
+    @Column(nullable = false, unique = true, length = 30)
+    private String nickName;
+
+    @Column(nullable = false, unique = true, length = 100)
+    private String email;
+
+    @Column(nullable = false, length = 255)
+    private String password;
+
+    @Column
+    private LocalDate birthDate;
+
+    @Column(length = 255)
+    private String profileImage;
+
+    @Column(nullable = false)
+    private int loginAttempts = 0;
+
+    private LocalDate lastLoginDate;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private SkinType skinType;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserStatus userStatus = UserStatus.ACTIVE;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserRole userRole; // Todo :열거 세부 구현은 아직 안함(파일만 생성)
+
+    @Builder // 빌더
+    public User(String userName, String nickName, String email, String password, LocalDate birthDate, Gender gender, SkinType skinType, UserRole userRole) {
+        this.userName = userName;
+        this.nickName = nickName;
+        this.email = email;
+        this.password = password;
+        this.birthDate = birthDate;
+        this.gender = gender;
+        this.skinType = skinType;
+        this.userRole = userRole;
+    }
+
+}
