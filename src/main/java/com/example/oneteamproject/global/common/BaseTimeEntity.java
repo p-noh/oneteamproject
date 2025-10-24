@@ -27,4 +27,12 @@ public class BaseTimeEntity {
      * 삭제는 수동으로 넣어줘야 함.(Auditing이 자동으로 못 함)
      */
     private LocalDateTime deletedAt;
+
+    public void delete(){
+        deletedAt = LocalDateTime.now();
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
 }
