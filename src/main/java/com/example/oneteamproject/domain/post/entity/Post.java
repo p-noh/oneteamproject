@@ -15,16 +15,18 @@ import java.util.List;
 @Table(name = "posts")
 @Getter
 @Setter
-@Filter(name ="deleteFilter", condition = "is_deleted = :isDeleted")
 public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
     private Long postId;
 
+    @Setter(AccessLevel.NONE)
     @Column(nullable = false)
     private Long userId;
 
+    @Setter(AccessLevel.NONE)
     @Column(nullable = false)
     private Long boardId;
 
@@ -43,14 +45,13 @@ public class Post {
     @Column(nullable = false)
     private Integer rating;
 
+    @Setter(AccessLevel.NONE)
     private LocalDateTime createdAt;   //공통 엔티티로    //간다면 extends 해줘야함
 
     private LocalDateTime updatedAt;   //공통
 
+    @Setter(AccessLevel.NONE)
     private LocalDateTime deletedAt;   //공통
-
-    @Column(nullable = false)
-    private Boolean isDeleted = false;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true) //orphanRemoval 게시글 삭제시 댓글도 삭제
     private List<Comment> comments=new ArrayList<>();
