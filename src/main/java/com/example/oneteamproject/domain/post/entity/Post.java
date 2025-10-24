@@ -20,7 +20,7 @@ public class Post {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
-    private Long postId;
+    private Long id;
 
     @Setter(AccessLevel.NONE)
     @Column(nullable = false)
