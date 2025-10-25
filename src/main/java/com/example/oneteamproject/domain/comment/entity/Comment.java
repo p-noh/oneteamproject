@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long commentid;
+    private Long commentId;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String commentContent;
@@ -27,15 +27,22 @@ public class Comment {
 
     private LocalDateTime deletedAt;
 
-    @Column(nullable = false)
-    private Boolean isDeleted = false;
-
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "userId")
+    @JoinColumn(nullable = false, name = "user_Id")
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "postId")
+    @JoinColumn(nullable = false, name = "post_Id")
     private Post post;
+
+    public void setPost(Post post) {
+        this.post = post;
+        if (post != null && !post.getComments().contains(this)) {
+            post.getComments().add(this);
+        }
+    }
+    public void softDelete(){
+        this.deletedAt= LocalDateTime.now();
+    }
 }

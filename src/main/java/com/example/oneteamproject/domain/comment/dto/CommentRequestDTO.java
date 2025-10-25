@@ -7,6 +7,6 @@ import lombok.Setter;
 @Setter
 public class CommentRequestDTO {
 
-    private Long id;
+    private Long postId;
     private String commentContent;
 }
