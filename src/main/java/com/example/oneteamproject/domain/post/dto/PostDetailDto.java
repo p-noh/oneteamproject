@@ -2,14 +2,15 @@ package com.example.oneteamproject.domain.post.dto;
 
 import com.example.oneteamproject.domain.comment.dto.CommentDto;
 import com.example.oneteamproject.domain.user.SkinType;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PostDetailDto {
 
     private Long id;

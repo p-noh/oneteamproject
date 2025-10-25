@@ -15,9 +15,6 @@ public class PostImage {
     private Long id;
 
     @Column(nullable = false)
-    private Long postId;
-
-    @Column(nullable = false)
     private String filePath;
 
     @Column(nullable = false)

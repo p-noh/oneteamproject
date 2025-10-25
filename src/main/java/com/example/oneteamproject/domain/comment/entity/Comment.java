@@ -2,6 +2,7 @@ package com.example.oneteamproject.domain.comment.entity;
 
 import com.example.oneteamproject.domain.post.entity.Post;
 
+import com.example.oneteamproject.domain.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long commentId;
+    private Long Id;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String commentContent;

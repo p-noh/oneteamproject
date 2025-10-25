@@ -34,7 +34,7 @@ public class Post {
     private String title;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String postContent;
+    private String content;
 
     @Column(nullable = false, length = 100)
     private String productName;
