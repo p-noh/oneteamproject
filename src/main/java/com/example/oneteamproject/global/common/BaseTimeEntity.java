@@ -24,7 +24,7 @@ public class BaseTimeEntity {
     private LocalDateTime updatedAt;
 
     /**
-     * 삭제는 수동으로 넣어줘야 함.(Auditing이 자동으로 못 함)
+     * 삭제는 수동으로 delete()호출해야 함.
      */
     private LocalDateTime deletedAt;
 

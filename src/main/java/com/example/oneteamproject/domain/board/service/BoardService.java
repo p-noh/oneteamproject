@@ -52,7 +52,6 @@ public class BoardService {
         }
         board.update(boardRequestDTO.getBoardName());
         return boardMapper.toDto(board);
-
     }
 
     // DELETE

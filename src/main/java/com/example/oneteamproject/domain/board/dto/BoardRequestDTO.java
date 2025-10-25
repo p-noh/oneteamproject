@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class BoardRequestDTO {
     @NotBlank(message = "게시판 이름은 필수입니다.")
-    private String title;
+    private String boardName;
 }
