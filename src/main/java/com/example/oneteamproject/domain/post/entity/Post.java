@@ -15,16 +15,18 @@ import java.util.List;
 @Table(name = "posts")
 @Getter
 @Setter
-@Filter(name ="deleteFilter", condition = "is_deleted = :isDeleted")
 public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long postId;
+    @Setter(AccessLevel.NONE)
+    private Long id;
 
+    @Setter(AccessLevel.NONE)
     @Column(nullable = false)
     private Long userId;
 
+    @Setter(AccessLevel.NONE)
     @Column(nullable = false)
     private Long boardId;
 
@@ -43,16 +45,72 @@ public class Post {
     @Column(nullable = false)
     private Integer rating;
 
+    @Setter(AccessLevel.NONE)
     private LocalDateTime createdAt;   //공통 엔티티로    //간다면 extends 해줘야함
 
     private LocalDateTime updatedAt;   //공통
 
-    private LocalDateTime deletedAt;   //공통
-
-    @Column(nullable = false)
-    private Boolean isDeleted = false;
+    @Setter(AccessLevel.NONE)
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true) //orphanRemoval 게시글 삭제시 댓글도 삭제
-    private List<Comment> comments=new ArrayList<>();
+    private List<Comment> comments = new ArrayList<>();
+
+    public void addComment(Comment comment) {
+        comments.add(comment);       // 게시글 컬렉션에 추가
+        comment.setPost(this);       // 댓글에 게시글 정보 세팅
+    }
+    /*
+    public void removeComment(Comment comment) {
+        comments.remove(comment);
+        comment.setPost(null);       // 댓글에서 게시글 참조 제거
+    }
+    */
+    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL, orphanRemoval = true) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
+    private List<PostImage> images = new ArrayList<>();
+
+    public void addImage(PostImage image) {
+        images.add(image);
+        image.setPost(this);
+    }
+
+    public void softDelete(){   //실제 delete 아니고 update다 !
+        this.deletedAt= LocalDateTime.now();
+    }
+
 
 }
+
+/*
+클라이언트
+이권  1~10번 게시글 작성자
+길동 11~20번 게시글 작성자
+                                                    //Principal 로그인한 사용자를 가져오는 키워드
+@DeleteMapping("/{id}")                           //로그인한 사용자의 정보 CustomUserDetails 에서 튀어나온다
+public void softDeleteUser(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails user) {
+    service.softDeleteUser(id, user.getId()); user.getRole()   //user.getId() 자리에 user넣으면 다음 96번 으로
+}
+
+Service
+@Transactional
+public void softDeleteUser(Long id, Long userId) {   //CustomUserDetails user 102번 userId에 user 가들어가면서 111번 주석 구간으로 이동
+    //1. 게시글 조회
+    Post post = postRepository.findById(id).
+        //orE 이거 완성시켜
+
+    //2. 작성자 확인
+    validateAuthor(post, userId);  //userId가 if 문에서 조건이 맞지 않으면 3.softDelete 구간 전부 사라지고 throw 발동
+
+    //3. softDelete
+    //post.setDeleteAt(LocalDateTime.now()); //아래 주석과 같은 결과 방법은 두가지
+    post.softDelete();
+    postRepository.save(post);
+}
+
+private void validateAuthor(Post post, Long userId){
+    //if(!post.getUserId().equals(userId) &&  user.getRole().equals("ROLE_ADMIN")){
+    if(!post.getUserId().equals(userId) && admin check ){
+        throw new SecurityException("본인만 게시글을 삭제 할수 있습니다.");
+    }
+}
+ */
