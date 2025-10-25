@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 @Setter
 public class CommentDto {
 
-    private Long commentId;
-    private String userName;
+    private Long id;
+    private String nickName;
     private String commentContent;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

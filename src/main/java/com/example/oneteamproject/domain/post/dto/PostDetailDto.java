@@ -1,6 +1,7 @@
 package com.example.oneteamproject.domain.post.dto;
 
 import com.example.oneteamproject.domain.comment.dto.CommentDto;
+import com.example.oneteamproject.domain.user.SkinType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +17,9 @@ public class PostDetailDto {
     private String title;
     private String Content;
     private String productName;
+    private String productBrand;
     private Integer rating;
+    private SkinType skinType;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

@@ -37,7 +37,7 @@ public class Post {
     private String postContent;
 
     @Column(nullable = false, length = 100)
-    private String postName;
+    private String productName;
 
     @Column(nullable = false, length = 100)
     private String productBrand;
@@ -53,20 +53,20 @@ public class Post {
     @Setter(AccessLevel.NONE)
     private LocalDateTime deletedAt;
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true) //orphanRemoval 게시글 삭제시 댓글도 삭제
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL) //orphanRemoval 게시글 삭제시 댓글도 삭제
     private List<Comment> comments = new ArrayList<>();
 
     public void addComment(Comment comment) {
         comments.add(comment);       // 게시글 컬렉션에 추가
         comment.setPost(this);       // 댓글에 게시글 정보 세팅
     }
-    /*
+    /* 기록이 남게 하려면 remove 편의성 불가
     public void removeComment(Comment comment) {
         comments.remove(comment);
         comment.setPost(null);       // 댓글에서 게시글 참조 제거
     }
     */
-    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL, orphanRemoval = true) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
+    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
     private List<PostImage> images = new ArrayList<>();
 
     public void addImage(PostImage image) {
@@ -74,7 +74,8 @@ public class Post {
         image.setPost(this);
     }
 
-    public void softDelete(){   //실제 delete 아니고 update다 !
+
+    public void Delete(){   //실제 delete 아니고 update다 !
         this.deletedAt= LocalDateTime.now();
     }
 
@@ -85,7 +86,7 @@ public class Post {
 클라이언트
 이권  1~10번 게시글 작성자
 길동 11~20번 게시글 작성자
-                                                    //Principal 로그인한 사용자를 가져오는 키워드
+Controller                                                 //Principal 로그인한 사용자를 가져오는 키워드
 @DeleteMapping("/{id}")                           //로그인한 사용자의 정보 CustomUserDetails 에서 튀어나온다
 public void softDeleteUser(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails user) {
     service.softDeleteUser(id, user.getId()); user.getRole()   //user.getId() 자리에 user넣으면 다음 96번 으로
@@ -103,7 +104,7 @@ public void softDeleteUser(Long id, Long userId) {   //CustomUserDetails user 10
 
     //3. softDelete
     //post.setDeleteAt(LocalDateTime.now()); //아래 주석과 같은 결과 방법은 두가지
-    post.softDelete();
+    post.Delete();
     postRepository.save(post);
 }
 
