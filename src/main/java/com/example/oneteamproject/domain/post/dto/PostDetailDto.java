@@ -1,6 +1,7 @@
 package com.example.oneteamproject.domain.post.dto;
 
-import com.example.oneteamproject.domain.comment.dto.CommentDto;
+
+import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.user.SkinType;
 import lombok.*;
 
@@ -16,7 +17,7 @@ public class PostDetailDto {
     private Long id;
     private String nickName;
     private String title;
-    private String Content;
+    private String content;
     private String productName;
     private String productBrand;
     private Integer rating;
@@ -24,6 +25,6 @@ public class PostDetailDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private List<CommentDto> comments;
+    private List<CommentResponseDto> comments;
 
 }

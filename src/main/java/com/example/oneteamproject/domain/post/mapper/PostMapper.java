@@ -9,7 +9,10 @@ import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.entity.PostImage;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.springframework.web.bind.annotation.PostMapping;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,7 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface PostMapper {
 
+    @Mapping(source = "user.nickName", target = "nickName")
     PostMainDto postToPostMainDto(Post post);
 
     PostDetailDto postToPostDetailDto(Post post);
@@ -38,10 +42,9 @@ public interface PostMapper {
     @AfterMapping //단순한 매핑들은 위에서 자동매핑되고 images는 타입이 다른까 매핑끝나고 따로 여기서 다뤄라 어노테이션
     default void handleImages(PostRequestDto dto, @MappingTarget Post post) {
         if (dto.getImages() != null) {
-
-            dto.getImages().forEach(path -> {
+            dto.getImages().forEach(file -> {
                 PostImage image = new PostImage();
-                image.setFilePath(path);
+                image.setFilePath(file.getOriginalFilename());
                 post.addImage(image);
             });
         }
