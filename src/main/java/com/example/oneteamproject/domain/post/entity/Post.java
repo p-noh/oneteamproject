@@ -1,6 +1,9 @@
 package com.example.oneteamproject.domain.post.entity;
 
+import com.example.oneteamproject.domain.board.entity.Board;
 import com.example.oneteamproject.domain.comment.entity.Comment;
+import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
 import lombok.*;
@@ -15,20 +18,20 @@ import java.util.List;
 @Table(name = "posts")
 @Getter
 @Setter
-public class Post {
+public class Post extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
     private Long id;
 
-    @Setter(AccessLevel.NONE)
-    @Column(nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false, name = "user_Id")
+    private User user;
 
-    @Setter(AccessLevel.NONE)
-    @Column(nullable = false)
-    private Long boardId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false, name = "board_Id")
+    private Board board;
 
     @Column(nullable = false, length = 255)
     private String title;
@@ -45,13 +48,6 @@ public class Post {
     @Column(nullable = false)
     private Integer rating;
 
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime createdAt;   //공통 엔티티로    //간다면 extends 해줘야함
-
-    private LocalDateTime updatedAt;   //공통
-
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL) //orphanRemoval 게시글 삭제시 댓글도 삭제
     private List<Comment> comments = new ArrayList<>();
