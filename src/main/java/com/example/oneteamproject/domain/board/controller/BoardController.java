@@ -26,8 +26,8 @@ public class BoardController {
     // 게시판 조회(전체)
     @GetMapping
     public ResponseEntity<List<BoardResponseDTO>> getAllBoards() {
-        List<BoardResponseDTO> boards = boardService.getBoards();
-        return ResponseEntity.ok(boardService.getBoards());
+        List<BoardResponseDTO> boards = boardService.getAllBoards();
+        return ResponseEntity.ok(boardService.getAllBoards());
     }
 
     // 게시판 조회(단건)

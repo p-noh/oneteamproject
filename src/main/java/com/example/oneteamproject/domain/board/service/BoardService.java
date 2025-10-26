@@ -36,7 +36,7 @@ public class BoardService {
     }
 
     // READ(전체)
-    public List<BoardResponseDTO> getBoards() {
+    public List<BoardResponseDTO> getAllBoards() {
         return boardRepository.findAll().stream()
                 .map(boardMapper::toDto)
                 .toList();
