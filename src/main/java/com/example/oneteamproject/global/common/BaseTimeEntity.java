@@ -28,11 +28,16 @@ public class BaseTimeEntity {
      */
     private LocalDateTime deletedAt;
 
+    @Column(nullable = false)
+    private boolean isDeleted = false;
+
     public void delete(){
         deletedAt = LocalDateTime.now();
+        this.isDeleted = true;
     }
 
-    public boolean isDeleted() {
+    /*public boolean isDeleted() {
         return deletedAt != null;
     }
+    */
 }
