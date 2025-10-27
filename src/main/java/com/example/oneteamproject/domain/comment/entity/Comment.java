@@ -3,6 +3,7 @@ package com.example.oneteamproject.domain.comment.entity;
 import com.example.oneteamproject.domain.post.entity.Post;
 
 import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,10 +19,10 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Comment {
+public class Comment extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long Id;
+    private Long id;
 
     @NotBlank(message = "댓글을 작성해 주세요.")
     @Lob

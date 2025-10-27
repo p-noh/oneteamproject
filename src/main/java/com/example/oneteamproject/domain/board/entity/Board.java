@@ -1,8 +1,12 @@
 package com.example.oneteamproject.domain.board.entity;
 
+import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name="boards")
@@ -17,7 +21,15 @@ public class Board extends BaseTimeEntity {
     @Column(nullable = false, unique = true)
     private String boardName;
 
+    @OneToMany(mappedBy = "boards", cascade = CascadeType.ALL)
+    private List<Post> posts = new ArrayList<>();
+
     public void update(String boardName) {
         this.boardName = boardName;
+    }
+
+    public void deleteCascade() {
+        this.delete();
+        posts.forEach(Post::deleteCascade);
     }
 }

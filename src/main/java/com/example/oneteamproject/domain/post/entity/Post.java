@@ -83,6 +83,11 @@ public class Post extends BaseTimeEntity {
         images.add(image);
         image.setPost(this);
     }
+
+    public void deleteCascade() {
+        this.delete();
+        comments.forEach(Comment::delete);
+    }
 }
 
 /*
