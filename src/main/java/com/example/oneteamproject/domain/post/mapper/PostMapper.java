@@ -24,6 +24,8 @@ public interface PostMapper {
     @Mapping(source = "user.nickName", target = "nickName")
     PostMainDto postToPostMainDto(Post post);
 
+    @Mapping(target = "nickName", source = "user.nickName")
+    @Mapping(target = "skinType", source = "user.skinType")
     PostDetailDto postToPostDetailDto(Post post);
 
     PostResponseDto postTOPostResponseDto(Post post);

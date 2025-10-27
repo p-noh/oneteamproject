@@ -13,19 +13,17 @@ public interface PostRepository extends JpaRepository<Post,Long> {
                                                                         //QueryDSL ,jpa문법으로 쿼리 짜는법
 
     // 검색기능 : 특정 게시판의 게시글 조회 , 특정 닉네임별 조회
-    //List<Post> findByBoardIdAndDeletedAtIsNull(Long boardId); //BoardName 으로 해야하나 ?
+    List<Post> findByBoardId(Long boardId, Pageable pageable); //BoardName 으로 해야하나 ?
 
-    List<Post> findByUserUserId/*AndDeletedAtIsNull*/(Long userId); // userId 로 해도 되지않을까 ? 특정회원의 작성 게시글 조회 느낌으로
+    List<Post> findByUserNickname(Long nickName, Pageable pageable); // userId 로 해도 되지않을까 ? 특정회원의 작성 게시글 조회 느낌으로
     //Id 밑에 밑줄은 user 엔티티안에 userId Id로 바꾸면 정상작동될듯?
 
     // 검색기능 : 제목 또는 내용이 포함된??
     List<Post> findByTitleOrContent (String title, String content);
 
     //페이징 (게시글 안에 있는 댓글 페이징 찾아보기 )
-    Page<Post> findBy/*DeletedAtIsNull*/(Pageable pageable);
+    Page<Post> findAll(Pageable pageable);
 
-    //페이징 관리자
-    //Page<Post> findAll(Pageable pageable);
 
     /**
      * 관리자용: 삭제 포함 전체 조회
