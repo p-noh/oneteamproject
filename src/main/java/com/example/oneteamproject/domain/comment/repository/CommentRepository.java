@@ -5,6 +5,7 @@ import com.example.oneteamproject.domain.comment.entity.Comment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -18,4 +19,16 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     //관리자용 전체?
     //Page<Comment> findBy/*DeletedAtIsNull*/(Pageable pageable);
+
+    /**
+     * 관리자용: 삭제 포함 전체 조회
+     */
+    @Query("SELECT c FROM Comment c")
+    List<Comment> findAllIncludingDeleted();
+
+    /**
+     * 관리자용: 삭제된 댓글만 조회
+     */
+    @Query("SELECT c FROM Comment c WHERE c.deletedAt IS NOT NULL")
+    List<Comment> findDeletedComments();
 }
