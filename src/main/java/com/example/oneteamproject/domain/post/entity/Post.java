@@ -1,11 +1,17 @@
 package com.example.oneteamproject.domain.post.entity;
 
+import com.example.oneteamproject.domain.board.entity.Board;
 import com.example.oneteamproject.domain.comment.entity.Comment;
+import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
-import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.Where;
+
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -15,43 +21,47 @@ import java.util.List;
 @Table(name = "posts")
 @Getter
 @Setter
-public class Post {
+@NoArgsConstructor
+public class Post extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
     private Long id;
 
-    @Setter(AccessLevel.NONE)
-    @Column(nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    @NotNull(message = "작성자는 필수입니다.")
+    private User user;
 
-    @Setter(AccessLevel.NONE)
-    @Column(nullable = false)
-    private Long boardId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "board_id", nullable = false)
+    @NotNull(message = "게시판 정보는 필수입니다.")
+    private Board board;
 
     @Column(nullable = false, length = 255)
+    @NotBlank(message = "제목을 입력해 주세요.")
     private String title;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String postContent;
+    @Lob  //대용량 데이터를 저장할때 쓰는 어노테이션
+    @NotBlank(message = "내용을 입력해 주세요.")
+    private String content;
 
     @Column(nullable = false, length = 100)
+    @NotBlank(message = "제품명은 필수 입니다.")
     private String productName;
 
     @Column(nullable = false, length = 100)
+    @NotBlank(message = "브랜드명은 필수 입니다.")
     private String productBrand;
 
     @Column(nullable = false)
+    @Min(value = 0)
+    @Max(value = 5)
+    @NotBlank(message = "별점을 정해주세요.")
     private Integer rating;
 
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime createdAt;   //공통 엔티티로    //간다면 extends 해줘야함
-
-    private LocalDateTime updatedAt;   //공통
-
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL) //orphanRemoval 게시글 삭제시 댓글도 삭제
     private List<Comment> comments = new ArrayList<>();
@@ -73,13 +83,6 @@ public class Post {
         images.add(image);
         image.setPost(this);
     }
-
-
-    public void Delete(){   //실제 delete 아니고 update다 !
-        this.deletedAt= LocalDateTime.now();
-    }
-
-
 }
 
 /*

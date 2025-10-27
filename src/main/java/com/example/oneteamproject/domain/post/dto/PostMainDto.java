@@ -1,12 +1,12 @@
 package com.example.oneteamproject.domain.post.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PostMainDto {
 
     private Long id;
@@ -14,6 +14,4 @@ public class PostMainDto {
     private String nickName;
     private Integer rating;
     private LocalDateTime createdAt;
-
-
 }

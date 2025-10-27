@@ -2,8 +2,13 @@ package com.example.oneteamproject.domain.comment.entity;
 
 import com.example.oneteamproject.domain.post.entity.Post;
 
+import com.example.oneteamproject.domain.user.entity.User;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -12,28 +17,26 @@ import java.time.LocalDateTime;
 @Table(name ="comments")
 @Getter
 @Setter
+@NoArgsConstructor
 public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long commentId;
+    private Long Id;
 
+    @NotBlank(message = "댓글을 작성해 주세요.")
+    @Lob
     @Column(nullable = false, columnDefinition = "TEXT")
     private String commentContent;
 
 
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    private LocalDateTime deletedAt;
-
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "user_Id")
+    @JoinColumn(name = "user_id", nullable = false)
+    @NotNull(message = "작성자를 작성해주세요.")
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "post_Id")
+    @JoinColumn(name = "post_id", nullable = false)
+    @NotNull(message = "게시글명을 작성해주세요.")
     private Post post;
 
     public void setPost(Post post) {
@@ -41,8 +44,12 @@ public class Comment {
         if (post != null && !post.getComments().contains(this)) {
             post.getComments().add(this);
         }
+    /*
     }
     public void softDelete(){
         this.deletedAt= LocalDateTime.now();
+    }
+
+     */
     }
 }
