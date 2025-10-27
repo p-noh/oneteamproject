@@ -90,7 +90,7 @@ public class PostService {
     public void deletePost(Long id) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
-        post.delete();
+        post.deleteCascade();
         postRepository.save(post);
     }
 }

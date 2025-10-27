@@ -3,25 +3,24 @@ package com.example.oneteamproject.domain.comment.entity;
 import com.example.oneteamproject.domain.post.entity.Post;
 
 import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name ="comments")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
-public class Comment {
+@SQLRestriction("deleted_at IS NULL")
+public class Comment extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long Id;
+    private Long id;
 
     @NotBlank(message = "댓글을 작성해 주세요.")
     @Lob

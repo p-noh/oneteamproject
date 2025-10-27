@@ -4,6 +4,7 @@ import com.example.oneteamproject.domain.post.entity.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -25,4 +26,16 @@ public interface PostRepository extends JpaRepository<Post,Long> {
 
     //페이징 관리자
     //Page<Post> findAll(Pageable pageable);
+
+    /**
+     * 관리자용: 삭제 포함 전체 조회
+     */
+    @Query("SELECT p FROM Post p")
+    List<Post> findAllIncludingDeleted();
+
+    /**
+     * 관리자용: 삭제된 글만 조회
+     */
+    @Query("SELECT p FROM Post p WHERE p.deletedAt IS NOT NULL")
+    List<Post> findDeletedPosts();
 }
