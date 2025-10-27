@@ -25,5 +25,6 @@ public class UserProfileResponse { // 내 프로필 조회 응답 dto, entity <-
     private Gender gender;
     private SkinType skinType;
     private String profileImage;
-    private LocalDateTime joinDate;
+    //private LocalDateTime joinDate;
+    // private LocalDate joinedAt;
 }
