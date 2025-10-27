@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-public class UserCommentListDTO {
+public class UserCommentListDto {
 
     private Long commentId;
     private String userName;

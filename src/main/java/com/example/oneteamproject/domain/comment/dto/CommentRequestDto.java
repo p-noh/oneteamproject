@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CommentRequestDTO {
+public class CommentRequestDto {
 
     @NotNull
     private Long postId;

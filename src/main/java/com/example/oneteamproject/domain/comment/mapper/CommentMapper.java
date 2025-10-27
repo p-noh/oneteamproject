@@ -1,7 +1,7 @@
 package com.example.oneteamproject.domain.comment.mapper;
 
 
-import com.example.oneteamproject.domain.comment.dto.CommentRequestDTO;
+import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.entity.Comment;
 import org.mapstruct.Mapper;
@@ -15,5 +15,5 @@ public interface CommentMapper {
     CommentResponseDto toResponseDto(Comment comment);
 
 
-    Comment toEntity(CommentRequestDTO dto);
+    Comment toEntity(CommentRequestDto dto);
 }

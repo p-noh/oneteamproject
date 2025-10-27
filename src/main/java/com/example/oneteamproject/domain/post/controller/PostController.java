@@ -6,6 +6,7 @@ import com.example.oneteamproject.domain.post.dto.PostRequestDto;
 import com.example.oneteamproject.domain.post.dto.PostResponseDto;
 import com.example.oneteamproject.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +22,8 @@ public class PostController {
     private final PostService postService;
 
     @GetMapping
-    public List<PostMainDto> getAllPosts(){
-        return postService.getAllPosts();
+    public List<PostMainDto> getAllPosts(Pageable pageable){
+        return postService.getAllPosts(pageable);
     }
 
     @GetMapping("/{id}")
@@ -44,7 +45,7 @@ public class PostController {
         return postService.updatePost(id, dto);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}") //if 문으로 equals로 어드민인지 유저인지 이런거 체크해서
     public void deletePost (@PathVariable Long id) {
         postService.deletePost(id);
     }
