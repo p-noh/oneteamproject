@@ -30,8 +30,10 @@ public class Board extends BaseTimeEntity {
         this.boardName = boardName;
     }
 
+    /*
     public void deleteCascade() {
         this.delete();
         posts.forEach(Post::deleteCascade);
     }
+    */
 }

@@ -59,7 +59,8 @@ public class BoardService {
     public BoardResponseDTO deleteBoard(Long id) {
         Board board = boardRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 게시판이 존재하지 않습니다."));
-        board.deleteCascade();
+        //board.deleteCascade();
+        board.delete();
         return boardMapper.toDto(board);
     }
 }
