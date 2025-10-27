@@ -10,7 +10,7 @@ import com.example.oneteamproject.domain.post.mapper.PostMapper;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,18 +27,34 @@ public class PostService {
     //매퍼도 포함 시켜야함
     private final PostMapper postMapper;
 
-    public List<PostMainDto> getAllPosts(){
+    //기본 전체 게시글
+    public List<PostMainDto> getAllPosts(Pageable pageable){
         return postRepository.findAll()  //리스트 형식이면 Stream + map 사용해서 변환해주고 리스트로 모으는 과정이 필요하다 밑에 단건은
                 .stream()
                 .map(postMapper :: postToPostMainDto)
                 .collect(Collectors.toList());
     }
-
-
+    //단일 게시글 (기본)
     public PostDetailDto getPostById(Long id) {
         Post post = postRepository.findById(id)  //단건은 Post가 하나이므로 Mapper에 바로 전달 가능
-               .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
         return postMapper.postToPostDetailDto(post);
+    }
+
+    //최신순 게시글
+    public List<PostMainDto> getPostsByLatest() {
+        return postRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(postMapper::postToPostMainDto)
+                .collect(Collectors.toList());
+    }
+
+    //별점순 게시글
+    public List<PostMainDto> getPostsByRating() {
+        return postRepository.findAllByOrderByRatingDesc()
+                .stream()
+                .map(postMapper::postToPostMainDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional
