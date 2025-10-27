@@ -10,7 +10,7 @@ import java.nio.file.Paths;
 
 @Service
 public class FileStorageService {  //경로만 PostRepository가 DB랑 연결하고 여기엔 업로드된 파일을 서버나 클라우드에 보관
-
+                                   //업로드된 파일을 서버의 특정 폴더(uploads)에 저장하는 역할
     private final String uploadFolder = "uploads";  //폴더 이름까지 설정
 
     public String storeFile(MultipartFile file){

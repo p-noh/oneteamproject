@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-@Slf4j
+//중복체크 유효성검사 해야하는지 체크하자
 @Service
 @RequiredArgsConstructor
 public class PostService {
@@ -27,7 +27,6 @@ public class PostService {
     //매퍼도 포함 시켜야함
     private final PostMapper postMapper;
 
-//중복체크 유효성
     public List<PostMainDto> getAllPosts(){
         return postRepository.findAll()  //리스트 형식이면 Stream + map 사용해서 변환해주고 리스트로 모으는 과정이 필요하다 밑에 단건은
                 .stream()

@@ -6,13 +6,14 @@ import com.example.oneteamproject.domain.post.dto.PostRequestDto;
 import com.example.oneteamproject.domain.post.dto.PostResponseDto;
 import com.example.oneteamproject.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/posts")
 public class PostController {
@@ -29,7 +30,7 @@ public class PostController {
         return postService.getPostById(id);
     }
 
-    @PostMapping            //@valid + BlindingResult 로 검증 필요 ?
+    @PostMapping//첨부파일 관련 (consumes = MediaType.MULTIPART_FORM_DATA_VALUE)            //@valid + BlindingResult 로 검증 필요 ?
     public PostResponseDto createPost(@RequestPart("post") PostRequestDto dto,@RequestPart(value = "images", required = false) List<MultipartFile> images){
 
         dto.setImages(images);   //Dto에 이미지 파일 추가
