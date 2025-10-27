@@ -1,17 +1,18 @@
 package com.example.oneteamproject.domain.user.entity;
 
+import com.example.oneteamproject.domain.user.RoleType;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "roles")
 public class Role {
 
@@ -19,13 +20,15 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING) // 열거로 수정
     @Column(nullable = false, unique = true, length = 50)
-    private String name; // ex: "ROLE_USER", "ROLE_ADMIN"
+    private RoleType name;
 
-    @ManyToMany(mappedBy = "roles")
-    private Set<User> users = new HashSet<>();
+    @OneToMany(mappedBy = "role") //UserRoleMapping(중간테이블)과 연결
+    private Set<UserRoleMapping> userRoleMappings = new HashSet<>();
 
-    public Role(String name) {
+    @Builder
+    public Role(RoleType name) {
         this.name = name;
     }
 }

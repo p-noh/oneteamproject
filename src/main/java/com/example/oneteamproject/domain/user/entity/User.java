@@ -1,6 +1,8 @@
 package com.example.oneteamproject.domain.user.entity;
 
 
+import com.example.oneteamproject.domain.comment.entity.Comment;
+import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
 import com.example.oneteamproject.domain.user.UserRole;
@@ -13,8 +15,9 @@ import lombok.NoArgsConstructor;
 
 
 import java.time.LocalDate;
-import java.time.LocalDateTime; // BaseTimeEntity가 사용하면 필요 없ㅇ으
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -62,18 +65,17 @@ public class User extends BaseTimeEntity {
     @Enumerated(EnumType.STRING)
     private UserStatus userStatus = UserStatus.ACTIVE;
 
-    // Role 엔티티 생성으로 삭제
-//    @Column(nullable = false)
-//    @Enumerated(EnumType.STRING)
-//    private UserRole userRole;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinTable(
-            name = "user_roles",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id")
-    )
-    private Set<Role> roles = new HashSet<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<UserRoleMapping> userRoleMappings = new HashSet<>();
+
+    // ... (기존 Post, Comment 연관관계)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<Post> posts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<Comment> comments = new ArrayList<>();
 
     @Builder
     public User(String userName, String nickName, String email, String password, LocalDate birthDate, Gender gender, SkinType skinType, UserRole userRole) {
@@ -87,6 +89,9 @@ public class User extends BaseTimeEntity {
     }
 
 
+    public void addUserRoleMapping(UserRoleMapping mapping) {
+        this.userRoleMappings.add(mapping);
+    }
 
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;

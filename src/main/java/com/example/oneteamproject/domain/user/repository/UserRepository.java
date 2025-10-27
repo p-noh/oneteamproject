@@ -12,7 +12,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByNickName(String nickName);
     boolean existsByEmail(String email); // 이메일 중복 검사용
     Optional<User> findByNickName(String nickName);
-    Optional<User> findById(Long id);
 
     @Query("SELECT u FROM User u JOIN FETCH u.roles WHERE u.email = :email")
     Optional<User> findByEmailWithRoles(@Param("email") String email);
