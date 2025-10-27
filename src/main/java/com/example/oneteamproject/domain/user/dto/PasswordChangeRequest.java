@@ -3,7 +3,9 @@ package com.example.oneteamproject.domain.user.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
 
+@Getter
 public class PasswordChangeRequest {
 
     @NotBlank(message = "현재 비밀번호는 필수입니다.")

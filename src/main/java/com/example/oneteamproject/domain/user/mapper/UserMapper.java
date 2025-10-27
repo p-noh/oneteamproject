@@ -1,18 +1,13 @@
 package com.example.oneteamproject.domain.user.mapper;
 
-import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.dto.UserProfileResponse;
 import com.example.oneteamproject.domain.user.dto.UserRegisterRequest;
 import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
-import org.mapstruct.ReportingPolicy;
-import org.mapstruct.Named;
+import com.example.oneteamproject.domain.user.entity.User;
+import org.mapstruct.*;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+// UserMapper는 User가 BaseTimeEntity를 상속하는 것을 인지해야 합니다.
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 
 @Mapper(
         componentModel = "spring",
@@ -21,45 +16,28 @@ import java.time.LocalDateTime;
 )
 public interface UserMapper {
 
-    @Mapping(source = "id", target = "userId")
-    @Mapping(source = "createdAt", target = "joinDate")
-    @Mapping(source = "birthDate", target = "birthDate", qualifiedByName = "toLocalDate")
-    UserProfileResponse toProfileResponse(User user);
-
+   //UserRegisterRequest DTO -> User 엔티티
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "password", ignore = true)
-    @Mapping(target = "role", ignore = true)
-    @Mapping(target = "userStatus", ignore = true)
+    @Mapping(target = "password", ignore = true) // 서비스에서 암호화 후 별도 세팅
     @Mapping(target = "profileImage", ignore = true)
     @Mapping(target = "loginAttempts", ignore = true)
     @Mapping(target = "lastLoginDate", ignore = true)
+    @Mapping(target = "userStatus", ignore = true)
+    @Mapping(target = "roles", ignore = true) // 서비스에서 RoleRepository로 조회 후 세팅
+    @Mapping(target = "posts", ignore = true)
+    @Mapping(target = "comments", ignore = true)
+    // BaseTimeEntity 필드
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(source = "birthDate", target = "birthDate", qualifiedByName = "toLocalDateTime")
+    @Mapping(target = "deletedAt", ignore = true)
+    @Mapping(target = "isDeleted", ignore = true)
     User toEntity(UserRegisterRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "email", ignore = true)
-    @Mapping(target = "userName", ignore = true)
-    @Mapping(target = "password", ignore = true)
-    @Mapping(target = "birthDate", ignore = true)
-    @Mapping(target = "gender", ignore = true)
-    @Mapping(target = "role", ignore = true)
-    @Mapping(target = "userStatus", ignore = true)
-    @Mapping(target = "loginAttempts", ignore = true)
-    @Mapping(target = "lastLoginDate", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    void updateFromDto(UserRegisterRequest request, @MappingTarget User user);
+    // User 엔티티 -> UserProfileResponse DTO
+
+    UserProfileResponse toUserProfileResponse(User user);
 
 
-    @Named("toLocalDate")
-    default LocalDate toLocalDate(LocalDateTime localDateTime) {
-        return (localDateTime != null) ? localDateTime.toLocalDate() : null;
-    }
-
-    @Named("toLocalDateTime")
-    default LocalDateTime toLocalDateTime(LocalDate localDate) {
-        return (localDate != null) ? localDate.atStartOfDay() : null;
-    }
+     //UserProfileUpdateRequest DTO -> 기존 User 엔티티 업데이트 (PATCH)
+    void updateUserFromDto(UserProfileUpdateRequest dto, @MappingTarget User user);
 }

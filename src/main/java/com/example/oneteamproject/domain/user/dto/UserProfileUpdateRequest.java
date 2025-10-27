@@ -1,8 +1,11 @@
 package com.example.oneteamproject.domain.user.dto;
 
+import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
 
+@Getter
 public class UserProfileUpdateRequest {
     @NotBlank(message = "닉네임은 필수입니다.")
     private String nickName;
@@ -11,4 +14,5 @@ public class UserProfileUpdateRequest {
     private String profileImage;
 
     private SkinType skinType;
+    private Gender gender;
 }
