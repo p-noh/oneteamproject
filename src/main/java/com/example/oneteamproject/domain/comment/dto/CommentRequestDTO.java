@@ -17,5 +17,8 @@ public class CommentRequestDTO {
     private Long postId;
 
     @NotBlank
+    private String nickName;
+
+    @NotBlank
     private String commentContent;
 }

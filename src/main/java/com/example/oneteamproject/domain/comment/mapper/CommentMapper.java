@@ -14,5 +14,6 @@ public interface CommentMapper {
     @Mapping(source = "post.id", target = "postId")
     CommentResponseDto toResponseDto(Comment comment);
 
+
     Comment toEntity(CommentRequestDTO dto);
 }

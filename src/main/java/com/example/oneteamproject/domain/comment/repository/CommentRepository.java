@@ -12,13 +12,13 @@ import java.util.List;
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     //유저아이디별 댓글조회 여기도 user엔티티 id로 변환필요
-    List<Comment> findByUserUserId/*AndDeletedAtIsNull*/(Long userId);
+    Page<Comment> findByUserId(Long userId, Pageable pageable);
 
     //게시글별 댓글조회
-    List<Comment> findByPostId/*AndDeletedAtIsNull*/(Long postId);
+    Page<Comment> findByPostId(Long postId, Pageable pageable);
 
-    //관리자용 전체?
-    //Page<Comment> findBy/*DeletedAtIsNull*/(Pageable pageable);
+    //관리자용 댓글 페이징
+    Page<Comment> findAll(Pageable pageable);
 
     /**
      * 관리자용: 삭제 포함 전체 조회
