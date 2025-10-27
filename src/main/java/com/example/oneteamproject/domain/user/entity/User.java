@@ -15,7 +15,6 @@ import lombok.NoArgsConstructor;
 
 
 import java.time.LocalDate;
-import java.time.LocalDateTime; // BaseTimeEntity가 사용하면 필요 없ㅇ으
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
