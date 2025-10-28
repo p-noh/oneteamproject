@@ -22,8 +22,8 @@ public class PostDetailDto {
     private String productBrand;
     private Integer rating;
     private SkinType skinType;
+    private List<String> images;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     private List<CommentResponseDto> comments;
 

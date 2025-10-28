@@ -1,0 +1,6 @@
+spring:
+  # (중요) 기본 프로필을 'dev'로, 'local' 프로필을 항상 포함
+  profiles:
+    #default: dev
+    #include: local
+    active: local

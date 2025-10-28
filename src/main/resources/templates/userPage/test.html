@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<table>
+    <tr th:each = "post: ${posts}">
+        <td th:text = "${post.id}"> <!-- id 컨트롤 클릭하면 PostMainDto 로 매핑한다 -->
+
+        </td>
+    </tr>
+</table>
+</body>
+</html>

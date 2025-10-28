@@ -13,6 +13,7 @@ import java.util.List;
 public class PostResponseDto {
 
     private Long id;
+    private String nickName;
     private Long boardId;
     private String title;
     private String content;

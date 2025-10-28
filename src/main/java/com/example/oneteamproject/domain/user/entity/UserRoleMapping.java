@@ -5,9 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * User와 Role의 다대다 관계를 매핑하는 중간 엔티티
- */
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -32,3 +30,4 @@ public class UserRoleMapping {
         this.role = role;
     }
 }
+

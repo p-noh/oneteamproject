@@ -26,10 +26,22 @@ public interface PostMapper {
 
     @Mapping(target = "nickName", source = "user.nickName")
     @Mapping(target = "skinType", source = "user.skinType")
+    @Mapping(target = "images", expression = "java(mapImages(post.getImages()))")
+    @Mapping(target = "comments", source = "comments")
     PostDetailDto postToPostDetailDto(Post post);
 
+
+    @Mapping(source = "user.nickName", target = "nickName")
+    @Mapping(source = "board.id", target = "boardId")
+    @Mapping(target = "images", expression = "java(mapImages(post.getImages()))")
     PostResponseDto postTOPostResponseDto(Post post);
 
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "board", ignore = true)
+    @Mapping(target = "comments", ignore = true)
+    @Mapping(target = "images", ignore = true)
     Post postRequestToPost(PostRequestDto dto);
 
 

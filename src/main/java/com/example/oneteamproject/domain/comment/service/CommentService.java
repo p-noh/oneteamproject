@@ -9,7 +9,7 @@ import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,12 +26,12 @@ public class CommentService {
 
     //게시글별 댓글조회랑 페이징 적용?
     public Page<CommentResponseDto> getCommentsByPost(Long postId , Pageable pageable) {
-        return commentRepository.findByPostId(postId, pageable)
+        return commentRepository.findByPost_Id(postId, pageable)
                 .map(commentMapper::toResponseDto);
     }
     //유저별 댓글조회 관리자용
     public Page<CommentResponseDto> getCommentsByUser(Long userId, Pageable pageable) {
-        return commentRepository.findByUserId(userId, pageable)
+        return commentRepository.findByUser_Id(userId, pageable)
                 .map(commentMapper::toResponseDto);
     }
     //전체 댓글 조회 관리자용
@@ -47,22 +47,24 @@ public class CommentService {
         return commentMapper.toResponseDto(comment);
     }
     //등록
-    @Transactional
+    @Transactional(readOnly = true)
     public CommentResponseDto createComment(CommentRequestDto dto){  // 시큐리티로 작성자 체크를 해라?
+        Comment comment = commentMapper.toEntity(dto);
         Post post = postRepository.findById(dto.getPostId())
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
-        User user = userRepository.findByNickName(dto.getNickName()) // nickName 기준 조회
+        User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("작성자를 찾을 수 없습니다."));
 
-        Comment comment = commentMapper.toEntity(dto);
+
         comment.setPost(post);
         comment.setUser(user);
 
-        Comment saved = commentRepository.save(comment);
-        return commentMapper.toResponseDto(saved);
+        commentRepository.save(comment);
+
+        return commentMapper.toResponseDto(comment);
     }
     //수정
-    @Transactional
+    @Transactional(readOnly = true)
     public CommentResponseDto updateComment(Long id, CommentRequestDto dto){  //작성자 권한 체크 다른사람 이 수정할수없게 다른부분도 체크하기 하나하나 적지말고 공통 로직으로 만들자 어드민파트도
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));
@@ -72,7 +74,7 @@ public class CommentService {
         return commentMapper.toResponseDto(updated);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public void deleteComment(Long id) {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));

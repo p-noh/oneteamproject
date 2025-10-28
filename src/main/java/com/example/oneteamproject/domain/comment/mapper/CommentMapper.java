@@ -14,6 +14,8 @@ public interface CommentMapper {
     @Mapping(source = "post.id", target = "postId")
     CommentResponseDto toResponseDto(Comment comment);
 
-
+    @Mapping(target = "post", ignore = true) // Service에서 주입
+    @Mapping(target = "user", ignore = true) // Service에서 주입
+    @Mapping(target = "id", ignore = true)
     Comment toEntity(CommentRequestDto dto);
 }
