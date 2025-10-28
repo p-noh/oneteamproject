@@ -5,10 +5,17 @@ import com.example.oneteamproject.domain.comment.entity.Comment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
+/**
+ * 규약:
+ * - 일반/사용자 화면: 활성(삭제 안 됨)만 사용 -> DeletedAtIsNull
+ * - 관리자 화면: 활성/삭제 탭 분리 -> DeletedAtIsNull / DeletedAtIsNotNull
+ * - 합본 조회는 제공하지 않음
+ */
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     //유저아이디별 댓글조회 여기도 user엔티티 id로 변환필요
@@ -20,15 +27,28 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     //관리자용 댓글 페이징
     Page<Comment> findAll(Pageable pageable);
 
-    /**
-     * 관리자용: 삭제 포함 전체 조회
-     */
-    @Query("SELECT c FROM Comment c")
-    List<Comment> findAllIncludingDeleted();
 
-    /**
-     * 관리자용: 삭제된 댓글만 조회
-     */
-    @Query("SELECT c FROM Comment c WHERE c.deletedAt IS NOT NULL")
-    List<Comment> findDeletedComments();
+
+    // 활성(삭제 안 됨)
+    Page<Comment> findByDeletedAtIsNull(Pageable pageable);
+    Page<Comment> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
+    Page<Comment> findByPost_IdAndDeletedAtIsNull(Long postId, Pageable pageable);
+    Page<Comment> findByPost_IdAndUser_IdAndDeletedAtIsNull(Long postId, Long userId, Pageable pageable);
+
+    // 삭제만
+    Page<Comment> findByDeletedAtIsNotNull(Pageable pageable);
+    Page<Comment> findByUser_IdAndDeletedAtIsNotNull(Long userId, Pageable pageable);
+    Page<Comment> findByPost_IdAndDeletedAtIsNotNull(Long postId, Pageable pageable);
+    Page<Comment> findByPost_IdAndUser_IdAndDeletedAtIsNotNull(Long postId, Long userId, Pageable pageable);
+
+    // 벌크 소프트 삭제(JPQL)
+    @Modifying
+    @Query("update Comment c set c.deletedAt = CURRENT_TIMESTAMP where c.id in :ids and c.deletedAt is null")
+    int softDeleteByIds(List<Long> ids);
+
+    /* // 벌크 복원
+    @Modifying
+    @Query("update Comment c set c.deletedAt = null where c.id in :ids and c.deletedAt is not null")
+    int restoreByIds(List<Long> ids);
+    */
 }
