@@ -5,7 +5,6 @@ import com.example.oneteamproject.domain.comment.entity.Comment;
 import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
-import com.example.oneteamproject.domain.user.UserRole;
 import com.example.oneteamproject.domain.user.UserStatus;
 import com.example.oneteamproject.global.common.BaseTimeEntity; // BaseTimeEntity import
 import jakarta.persistence.*;
@@ -78,7 +77,7 @@ public class User extends BaseTimeEntity {
     private List<Comment> comments = new ArrayList<>();
 
     @Builder
-    public User(String userName, String nickName, String email, String password, LocalDate birthDate, Gender gender, SkinType skinType, UserRole userRole) {
+    public User(String userName, String nickName, String email, String password, LocalDate birthDate, Gender gender, SkinType skinType) {
         this.userName = userName;
         this.nickName = nickName;
         this.email = email;
