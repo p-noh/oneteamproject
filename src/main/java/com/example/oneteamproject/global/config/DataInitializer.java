@@ -78,4 +78,3 @@ public class DataInitializer implements CommandLineRunner {
         return user;
     }
 }
-

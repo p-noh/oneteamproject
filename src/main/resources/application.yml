@@ -1,6 +1,6 @@
 spring:
-  # (중요) 기본 프로필을 'dev'로, 'local' 프로필을 항상 포함
+  # [!!!] 이 줄이 핵심입니다. [!!!]
+  # 'local' 프로필을 활성 프로필로 지정합니다.
+  # 이렇게 하면 Spring Boot는 'application-local.yml' 파일을 찾아 로드합니다.
   profiles:
-    #default: dev
-    #include: local
     active: local

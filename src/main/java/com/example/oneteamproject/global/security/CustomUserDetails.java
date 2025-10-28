@@ -18,7 +18,7 @@ public class CustomUserDetails implements UserDetails {
         this.user = user;
 
         this.authorities = user.getUserRoleMappings().stream()
-                .map(mapping -> new SimpleGrantedAuthority(mapping.getRole().getName().name()))
+                .map(mapping -> new SimpleGrantedAuthority("ROLE_" + mapping.getRole().getName().name()))
                 .collect(Collectors.toSet()); // 권한(역할) 설정
     }
 

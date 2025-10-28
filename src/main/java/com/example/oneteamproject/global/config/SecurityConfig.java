@@ -7,6 +7,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -16,6 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -55,13 +57,21 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/login", "/logout",
-                                "/h2-console/**",
+                                "/h2-console/",
                                 "/actuator/health",
                                 // 정적 리소스 경로 전형 세트
-                                "/static/**", "/public/**", "/assets/**",
-                                "/css/**", "/js/**", "/images/**", "/webjars/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                                "/static/", "/public/", "/assets/",
+                                "/css/", "/js/", "/images/", "/webjars/"
+                        ).permitAll() // 1. 허용할 경로
+
+                        // [!!!] 2. ADMIN 전용 경로 (가장 구체적인 규칙이 위로)
+                        // (관리자 페이지 경로가 /admin/ 또는 /api/admin/ 이라고 가정)
+                        // .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+
+                        // [!!!] 3. USER 전용 경로 (예: 마이페이지)
+                        .requestMatchers("/user/", "/api/user/").authenticated() // 인증된 사용자 (USER, ADMIN 모두)
+
+                        .anyRequest().authenticated() // 4. 그 외 모든 요청은 인증만 되면 됨 (이 규칙은 맨 마지막)
                 )
 
                 // formLogin 기본 사용. 커스텀 페이지 있으면 .loginPage("/login")로 바꿔라.

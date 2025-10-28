@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Long> {
 
-    //역할 이름으로 Role 엔티티 찾기. (ex: "ROLE_USER")
-    Optional<Role> findByName(RoleType name);
+     //역할 이름으로 Role 엔티티 찾기. (ex: "ROLE_USER")
+     Optional<Role> findByName(RoleType name);
 }
