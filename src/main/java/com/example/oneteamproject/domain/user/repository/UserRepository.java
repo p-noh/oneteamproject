@@ -10,10 +10,15 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByNickName(String nickName);
-    boolean existsByEmail(String email); // 이메일 중복 검사용
+    boolean existsByEmail(String email);
     Optional<User> findByNickName(String nickName);
-
-    @Query("SELECT u FROM User u JOIN FETCH u.roles WHERE u.email = :email")
+    @Query("""
+        select distinct u
+        from User u
+        left join fetch u.userRoleMappings m
+        left join fetch m.role r
+        where u.email = :email
+    """)
     Optional<User> findByEmailWithRoles(@Param("email") String email);
 
 }
