@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -24,22 +25,16 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable())
-                .formLogin(form -> form.disable())
-                .httpBasic(basic -> basic.disable());
+        http.csrf(AbstractHttpConfigurer::disable);
 
-        // URL 별 권한 설정
-        http.authorizeHttpRequests(auth -> auth
-                // /api/auth/** (회원가입, 로그인, 이메일 인증)은 모두 허용
-                .requestMatchers("/api/auth/**").permitAll()
-                // GET /api/posts/** (게시글 조회) 등 조회 API는 허용
-                .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
-                // /api/admin/** 은 "ROLE_ADMIN" 권한 필요 // 추후 수정
+
+
+        http.authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/email/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                // 그 외 /api/user/** (마이페이지) 등은 인증(로그인) 필요
-                .requestMatchers("/api/user/**").authenticated()
-                // 나머지 모든 요청은 인증 요구
-                .anyRequest().authenticated()
+                // [수정] /api/user/** 및 나머지 요청은 인증만 되면 허용
+                .requestMatchers("/api/user/**", "/api/posts/**", "/api/comments/**").authenticated()
+                .anyRequest().permitAll() // (swagger-ui 등 접근을 위해 임시로 permitAll)
         );
 
         return http.build();
