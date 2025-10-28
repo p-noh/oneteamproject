@@ -109,3 +109,4 @@ public class User extends BaseTimeEntity {
     //     this.skinType = skinType;
     // }
 }
+

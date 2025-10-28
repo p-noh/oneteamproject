@@ -30,3 +30,4 @@ public class UserRoleMapping {
         this.role = role;
     }
 }
+

@@ -13,19 +13,19 @@ import java.util.List;
 @NoArgsConstructor @AllArgsConstructor
 public class PostRequestDto {
 
-    @NotNull
+    @NotNull(message = "게시판명을 입력해주세요.")
     private Long boardId;
 
-    @NotBlank
+    @NotBlank(message = "제목을 입력해주세요.")
     private String title;
 
-    @NotBlank
+    @NotBlank(message = "내용을 입력해주세요.")
     private String content;
 
-    @NotBlank
+    @NotBlank(message = "제품명을 입력해주세요.")
     private String productName;
 
-    @NotBlank
+    @NotBlank(message = "브랜드명을 입력해주세요.")
     private String productBrand;
 
     @Min(0) @Max(5)

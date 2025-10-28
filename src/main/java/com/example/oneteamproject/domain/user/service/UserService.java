@@ -10,7 +10,7 @@ import org.springframework.data.domain.Pageable;
 public interface UserService {
 
 
-     //* 현재 로그인한 사용자의 프로필 조회
+    //* 현재 로그인한 사용자의 프로필 조회
     UserProfileResponse getMyProfile(CustomUserDetails userDetails);
 
     //프로필 수정 (닉네임, 프로필 이미지, 피부타입)
@@ -22,7 +22,8 @@ public interface UserService {
     //내가 쓴 글 목록 조회 (페이징)
 
 
-     //* 내가 쓴 댓글 목록 조회 (페이징)
+    //* 내가 쓴 댓글 목록 조회 (페이징)
 
 }
+
 

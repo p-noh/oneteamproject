@@ -23,6 +23,7 @@ public class Board extends BaseTimeEntity {
     @Column(nullable = false, unique = true)
     private String boardName;
 
+
     @OneToMany(mappedBy = "board", cascade = CascadeType.ALL)
     private List<Post> posts = new ArrayList<>();
 

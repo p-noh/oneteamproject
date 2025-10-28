@@ -1,0 +1,83 @@
+package com.example.oneteamproject.domain.post.controller;
+
+import com.example.oneteamproject.domain.post.dto.PostDetailDto;
+import com.example.oneteamproject.domain.post.dto.PostMainDto;
+import com.example.oneteamproject.domain.post.dto.PostRequestDto;
+import com.example.oneteamproject.domain.post.dto.PostResponseDto;
+import com.example.oneteamproject.domain.post.service.PostService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/posts")
+public class PostWebController {
+    private final PostService postService;
+
+    //게시글 목록 페이지
+    @GetMapping("/A")
+    public String getAllPosts(Model model, Pageable pageable){
+        Page<PostMainDto> posts = postService.getAllPosts(pageable);
+        model.addAttribute("posts", posts);//매핑 : ${posts}"
+        model.addAttribute("currentPage", posts.getNumber() + 1);  // 1-based page
+        model.addAttribute("totalPages", posts.getTotalPages());
+        return "posts/list";
+
+    }
+
+    //게시글 상세 페이지
+    @GetMapping("/{id}")
+    public String getPostById(Model model, @PathVariable Long id){
+        model.addAttribute("post", postService.getPostById(id));
+        return "posts/detail";
+    }
+    // 게시글 작성 페이지 이동
+    @GetMapping("/new")
+    public String createPostForm(Model model) {
+        // 게시판 목록 전달 (HTML select에 적용)
+        model.addAttribute("formData", new PostRequestDto());
+        return "posts/create";
+    }
+    // 게시글 작성
+    //@valid + BlindingResult 로 검증 필요
+    @PostMapping
+    public String createPost(@ModelAttribute PostRequestDto dto,
+                             RedirectAttributes redirectAttributes) { //RedirectAttributes 메세지 한번 띄우기
+        postService.createPost(dto);
+        redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
+        return "redirect:/posts";
+    }
+    // 게시글 수정 폼
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        PostDetailDto post = postService.getPostById(id);
+        model.addAttribute("post", post);
+        return "posts/edit";
+    }
+    //게시글 수정
+    @PostMapping("/{id}/edit")
+    public String updatePost(@PathVariable Long id,
+                             @ModelAttribute PostRequestDto dto,
+                             @RequestParam Long userId,    //서비스에서 작성자가 본인이 맞는지 확인때문에
+                             RedirectAttributes redirectAttributes) {
+        postService.updatePost(id, dto, userId);
+        redirectAttributes.addFlashAttribute("message", "게시글이 수정되었습니다.");
+        return "redirect:/posts/";
+    }
+    @PostMapping("/{id}/delete")
+    public String deletePost(@PathVariable Long id,
+                             @RequestParam Long userId,
+                             RedirectAttributes redirectAttributes) {
+        postService.deletePost(id, userId);
+        redirectAttributes.addFlashAttribute("message", "게시글이 삭제되었습니다.");
+        return "redirect:/posts";
+    }
+}

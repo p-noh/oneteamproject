@@ -19,11 +19,10 @@ import java.util.List;
 
 @Entity
 @Table(name = "posts")
-@Getter @Setter
-@Builder
-@AllArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
-// @SQLRestriction("deleted_at IS NULL")
+//@SQLRestriction("deleted_at IS NULL")
 public class Post extends BaseTimeEntity {
 
     @Id

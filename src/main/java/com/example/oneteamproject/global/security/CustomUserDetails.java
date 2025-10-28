@@ -22,7 +22,7 @@ public class CustomUserDetails implements UserDetails {
                 .collect(Collectors.toSet()); // 권한(역할) 설정
     }
 
- // 간편 매서드( 필요한 매서드 있으면 추가 가능)
+    // 간편 매서드( 필요한 매서드 있으면 추가 가능)
     public Long getUserId() {
         return this.user.getId();
     }
@@ -79,4 +79,5 @@ public class CustomUserDetails implements UserDetails {
         return user.getUserStatus().equals(com.example.oneteamproject.domain.user.UserStatus.ACTIVE);
     }
 }
+
 
