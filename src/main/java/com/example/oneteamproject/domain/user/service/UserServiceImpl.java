@@ -25,7 +25,7 @@ import com.example.oneteamproject.domain.post.repository.PostRepository;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserServiceImpl implements UserService { // 인터페이스 구현
+public class UserServiceImpl /*implements UserService*/ { // 인터페이스 구현
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -38,7 +38,7 @@ public class UserServiceImpl implements UserService { // 인터페이스 구현
 //        return userMapper.toUserProfileResponse(user);
 //    }
 
-    @Override
+    // @Override
     @Transactional
     public void updateMyProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request) {
         User user = findUserById(userDetails.getUserId());
@@ -55,7 +55,7 @@ public class UserServiceImpl implements UserService { // 인터페이스 구현
 
     }
 
-    @Override
+    // @Override
     @Transactional
     public void changePassword(CustomUserDetails userDetails, PasswordChangeRequest request) {
         User user = findUserById(userDetails.getUserId());
