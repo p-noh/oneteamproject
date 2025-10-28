@@ -14,11 +14,12 @@ import com.example.oneteamproject.global.common.BaseTimeEntity;
 )
 public interface UserMapper {
 
-    @Mapping(target = "password", ignore = true) // 서비스에서 암호화 후 별도 세팅
+ @Mapping(target = "password", ignore = true) // 서비스에서 암호화 후 별도 세팅
 
-    User toEntity(UserRegisterRequest request);
+ User toEntity(UserRegisterRequest request);
 
 
-    UserProfileResponse toUserProfileResponse(User user);
-    void updateUserFromDto(UserProfileUpdateRequest dto, @MappingTarget User user);
+ UserProfileResponse toUserProfileResponse(User user);
+ void updateUserFromDto(UserProfileUpdateRequest dto, @MappingTarget User user);
 }
+

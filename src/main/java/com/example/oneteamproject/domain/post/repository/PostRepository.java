@@ -24,7 +24,7 @@ public interface PostRepository extends JpaRepository<Post,Long> {
     // 검색기능 : 특정 게시판의 게시글 조회 , 특정 닉네임별 조회
     List<Post> findByBoardId(Long boardId, Pageable pageable); //BoardName 으로 해야하나 ?
 
-    List<Post> findByUserNickname(Long nickName, Pageable pageable); // userId 로 해도 되지않을까 ? 특정회원의 작성 게시글 조회 느낌으로
+    List<Post> findByUserNickName(String userNickName);
     //Id 밑에 밑줄은 user 엔티티안에 userId Id로 바꾸면 정상작동될듯?
 
 
