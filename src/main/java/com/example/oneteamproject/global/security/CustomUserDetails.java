@@ -6,8 +6,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.ListIterator;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -20,7 +18,7 @@ public class CustomUserDetails implements UserDetails {
         this.user = user;
 
         this.authorities = user.getUserRoleMappings().stream()
-                .map(mapping -> new SimpleGrantedAuthority(/*"ROLE_" +*/ mapping.getRole().getName().name()))
+                .map(mapping -> new SimpleGrantedAuthority("ROLE_" + mapping.getRole().getName().name()))
                 .collect(Collectors.toSet()); // 권한(역할) 설정
     }
 
@@ -44,9 +42,8 @@ public class CustomUserDetails implements UserDetails {
 
 
     @Override
-    public Collection<? extends GrantedAuthority> getAuthorities(){
+    public Collection<? extends GrantedAuthority> getAuthorities() {
         return this.authorities;
-        // return List.of(new SimpleGrantedAuthority(user.getUserRoleMappings()));
     }
 
     @Override

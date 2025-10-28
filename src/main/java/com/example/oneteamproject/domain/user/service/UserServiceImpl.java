@@ -29,14 +29,13 @@ public class UserServiceImpl implements UserService { // 인터페이스 구현
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder; // globla/config/Security Config 생성 및 Bean 등록
+    private final PasswordEncoder passwordEncoder;
 
-//// 프로필 정보 가져오기(CustomUserDetails(시큐리티에서 엔티티 다루는 설정 이해 후 추가)
-//    @Override
-//    public UserProfileResponse getMyProfile(CustomUserDetails userDetails) {
-//        User user = findUserById(userDetails.getUserId());
-//        return userMapper.toUserProfileResponse(user);
-//    }
+    @Override
+    public UserProfileResponse getMyProfile(CustomUserDetails userDetails) {
+        User user = findUserById(userDetails.getUserId());
+        return userMapper.toUserProfileResponse(user);
+    }
 
     @Override
     @Transactional
