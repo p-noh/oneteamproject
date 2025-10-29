@@ -112,7 +112,6 @@ public class UserController {
         }
     }
 
-    // ✅ 간단 버전 비밀번호 변경 폼
     @GetMapping("/change-password")
     public String showChangePasswordForm(Model model) {
         if (!model.containsAttribute("passwordRequest")) {
@@ -122,7 +121,6 @@ public class UserController {
         return "userPage/change-password-form";
     }
 
-    // ✅ 간단 버전 비밀번호 변경 처리 (confirm 제거)
     @PostMapping("/change-password")
     public String processChangePassword(
             @AuthenticationPrincipal CustomUserDetails userDetails,
