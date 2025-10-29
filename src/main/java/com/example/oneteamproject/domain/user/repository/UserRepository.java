@@ -11,7 +11,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByNickName(String nickName);
     boolean existsByEmail(String email);
-    Optional<User> findByNickName(String nickName);
+    static Optional<User> findByNickName(String nickName);
     @Query("""
         select distinct u
         from User u

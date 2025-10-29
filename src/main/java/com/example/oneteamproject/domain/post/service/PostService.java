@@ -1,6 +1,10 @@
 package com.example.oneteamproject.domain.post.service;
 
 import com.example.oneteamproject.domain.board.entity.Board;
+import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
+import com.example.oneteamproject.domain.comment.entity.Comment;
+import com.example.oneteamproject.domain.comment.mapper.CommentMapper;
+import com.example.oneteamproject.domain.comment.repository.CommentRepository;
 import com.example.oneteamproject.domain.post.dto.PostDetailDto;
 import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostRequestDto;
@@ -11,6 +15,8 @@ import com.example.oneteamproject.domain.post.repository.PostBoardRepository;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.post.repository.PostUserRepository;
 
+import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.domain.user.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,6 +34,8 @@ public class PostService {
     private final PostMapper postMapper;
     private final PostBoardRepository postBoardRepository;
     private final PostUserRepository postuserRepository;
+    private final CommentMapper commentMapper;
+    private final CommentRepository commentRepository;
     /*
     //최신순 전체 게시글
     @Transactional(readOnly = true)// 이거 안해줘서 오류 날수도 있음
@@ -37,11 +45,20 @@ public class PostService {
     }
 
      */
-    //단일 게시글 (기본)
-    public PostDetailDto getPostById(Long id) {
-        Post post = postRepository.findById(id)  //단건은 Post가 하나이므로 Mapper에 바로 전달 가능
-                .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
-        return postMapper.postToPostDetailDto(post);
+    //단일 게시글 상세 보기(기본)
+    public PostDetailDto getPostDetail(Long postId, Pageable pageable, String currentUserNickName) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
+
+        Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
+
+        Page<CommentResponseDto> commentDtos = commentPage.map(comment ->
+                commentMapper.toDto(comment, comment.getUser().getNickName().equals(currentUserNickName))
+        );
+
+        PostDetailDto dto = postMapper.postToPostDetailDto(post);
+        dto.setComments(commentDtos);
+        return dto;
     }
     //별점순 게시글
     public Page<PostMainDto> getPostsByRating(Pageable pageable) {
@@ -59,13 +76,19 @@ public class PostService {
                 .map(postMapper::postToPostMainDto);
     }
 
-    @Transactional(readOnly = true)
-    public Post createPost(PostRequestDto dto) {
+    @Transactional
+    public Post createPost(PostRequestDto dto, User user) {
+        // 게시판 조회 (선택 안 된 경우 전체 게시판으로)
         Board board = postBoardRepository.findById(dto.getBoardId())
-                .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다."));
+                .orElseGet(() -> postBoardRepository.findByName("전체")
+                        .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다.")));
 
+        // DTO → Entity 변환
         Post post = postMapper.postRequestToPost(dto);
         post.setBoard(board);
+
+        // 로그인한 사용자 연결
+        post.setUser(user);
 
         return postRepository.save(post);
     }
@@ -130,7 +153,12 @@ public class PostService {
         // Post → PostMainDto 변환
         return postPage.map(postMapper::postToPostMainDto);
     }
-
+    @Transactional(readOnly = true)
+    public PostDetailDto getPostForEdit(Long postId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
+        return postMapper.postToPostDetailDto(post);
+    }
     // 기존 DTO 반환 메서드 예시
     @Transactional(readOnly = true)
     public Page<PostMainDto> getAllPosts(Pageable pageable) {

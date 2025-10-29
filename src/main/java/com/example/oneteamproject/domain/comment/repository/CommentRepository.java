@@ -27,6 +27,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     //관리자용 댓글 페이징
     Page<Comment> findAll(Pageable pageable);
 
+    Page<Comment> findByPostIdOrderByCreatedAtDesc(Long postId,Pageable pageable);
 
 
     // 활성(삭제 안 됨)

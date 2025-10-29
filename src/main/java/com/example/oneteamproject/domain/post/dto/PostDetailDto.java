@@ -4,6 +4,7 @@ package com.example.oneteamproject.domain.post.dto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.user.SkinType;
 import lombok.*;
+import org.springframework.data.domain.Page;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,6 +26,6 @@ public class PostDetailDto {
     private List<String> images;
     private LocalDateTime createdAt;
 
-    private List<CommentResponseDto> comments;
+    private Page<CommentResponseDto> comments;
 
 }

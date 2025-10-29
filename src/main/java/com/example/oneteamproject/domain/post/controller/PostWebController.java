@@ -1,12 +1,18 @@
 package com.example.oneteamproject.domain.post.controller;
 
+import com.example.oneteamproject.domain.user.entity.User;
+import org.springframework.data.web.PageableDefault;
 import com.example.oneteamproject.domain.board.service.BoardService;
+import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
+import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
+import com.example.oneteamproject.domain.comment.service.CommentService;
 import com.example.oneteamproject.domain.post.dto.PostDetailDto;
 import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostRequestDto;
 import com.example.oneteamproject.domain.post.dto.PostResponseDto;
 import com.example.oneteamproject.domain.post.repository.PostBoardRepository;
 import com.example.oneteamproject.domain.post.service.PostService;
+import com.example.oneteamproject.global.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +32,7 @@ public class PostWebController {
     private final PostService postService;
     private final PostBoardRepository postBoardRepository;
     private final BoardService boardService;
+    private final CommentService commentService;
 
     //게시글 목록 페이지
     /*
@@ -44,7 +51,7 @@ public class PostWebController {
                               @RequestParam(required = false) String searchType,
                               @RequestParam(required = false) String keyword,
                               Pageable pageable,
-                              @AuthenticationPrincipal org.springframework.security.core.userdetails.User user) {
+                              @AuthenticationPrincipal CustomUserDetails customUserDetails) {
 
         Page<PostMainDto> posts = postService.getPostsFiltered(boardId, searchType, keyword, pageable);
 
@@ -57,14 +64,27 @@ public class PostWebController {
         model.addAttribute("searchType", searchType);
         model.addAttribute("keyword", keyword);
 
-        model.addAttribute("loggedInUser", user); // 로그인 여부 확인용
+        model.addAttribute("loggedInUser", customUserDetails); // 로그인 여부 확인용
 
         return "posts/list";
     }
     //게시글 상세 페이지
     @GetMapping("/{id}")
-    public String getPostById(Model model, @PathVariable Long id){
-        model.addAttribute("post", postService.getPostById(id));
+    public String getPostDetail(
+            @PathVariable Long id,
+            @PageableDefault(size = 5) Pageable pageable,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model
+    ) {
+        String currentUserNickName = userDetails.getNickName();
+
+        PostDetailDto post = postService.getPostDetail(id, pageable, currentUserNickName);
+        Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
+
+        model.addAttribute("post", post);
+        model.addAttribute("comments", comments);
+        model.addAttribute("newComment", new CommentRequestDto());
+
         return "posts/detail";
     }
     @GetMapping("/new")
@@ -76,16 +96,20 @@ public class PostWebController {
     // 게시글 작성
     //@valid + BlindingResult 로 검증 필요
     @PostMapping
-    public String createPost(@ModelAttribute PostRequestDto dto,
+    public String createPost(@ModelAttribute PostRequestDto dto,@AuthenticationPrincipal CustomUserDetails customUserDetails,
                              RedirectAttributes redirectAttributes) { //RedirectAttributes 메세지 한번 띄우기
-        postService.createPost(dto);
+        User loginUser = customUserDetails.getUser();
+
+        // 2. 서비스 호출 시 User 객체 전달
+        postService.createPost(dto, loginUser);
+
         redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
         return "redirect:/posts";
     }
     // 게시글 수정 폼
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        PostDetailDto post = postService.getPostById(id);
+        PostDetailDto post = postService.getPostForEdit(id);
         model.addAttribute("post", post);
         return "posts/edit";
     }

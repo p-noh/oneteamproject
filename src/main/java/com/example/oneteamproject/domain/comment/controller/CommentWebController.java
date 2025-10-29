@@ -3,8 +3,12 @@ package com.example.oneteamproject.domain.comment.controller;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.service.CommentService;
+import com.example.oneteamproject.global.security.CustomUserDetails;
+import org.springframework.data.domain.Page;
+import org.springframework.data.web.PageableDefault;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -20,11 +24,15 @@ public class CommentWebController {
     @GetMapping("/post/{postId}")
     public String getCommentsByPost(
             @PathVariable Long postId,
-            Pageable pageable,
+            @PageableDefault(size = 5) Pageable pageable,
+            @AuthenticationPrincipal CustomUserDetails userDetails, // 로그인 유저 정보
             Model model
     ) {
-        model.addAttribute("comments", commentService.getCommentsByPost(postId, pageable));
-        return "comments/postComments"; // src/main/resources/templates/comments/postComments.html
+        String currentUserNickName = userDetails.getNickName(); // 현재 로그인한 유저 닉네임
+        Page<CommentResponseDto> comments = commentService.getCommentsByPost(postId, pageable, currentUserNickName);
+
+        model.addAttribute("comments", comments);
+        return "comments/postComments"; // Thymeleaf 템플릿
     }
 
     // 유저별 댓글 목록 페이지 (관리자용)
