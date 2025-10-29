@@ -3,8 +3,12 @@ package com.example.oneteamproject.domain.user.dto;
 import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -17,4 +21,8 @@ public class UserProfileUpdateRequest {
 
     private SkinType skinType;
     private Gender gender;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @Past(message = "생일은 오늘보다 이전 날짜여야 합니다.")
+    private LocalDate birthDate;
 }
