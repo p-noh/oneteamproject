@@ -2,7 +2,7 @@ package com.example.oneteamproject.domain.user.controller;
 
 import com.example.oneteamproject.domain.comment.dto.UserCommentListDto;
 import com.example.oneteamproject.domain.post.dto.UserPostListDto;
-import com.example.oneteamproject.domain.user.dto.PasswordChangeRequest;
+import com.example.oneteamproject.domain.user.dto.UserPasswordUpdateRequest;
 import com.example.oneteamproject.domain.user.dto.UserProfileResponse;
 import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.domain.user.service.UserService;
@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -20,13 +21,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/user") // [BASE PATH]
+@RequestMapping("/user")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
-    // [1] 마이페이지 메인 - 프로필 조회
     @GetMapping("/me")
     public String getMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -34,14 +34,14 @@ public class UserController {
     ) {
         UserProfileResponse profile = userService.getMyProfile(userDetails);
         model.addAttribute("profile", profile);
-        return "userPage/my-profile"; // [VIEW] templates/userPage/my-profile.html
+        model.addAttribute("activeTab", "profile");
+        return "userPage/my-profile";
     }
 
-    // [2] 내가 쓴 게시글
     @GetMapping("/my-posts")
     public String getMyPosts(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PageableDefault(size = 10, sort = "createdAt") Pageable pageable, // [수정] 오타 수정: sort="createdAt"
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String sort,
             Model model
@@ -50,14 +50,14 @@ public class UserController {
         model.addAttribute("postPage", postPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("sort", sort);
-        return "userPage/my-posts"; // [VIEW]
+        model.addAttribute("activeTab", "posts");
+        return "userPage/my-posts";
     }
 
-    // [3] 내가 쓴 댓글
     @GetMapping("/my-comments")
     public String getMyComments(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PageableDefault(size = 10, sort = "createdAt") Pageable pageable, // [수정] 오타 수정: sort="createdAt"
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String sort,
             Model model
@@ -66,10 +66,10 @@ public class UserController {
         model.addAttribute("commentPage", commentPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("sort", sort);
-        return "userPage/my-comments"; // [VIEW]
+        model.addAttribute("activeTab", "comments");
+        return "userPage/my-comments";
     }
 
-    // [4] 프로필 수정 폼
     @GetMapping("/update-profile")
     public String showUpdateProfileForm(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -82,12 +82,13 @@ public class UserController {
             updateRequest.setProfileImage(profile.getProfileImage());
             updateRequest.setSkinType(profile.getSkinType());
             updateRequest.setGender(profile.getGender());
+
             model.addAttribute("updateRequest", updateRequest);
         }
-        return "userPage/update-profile-form"; // [VIEW]
+        model.addAttribute("activeTab", "profile");
+        return "userPage/update-profile-form";
     }
 
-    // [5] 프로필 수정 처리
     @PostMapping("/update-profile")
     public String processUpdateProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -98,59 +99,60 @@ public class UserController {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.updateRequest", bindingResult);
             redirectAttributes.addFlashAttribute("updateRequest", request);
-            return "redirect:/user/update-profile"; // [FIXED PATH]
+            return "redirect:/user/update-profile";
         }
         try {
             userService.updateUserProfile(userDetails, request);
             redirectAttributes.addFlashAttribute("successMessage", "프로필이 성공적으로 수정되었습니다.");
-            return "redirect:/user/me"; // [FIXED PATH]
+            return "redirect:/user/me";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("updateRequest", request);
-            return "redirect:/user/update-profile"; // [FIXED PATH]
+            return "redirect:/user/update-profile";
         }
     }
 
-    // [6] 비밀번호 변경 폼
+    // ✅ 간단 버전 비밀번호 변경 폼
     @GetMapping("/change-password")
     public String showChangePasswordForm(Model model) {
         if (!model.containsAttribute("passwordRequest")) {
-            model.addAttribute("passwordRequest", new PasswordChangeRequest());
+            model.addAttribute("passwordRequest", new UserPasswordUpdateRequest("", ""));
         }
-        return "userPage/change-password-form"; // [VIEW]
+        model.addAttribute("activeTab", "profile");
+        return "userPage/change-password-form";
     }
 
-    // [7] 비밀번호 변경 처리
+    // ✅ 간단 버전 비밀번호 변경 처리 (confirm 제거)
     @PostMapping("/change-password")
     public String processChangePassword(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @ModelAttribute("passwordRequest") PasswordChangeRequest request,
+            @Valid @ModelAttribute("passwordRequest") UserPasswordUpdateRequest request,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.passwordRequest", bindingResult);
             redirectAttributes.addFlashAttribute("passwordRequest", request);
-            return "redirect:/user/change-password"; // [FIXED PATH]
+            return "redirect:/user/change-password";
         }
+
         try {
-            userService.changePassword(userDetails, request);
+            userService.updateMyPassword(userDetails.getUserId(), request);
             redirectAttributes.addFlashAttribute("successMessage", "비밀번호가 성공적으로 변경되었습니다.");
-            return "redirect:/user/me"; // [FIXED PATH]
+            return "redirect:/user/me";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("passwordRequest", request);
-            return "redirect:/user/change-password"; // [FIXED PATH]
+            return "redirect:/user/change-password";
         }
     }
 
-    // [8] 회원 탈퇴 폼
     @GetMapping("/withdraw")
-    public String showWithdrawForm() {
-        return "userPage/withdraw"; // [VIEW]
+    public String showWithdrawForm(Model model) {
+        model.addAttribute("activeTab", "withdraw");
+        return "userPage/withdraw";
     }
 
-    // [9] 회원 탈퇴 처리
     @PostMapping("/withdraw")
     public String processWithdrawal(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -159,11 +161,10 @@ public class UserController {
     ) {
         try {
             userService.withdrawUser(userDetails, currentPassword);
-            // 탈퇴 성공 시 /logout 경로로 리다이렉트 (SecurityConfig가 처리 후 /login으로 보냄)
-            return "redirect:/logout?withdrawn=true"; // [수정] 성공 후 로그아웃 URL
+            return "redirect:/logout?withdrawn=true";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "회원 탈퇴 실패: " + e.getMessage());
-            return "redirect:/user/me"; // [FIXED PATH] 에러 시 마이페이지 메인으로
+            return "redirect:/user/me";
         }
     }
 }

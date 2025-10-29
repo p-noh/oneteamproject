@@ -2,37 +2,27 @@ package com.example.oneteamproject.domain.user.service;
 
 import com.example.oneteamproject.domain.comment.dto.UserCommentListDto;
 import com.example.oneteamproject.domain.post.dto.UserPostListDto;
-import com.example.oneteamproject.domain.user.dto.PasswordChangeRequest;
+import com.example.oneteamproject.domain.user.dto.UserPasswordUpdateRequest; // ✅ 신규
 import com.example.oneteamproject.domain.user.dto.UserProfileResponse;
 import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.global.security.CustomUserDetails;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-
 public interface UserService {
 
-
     UserProfileResponse getMyProfile(CustomUserDetails userDetails);
-
 
     void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request);
 
 
-    void changePassword(CustomUserDetails userDetails, PasswordChangeRequest request);
-
+    void updateMyPassword(Long userId, UserPasswordUpdateRequest request);
 
     void withdrawUser(CustomUserDetails userDetails, String currentPassword);
 
-
     Page<UserPostListDto> getMyPosts(CustomUserDetails userDetails, Pageable pageable);
-
 
     Page<UserCommentListDto> getMyComments(CustomUserDetails userDetails, Pageable pageable);
 
     void processLoginSuccess(String email);
-
-
-
 }
-
