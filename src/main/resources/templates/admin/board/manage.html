@@ -4,258 +4,112 @@
     <meta charset="UTF-8">
     <title>게시판 관리</title>
     <style>
-        :root {
-            --bg:#f5f7fb;
-            --card:#ffffff;
-            --ink:#1f2937;
-            --muted:#6b7280;
-            --line:#e5e7eb;
-            --brand:#1e3a8a;
-            --brand-weak:#3b82f6;
-            --danger:#dc2626;
-            --danger-dark:#b91c1c;
-            --ok:#10b981;
-            --ok-dark:#059669;
-        }
-        * { box-sizing: border-box; }
-        body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--ink); margin:0; }
-
-        /* 상단 바: 처음 스타일 */
-        .top-bar { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 10px 8px; }
-        .logo a { font-size:40px; font-weight:700; color:#333; text-decoration:none; }
-        .logo a:hover { color:#6a6a6a; }
-        .auth-buttons a.link-button { margin-left:15px; color:#818385; text-decoration:none; font-weight:500; cursor:pointer; }
-        .auth-buttons a.link-button:hover { text-decoration:underline; }
-        .top-bar-separator { width:100%; height:2px; background:#e8e8e8; }
-
-        /* 페이지 레이아웃 */
-        .container { max-width:1000px; margin:24px auto; padding:0 10px; }
-        h1 { margin: 6px 0 18px; text-align:center; }
-
-        /* 카드 */
-        .card { background: var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.06); overflow:hidden; }
-        .card + .card { margin-top:16px; }
-        .card-hd { display:flex; align-items:center; gap:10px; padding:14px 16px; background:#f3f4f6; font-weight:700; }
-        .card-bd { padding:16px; }
-
-        /* 탭 */
-        .tabs { display:flex; gap:8px; }
-        .tab { padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--muted); text-decoration:none; font-weight:600; }
-        .tab.active { border-color:var(--brand-weak); color:var(--brand); }
-
-        /* 폼/버튼 */
-        .toolbar { display:flex; gap:10px; flex-wrap:wrap; }
-        input[type="text"] { padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; min-width:240px; }
-        button { padding:10px 14px; border:none; border-radius:8px; font-weight:700; cursor:pointer; }
-        .btn { background:#818385; color:#fff; }
-        .btn:hover { background:#0056b3; }
-        .btn-danger { background:var(--danger); color:#fff; }
-        .btn-danger:hover { background:var(--danger-dark); }
-        .btn-ok { background:var(--ok); color:#fff; }
-        .btn-ok:hover { background:var(--ok-dark); }
-
-        /* 표 */
-        table { width:100%; border-collapse:collapse; }
-        thead { background:#f1f3f5; }
-        th, td { padding:12px 14px; text-align:left; border-top:1px solid var(--line); }
-        th:nth-child(1), td:nth-child(1) { width:90px; }
-        th:nth-child(3) { width:320px; }
-        th:nth-child(4) { width:140px; }
-        .muted { color:var(--muted); font-size:14px; }
-
-        /* 그 외 */
-        .section-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+        /* inlined from /static/css/style.css */
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #f7f7f7; }
+        .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+        .admin-header { background: #222; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+        .admin-header a { color: #dfe6fd; margin-right: 12px; text-decoration: none; }
+        .card { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+        .inline-form { display: inline-flex; gap: 8px; align-items: center; }
+        button { padding: 6px 12px; border: 1px solid #ddd; background: #fafafa; cursor: pointer; border-radius: 6px; }
+        button:hover { background: #f0f0f0; }
+        button.danger { border-color: #e66; color: #b00; }
+        .alert { background: #eef7ff; border: 1px solid #b5d4ff; color: #144a7a; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+        .muted { color: #888; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     </style>
 </head>
 <body>
-<!-- 상단 공용 바 (posts 리스트와 동일한 톤) -->
-<div class="top-bar">
-    <div class="logo"><a th:href="@{/posts}">Brand</a></div>
-    <div class="auth-buttons">
-    <span th:if="${loggedInUser != null}">
-      <a th:href="@{/}" class="link-button">마이페이지</a>
-      <a th:href="@{/logout}" class="link-button">로그아웃</a>
-    </span>
-        <span th:unless="${loggedInUser != null}">
-      <a th:href="@{/auth/login}" class="link-button">로그인</a>
-    </span>
-    </div>
-</div>
-<div class="top-bar-separator"></div>
-
-<div class="container">
+<header class="admin-header">
     <h1>게시판 관리</h1>
+    <nav>
+        <a th:href="@{/admin}">관리자 메인</a>
+        <a th:href="@{/admin/boards}">게시판 관리</a>
+        <a th:href="@{/admin/posts}">게시글 관리</a>
+        <a th:href="@{/admin/comments}">댓글 관리</a>
+    </nav>
+</header>
 
-    <!-- 상단 탭 느낌 표시 (보기만) -->
-    <div class="card">
-        <div class="card-hd">
-            <span class="tab active">활성</span>
-            <span class="tab">삭제됨</span>
+<main class="container">
+    <div th:if="${message}" class="alert" th:text="${message}"></div>
+
+    <section class="toolbar">
+        <form th:action="@{/admin/boards}" method="get">
+            <label>
+                <input type="checkbox" name="onlyDeleted" value="true" th:checked="${onlyDeleted}">
+                삭제된 게시판만 보기
+            </label>
+            <button type="submit">필터 적용</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>게시판 생성</h2>
+        <form th:action="@{/admin/boards}" method="post" th:object="${boardRequest}">
+            <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+            <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+            <label>게시판 이름
+                <input type="text" th:field="*{boardName}" placeholder="예) 자유게시판" required>
+            </label>
+            <button type="submit">생성</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>게시판 목록</h2>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>이름</th>
+                <th>생성일</th>
+                <th>삭제일</th>
+                <th>액션</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${page.content}">
+                <td th:text="${b.boardId}">1</td>
+                <td>
+                    <form th:action="@{|/admin/boards/${b.boardId}/edit|}" method="post" class="inline-form">
+                        <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+                        <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+                        <input type="text" name="boardName" th:value="${b.boardName}" required>
+                        <button type="submit">수정</button>
+                    </form>
+                </td>
+                <td th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td th:text="${b.deletedAt != null ? #temporals.format(b.deletedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td>
+                    <form th:action="@{|/admin/boards/${b.boardId}/delete|}" method="post" class="inline-form" th:if="${b.deletedAt == null}">
+                        <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+                        <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+                        <button type="submit" class="danger">삭제</button>
+                    </form>
+                    <span th:if="${b.deletedAt != null}" class="muted">삭제됨</span>
+                </td>
+            </tr>
+            <tr th:if="${page.content.size() == 0}">
+                <td colspan="5" class="muted">표시할 데이터가 없습니다.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${page.totalPages > 1}">
+            <a th:if="${page.pageNumber > 1}"
+               th:href="@{/admin/boards(page=${page.pageNumber - 1}, size=${page.pageSize}, onlyDeleted=${onlyDeleted})}">&laquo; 이전</a>
+
+            <span>페이지
+        <strong th:text="${page.pageNumber}">1</strong> /
+        <span th:text="${page.totalPages}">1</span>
+      </span>
+
+            <a th:if="${page.pageNumber < page.totalPages}"
+               th:href="@{/admin/boards(page=${page.pageNumber + 1}, size=${page.pageSize}, onlyDeleted=${onlyDeleted})}">다음 &raquo;</a>
         </div>
-        <div class="card-bd">
-            <!-- 새 게시판 만들기 -->
-            <div class="section-title">
-                <strong>새 게시판 만들기</strong>
-            </div>
-            <form class="toolbar" method="post" th:action="@{/admin/boards}">
-                <input type="text" name="boardName" placeholder="예: 자유게시판" required>
-                <button type="submit" class="btn">추가</button>
-            </form>
-            <p class="muted" style="margin-top:8px">중복 이름은 허용 안 함. 서버가 이미 싫어한다는 뜻.</p>
-
-            <!-- 활성 게시판 목록 -->
-            <div class="section-title" style="margin-top:20px;">
-                <strong>활성 게시판</strong>
-            </div>
-
-            <!-- activeBoards 우선 사용 -->
-            <th:block th:if="${activeBoards != null}">
-                <p class="muted" th:if="${#lists.isEmpty(activeBoards)}">활성 게시판이 없습니다.</p>
-                <table th:if="${!#lists.isEmpty(activeBoards)}">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>이름</th>
-                        <th>이름 변경</th>
-                        <th>삭제</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="board : ${activeBoards}">
-                        <td th:text="${board.boardId}">1</td>
-                        <td th:text="${board.boardName}">자유게시판</td>
-                        <td>
-                            <form method="post" class="toolbar" th:action="@{|/admin/boards/${board.boardId}/rename|}">
-                                <input type="text" name="boardName" th:placeholder="${board.boardName}" required>
-                                <button type="submit" class="btn">변경</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/delete|}">
-                                <button type="submit" class="btn-danger">삭제</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </th:block>
-
-            <!-- activeBoards 없으면 boards 사용 -->
-            <th:block th:if="${activeBoards == null and boards != null}">
-                <p class="muted" th:if="${#lists.isEmpty(boards)}">활성 게시판이 없습니다.</p>
-                <table th:if="${!#lists.isEmpty(boards)}">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>이름</th>
-                        <th>이름 변경</th>
-                        <th>삭제</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="board : ${boards}">
-                        <td th:text="${board.boardId}">1</td>
-                        <td th:text="${board.boardName}">자유게시판</td>
-                        <td>
-                            <form method="post" class="toolbar" th:action="@{|/admin/boards/${board.boardId}/rename|}">
-                                <input type="text" name="boardName" th:placeholder="${board.boardName}" required>
-                                <button type="submit" class="btn">변경</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/delete|}">
-                                <button type="submit" class="btn-danger">삭제</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </th:block>
-
-            <!-- 둘 다 없을 때 -->
-            <p class="muted" th:if="${activeBoards == null and boards == null}">활성 게시판 데이터가 없습니다.</p>
-        </div>
-    </div>
-
-    <!-- 삭제된 게시판 카드 -->
-    <div class="card">
-        <div class="card-hd">
-            <span class="tab">활성</span>
-            <span class="tab active">삭제됨</span>
-        </div>
-        <div class="card-bd">
-            <div class="section-title">
-                <strong>삭제된 게시판</strong>
-            </div>
-
-            <!-- deletedBoards 우선 -->
-            <th:block th:if="${deletedBoards != null}">
-                <p class="muted" th:if="${#lists.isEmpty(deletedBoards)}">삭제된 게시판이 없습니다.</p>
-                <table th:if="${!#lists.isEmpty(deletedBoards)}">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>이름</th>
-                        <th>복구</th>
-                        <th>영구 삭제</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="board : ${deletedBoards}">
-                        <td th:text="${board.boardId}">2</td>
-                        <td th:text="${board.boardName}">공지</td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/restore|}">
-                                <button type="submit" class="btn-ok">복구</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/purge|}">
-                                <button type="submit" class="btn-danger">영구 삭제</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </th:block>
-
-            <!-- 없으면 deleted 대체 -->
-            <th:block th:if="${deletedBoards == null and deleted != null}">
-                <p class="muted" th:if="${#lists.isEmpty(deleted)}">삭제된 게시판이 없습니다.</p>
-                <table th:if="${!#lists.isEmpty(deleted)}">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>이름</th>
-                        <th>복구</th>
-                        <th>영구 삭제</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="board : ${deleted}">
-                        <td th:text="${board.boardId}">2</td>
-                        <td th:text="${board.boardName}">공지</td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/restore|}">
-                                <button type="submit" class="btn-ok">복구</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form method="post" th:action="@{|/admin/boards/${board.boardId}/purge|}">
-                                <button type="submit" class="btn-danger">영구 삭제</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </th:block>
-
-            <!-- 둘 다 없을 때 -->
-            <p class="muted" th:if="${deletedBoards == null and deleted == null}">삭제된 게시판 데이터가 없습니다.</p>
-
-            <p class="muted" style="margin-top:8px">영구 삭제는 진짜 끝. 되돌리기 버튼 같은 건 없다.</p>
-        </div>
-    </div>
-</div>
+    </section>
+</main>
 </body>
 </html>
