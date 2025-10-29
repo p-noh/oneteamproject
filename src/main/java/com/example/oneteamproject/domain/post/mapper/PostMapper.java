@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface PostMapper {
 
+    @Mapping(source = "createdAt", target = "createdAt")
     @Mapping(source = "user.nickName", target = "nickName")
     PostMainDto postToPostMainDto(Post post);
 

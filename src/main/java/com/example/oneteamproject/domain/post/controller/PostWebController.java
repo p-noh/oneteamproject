@@ -1,13 +1,16 @@
 package com.example.oneteamproject.domain.post.controller;
 
+import com.example.oneteamproject.domain.board.service.BoardService;
 import com.example.oneteamproject.domain.post.dto.PostDetailDto;
 import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostRequestDto;
 import com.example.oneteamproject.domain.post.dto.PostResponseDto;
+import com.example.oneteamproject.domain.post.repository.PostBoardRepository;
 import com.example.oneteamproject.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -21,29 +24,53 @@ import java.util.List;
 @RequestMapping("/posts")
 public class PostWebController {
     private final PostService postService;
+    private final PostBoardRepository postBoardRepository;
+    private final BoardService boardService;
 
     //게시글 목록 페이지
-    @GetMapping("/A")
+    /*
+    @GetMapping
     public String getAllPosts(Model model, Pageable pageable){
         Page<PostMainDto> posts = postService.getAllPosts(pageable);
         model.addAttribute("posts", posts);//매핑 : ${posts}"
         model.addAttribute("currentPage", posts.getNumber() + 1);  // 1-based page
         model.addAttribute("totalPages", posts.getTotalPages());
         return "posts/list";
-
     }
+    */
+    @GetMapping
+    public String getAllPosts(Model model,
+                              @RequestParam(required = false) Long boardId,
+                              @RequestParam(required = false) String searchType,
+                              @RequestParam(required = false) String keyword,
+                              Pageable pageable,
+                              @AuthenticationPrincipal org.springframework.security.core.userdetails.User user) {
 
+        Page<PostMainDto> posts = postService.getPostsFiltered(boardId, searchType, keyword, pageable);
+
+        model.addAttribute("posts", posts);
+        model.addAttribute("currentPage", posts.getNumber() + 1);
+        model.addAttribute("totalPages", posts.getTotalPages());
+
+        model.addAttribute("boards", postBoardRepository.findAll());
+        model.addAttribute("selectedBoardId", boardId);
+        model.addAttribute("searchType", searchType);
+        model.addAttribute("keyword", keyword);
+
+        model.addAttribute("loggedInUser", user); // 로그인 여부 확인용
+
+        return "posts/list";
+    }
     //게시글 상세 페이지
     @GetMapping("/{id}")
     public String getPostById(Model model, @PathVariable Long id){
         model.addAttribute("post", postService.getPostById(id));
         return "posts/detail";
     }
-    // 게시글 작성 페이지 이동
     @GetMapping("/new")
     public String createPostForm(Model model) {
-        // 게시판 목록 전달 (HTML select에 적용)
-        model.addAttribute("formData", new PostRequestDto());
+        model.addAttribute("postRequestDto", new PostRequestDto()); // <-- 꼭 추가
+        model.addAttribute("boards", boardService.getAllBoards()); // 게시판 리스트도 같이 추가
         return "posts/create";
     }
     // 게시글 작성
