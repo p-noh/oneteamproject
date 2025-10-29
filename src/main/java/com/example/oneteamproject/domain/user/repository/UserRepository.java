@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByEmail(String email);
     boolean existsByNickName(String nickName);
     boolean existsByEmail(String email);
     Optional<User> findByNickName(String nickName);
@@ -20,5 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
         where u.email = :email
     """)
     Optional<User> findByEmailWithRoles(@Param("email") String email);
+
+    Optional<User> findByEmail(String email);
 
 }

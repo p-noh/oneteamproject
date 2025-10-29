@@ -1,0 +1,77 @@
+<!-- src/main/resources/templates/auth/login.html -->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인</title>
+    <!-- 스타일은 그대로 유지 -->
+    <style>
+        body { font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f0f2f5; }
+        .login-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); width: 300px; }
+        h2 { text-align: center; color: #1e3a8a; margin-bottom: 30px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; font-size: 14px; }
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #3b82f6; }
+        .register-link { text-align: center; margin-top: 20px; font-size: 14px; }
+        .register-link a { color: #3b82f6; text-decoration: none; }
+        .register-link a:hover { text-decoration: underline; }
+        .alert-error { background-color: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center; }
+        .alert-success { background-color: #f0fff4; color: #059669; border: 1px solid #34d399; padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <h2>로그인</h2>
+
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+
+    <!-- [수정] 에러 메시지 표시 부분을 원래대로 복원 -->
+    <div th:if="${param.error}" class="alert-error">
+        아이디 또는 비밀번호를 잘못 입력하셨습니다.
+    </div>
+
+    <div th:if="${param.logout}" class="alert-success">
+        성공적으로 로그아웃되었습니다.
+    </div>
+
+    <form th:action="@{/api/auth/login}" method="post">
+        <div class="form-group">
+            <label for="email">이메일</label>
+            <input type="email" id="email" name="email" required placeholder="이메일 입력">
+        </div>
+        <div class="form-group">
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" name="password" required placeholder="비밀번호 입력">
+        </div>
+        <button type="submit">로그인</button>
+    </form>
+
+    <div class="register-link">
+        <a th:href="@{/auth/register}">계정이 없으신가요? 회원가입</a>
+    </div>
+</div>
+</body>
+</html>

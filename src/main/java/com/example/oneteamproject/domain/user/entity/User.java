@@ -1,17 +1,16 @@
 package com.example.oneteamproject.domain.user.entity;
 
-
 import com.example.oneteamproject.domain.comment.entity.Comment;
 import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
 import com.example.oneteamproject.domain.user.UserStatus;
-import com.example.oneteamproject.global.common.BaseTimeEntity; // BaseTimeEntity import
+import com.example.oneteamproject.global.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,9 +46,6 @@ public class User extends BaseTimeEntity {
     @Column(length = 255)
     private String profileImage;
 
-    @Column(nullable = false)
-    private int loginAttempts = 0;
-
     private LocalDate lastLoginAt;
 
     @Column
@@ -64,12 +60,9 @@ public class User extends BaseTimeEntity {
     @Enumerated(EnumType.STRING)
     private UserStatus userStatus = UserStatus.ACTIVE;
 
-
-
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<UserRoleMapping> userRoleMappings = new HashSet<>();
 
-    // ... (기존 Post, Comment 연관관계)
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Post> posts = new ArrayList<>();
 
@@ -87,26 +80,54 @@ public class User extends BaseTimeEntity {
         this.skinType = skinType;
     }
 
-
     public void addUserRoleMapping(UserRoleMapping mapping) {
         this.userRoleMappings.add(mapping);
     }
 
+    // 기존: 인코딩된 비밀번호를 직접 세팅
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
 
-    public void updateLastLoginDate() {
-        this.lastLoginAt = LocalDate.now();
+    // ✅ 추가: 원문 비밀번호와 인코더를 받아 내부에서 암호화 후 세팅(간단 버전 서비스용)
+    public void updatePassword(String rawNewPassword, PasswordEncoder passwordEncoder) {
+        this.password = passwordEncoder.encode(rawNewPassword);
     }
 
+    public void updateLastLoginDate() {
+        this.lastLoginAt = java.time.LocalDate.now();
+    }
 
+    public void withdraw(){
+        super.delete();
+        this.userStatus = UserStatus.WITHDRAWN;
+    }
 
-    //Todo 서비스 레이어 대신 엔티티에서 직접 수정 로직을 처리 (상의 전)
-    // public void updateProfile(String nickName, String profileImage, SkinType skinType) {
-    //     this.nickName = nickName;
-    //     this.profileImage = profileImage;
-    //     this.skinType = skinType;
-    // }
+    public void changeNickName(String nickName) {
+        if (nickName == null) return;
+        this.nickName = nickName;
+    }
+
+    public void changeProfileImage(String profileImage) {
+        this.profileImage = profileImage;
+    }
+
+    public void changeSkinType(SkinType skinType) {
+        this.skinType = skinType;
+    }
+
+    public void changeGender(Gender gender) {
+        this.gender = gender;
+    }
+
+    public void changeUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public void changeUserStatus(UserStatus status) {
+        this.userStatus = status;
+    }
+    public void changeBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate; // null 허용(원하면 삭제 효과)
+    }
 }
-

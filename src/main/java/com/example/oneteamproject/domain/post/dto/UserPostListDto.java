@@ -1,17 +1,17 @@
 package com.example.oneteamproject.domain.post.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class UserPostListDto {
-    private Long id;
+    private Long postId;
     private String title;
-    private Integer rating;
     private String boardName;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Integer rating; // Double로 수정해야 하지 않나?
 }

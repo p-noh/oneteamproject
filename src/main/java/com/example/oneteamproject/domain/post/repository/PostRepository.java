@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface PostRepository extends JpaRepository<Post,Long> {
-    //닉네임별 조회, 게시판별 조회,검색기능 , 정렬 (최신순 ,rating 순)  // 삭제 되지 않은걸로 매번 조회 하고싶을땐 @where 을 붙혀준다
                                                                         //QueryDSL ,jpa문법으로 쿼리 짜는법
 
 
@@ -42,4 +41,7 @@ public interface PostRepository extends JpaRepository<Post,Long> {
      */
     @Query("SELECT p FROM Post p WHERE p.deletedAt IS NOT NULL")
     List<Post> findDeletedPosts();
+
+
+    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
 }

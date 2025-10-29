@@ -1,17 +1,17 @@
 package com.example.oneteamproject.domain.comment.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class UserCommentListDto {
-
     private Long commentId;
-    private String userName;
     private String commentContent;
+    private String postTitle;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 }
+
