@@ -80,7 +80,7 @@ public class PostService {
     public Post createPost(PostRequestDto dto, User user) {
         // 게시판 조회 (선택 안 된 경우 전체 게시판으로)
         Board board = postBoardRepository.findById(dto.getBoardId())
-                .orElseGet(() -> postBoardRepository.findByName("전체")
+                .orElseGet(() -> postBoardRepository.findByBoardName("전체")
                         .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다.")));
 
         // DTO → Entity 변환

@@ -2,7 +2,7 @@ package com.example.oneteamproject.domain.post.controller;
 
 import com.example.oneteamproject.domain.user.entity.User;
 import org.springframework.data.web.PageableDefault;
-import com.example.oneteamproject.domain.board.service.BoardService;
+import com.example.oneteamproject.domain.board.service.UserBoardService;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.service.CommentService;
@@ -31,7 +31,7 @@ import java.util.List;
 public class PostWebController {
     private final PostService postService;
     private final PostBoardRepository postBoardRepository;
-    private final BoardService boardService;
+    private final UserBoardService boardService;
     private final CommentService commentService;
 
     //게시글 목록 페이지
@@ -90,7 +90,7 @@ public class PostWebController {
     @GetMapping("/new")
     public String createPostForm(Model model) {
         model.addAttribute("postRequestDto", new PostRequestDto()); // <-- 꼭 추가
-        model.addAttribute("boards", boardService.getAllBoards()); // 게시판 리스트도 같이 추가
+        model.addAttribute("boards", postBoardRepository.findAll()); // 게시판 리스트도 같이 추가
         return "posts/create";
     }
     // 게시글 작성
