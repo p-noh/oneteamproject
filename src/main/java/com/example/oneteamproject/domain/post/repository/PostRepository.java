@@ -43,6 +43,5 @@ public interface PostRepository extends JpaRepository<Post,Long> {
     List<Post> findDeletedPosts();
 
 
-    Page<Post> findByUser_Id(Long userId, Pageable pageable);
-
+    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
 }

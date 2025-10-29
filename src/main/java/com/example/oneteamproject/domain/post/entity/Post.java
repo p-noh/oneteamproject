@@ -60,7 +60,7 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false)
     @Min(value = 0)
     @Max(value = 5)
-    @NotBlank(message = "별점을 정해주세요.")
+    @NotNull(message = "별점을 정해주세요.") // 숫자기 때문에 NotNull 사용
     private Integer rating;
 
 
@@ -84,14 +84,6 @@ public class Post extends BaseTimeEntity {
         images.add(image);
         image.setPost(this);
     }
-
-    /*
-    public void deleteCascade() {
-        this.delete();
-        comments.forEach(Comment::delete);
-    }
-    */
-
 }
 
 /*
