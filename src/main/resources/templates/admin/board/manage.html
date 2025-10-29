@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시판 관리</title>
+    <style>
+        /* inlined from /static/css/style.css */
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #f7f7f7; }
+        .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+        .admin-header { background: #222; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+        .admin-header a { color: #dfe6fd; margin-right: 12px; text-decoration: none; }
+        .card { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+        .inline-form { display: inline-flex; gap: 8px; align-items: center; }
+        button { padding: 6px 12px; border: 1px solid #ddd; background: #fafafa; cursor: pointer; border-radius: 6px; }
+        button:hover { background: #f0f0f0; }
+        button.danger { border-color: #e66; color: #b00; }
+        .alert { background: #eef7ff; border: 1px solid #b5d4ff; color: #144a7a; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+        .muted { color: #888; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<header class="admin-header">
+    <h1>게시판 관리</h1>
+    <nav>
+        <a th:href="@{/admin}">관리자 메인</a>
+        <a th:href="@{/admin/boards}">게시판 관리</a>
+        <a th:href="@{/admin/posts}">게시글 관리</a>
+        <a th:href="@{/admin/comments}">댓글 관리</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div th:if="${message}" class="alert" th:text="${message}"></div>
+
+    <section class="toolbar">
+        <form th:action="@{/admin/boards}" method="get">
+            <label>
+                <input type="checkbox" name="onlyDeleted" value="true" th:checked="${onlyDeleted}">
+                삭제된 게시판만 보기
+            </label>
+            <button type="submit">필터 적용</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>게시판 생성</h2>
+        <form th:action="@{/admin/boards}" method="post" th:object="${boardRequest}">
+            <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+            <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+            <label>게시판 이름
+                <input type="text" th:field="*{boardName}" placeholder="예) 자유게시판" required>
+            </label>
+            <button type="submit">생성</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>게시판 목록</h2>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>이름</th>
+                <th>생성일</th>
+                <th>삭제일</th>
+                <th>액션</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${page.content}">
+                <td th:text="${b.boardId}">1</td>
+                <td>
+                    <form th:action="@{|/admin/boards/${b.boardId}/edit|}" method="post" class="inline-form">
+                        <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+                        <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+                        <input type="text" name="boardName" th:value="${b.boardName}" required>
+                        <button type="submit">수정</button>
+                    </form>
+                </td>
+                <td th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td th:text="${b.deletedAt != null ? #temporals.format(b.deletedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td>
+                    <form th:action="@{|/admin/boards/${b.boardId}/delete|}" method="post" class="inline-form" th:if="${b.deletedAt == null}">
+                        <input type="hidden" name="onlyDeleted" th:value="${onlyDeleted}">
+                        <!-- CSRF 비활성화 환경: 토큰 필드 없음 -->
+                        <button type="submit" class="danger">삭제</button>
+                    </form>
+                    <span th:if="${b.deletedAt != null}" class="muted">삭제됨</span>
+                </td>
+            </tr>
+            <tr th:if="${page.content.size() == 0}">
+                <td colspan="5" class="muted">표시할 데이터가 없습니다.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${page.totalPages > 1}">
+            <a th:if="${page.pageNumber > 1}"
+               th:href="@{/admin/boards(page=${page.pageNumber - 1}, size=${page.pageSize}, onlyDeleted=${onlyDeleted})}">&laquo; 이전</a>
+
+            <span>페이지
+        <strong th:text="${page.pageNumber}">1</strong> /
+        <span th:text="${page.totalPages}">1</span>
+      </span>
+
+            <a th:if="${page.pageNumber < page.totalPages}"
+               th:href="@{/admin/boards(page=${page.pageNumber + 1}, size=${page.pageSize}, onlyDeleted=${onlyDeleted})}">다음 &raquo;</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
