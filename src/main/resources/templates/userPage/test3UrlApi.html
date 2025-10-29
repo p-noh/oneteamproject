@@ -11,7 +11,28 @@
             justify-content: center;
             padding: 40px;
         }
-
+        .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+        }
+        .pagination li {
+            margin: 0 5px;
+        }
+        .pagination a {
+            text-decoration: none;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            color: #333;
+        }
+        .pagination .active {
+            font-weight: bold;
+            background-color: #eee;
+        }
+        .pagination .disabled {
+            color: #aaa;
+            pointer-events: none;
+        }
         .wrapper {
             background: #fff;
             padding: 20px;
@@ -148,40 +169,58 @@
 
     <!-- 등록 버튼 -->
     <button type="button" class="submit-btn" id="submitBtn">게시글 등록</button>
-</div>
+    <!-- 페이징 버튼 -->
+    <div>
+        <ul class="pagination">
+            <!-- 이전 버튼 -->
+            <li th:classappend="${posts.first} ? 'disabled'">
+                <a th:href="@{'/posts/A?page=' + (${currentPage}-1)}">이전</a>
+            </li>
 
-<script>
-    const fileInput = document.getElementById('fileInput');
-    const previewImage = document.getElementById('previewImage');
+            <!-- 페이지 번호 버튼 -->
+            <li th:each="i : ${#numbers.sequence(0, totalPages)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a th:href="@{'/posts/A?page=' + ${i}}" th:text="${i}"></a>
+            </li>
 
-    fileInput.addEventListener('change', () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        previewImage.src = URL.createObjectURL(file);
-    });
+            <!-- 다음 버튼 -->
+            <li th:classappend="${posts.last} ? 'disabled'">
+                <a th:href="@{'/posts/A?page=' + (${currentPage}+1)}">다음</a>
+            </li>
+        </ul>
+    </div>
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const previewImage = document.getElementById('previewImage');
 
-    const submitBtn = document.getElementById('submitBtn');
-    submitBtn.addEventListener('click', (event) => {
-        event.preventDefault(); // 기본 동작 차단
-        const title = document.getElementById('title').value;
-        const content = document.getElementById('content').value;
-        const file = fileInput.files[0];
-        const board = document.getElementById('boardSelect').value;
-        const rating = document.querySelector('input[name="rating"]:checked')?.value;
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+            previewImage.src = URL.createObjectURL(file);
+        });
 
-        if (!board) { alert("게시판을 선택해주세요."); return; }
-        if (!rating) { alert("별점을 선택해주세요."); return; }
-        if (!title || !content) { alert("제목과 내용을 입력해주세요."); return; }
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.addEventListener('click', (event) => {
+            event.preventDefault(); // 기본 동작 차단
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const file = fileInput.files[0];
+            const board = document.getElementById('boardSelect').value;
+            const rating = document.querySelector('input[name="rating"]:checked')?.value;
 
-        console.log("게시판:", board);
-        console.log("별점:", rating);
-        console.log("제목:", title);
-        console.log("내용:", content);
-        console.log("파일:", file ? file.name : "선택 없음");
+            if (!board) { alert("게시판을 선택해주세요."); return; }
+            if (!rating) { alert("별점을 선택해주세요."); return; }
+            if (!title || !content) { alert("제목과 내용을 입력해주세요."); return; }
 
-        alert("게시글이 등록되었습니다!");
-    });
-</script>
+            console.log("게시판:", board);
+            console.log("별점:", rating);
+            console.log("제목:", title);
+            console.log("내용:", content);
+            console.log("파일:", file ? file.name : "선택 없음");
+
+            alert("게시글이 등록되었습니다!");
+        });
+    </script>
 
 </body>
 </html>

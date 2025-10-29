@@ -18,10 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-
 //중복체크 유효성검사 해야하는지 체크하자
 @Service
 @RequiredArgsConstructor
@@ -32,13 +28,15 @@ public class PostService {
     private final PostMapper postMapper;
     private final PostBoardRepository postBoardRepository;
     private final PostUserRepository postuserRepository;
-
+    /*
     //최신순 전체 게시글
-    //@Transactional(readOnly = true) 이거 안해줘서 오류 날수도 있음
+    @Transactional(readOnly = true)// 이거 안해줘서 오류 날수도 있음
     public Page<PostMainDto> getAllPosts(Pageable pageable) {
         return postRepository.findAllByOrderByCreatedAtDesc(pageable)//리스트 형식이면 Stream + map 사용해서 변환해주고 리스트로 모으는 과정이 필요하다 밑에 단건은
                 .map(postMapper::postToPostMainDto);
     }
+
+     */
     //단일 게시글 (기본)
     public PostDetailDto getPostById(Long id) {
         Post post = postRepository.findById(id)  //단건은 Post가 하나이므로 Mapper에 바로 전달 가능
@@ -112,5 +110,31 @@ public class PostService {
         // 논리 삭제
         post.delete();
     }
-}
+    @Transactional(readOnly = true)
+    public Page<PostMainDto> getPostsFiltered(Long boardId,
+                                              String searchType,
+                                              String keyword,
+                                              Pageable pageable) {
+        Page<Post> postPage;
 
+        if (boardId != null) {
+            postPage = postRepository.findByBoardId(boardId, pageable);
+        } else if ("nickName".equals(searchType) && keyword != null && !keyword.isEmpty()) {
+            postPage = postRepository.findByUser_NickName(keyword, pageable);
+        } else if ("rating".equals(searchType)) {
+            postPage = postRepository.findAllByOrderByRatingDesc(pageable);
+        } else {
+            postPage = postRepository.findAllByOrderByCreatedAtDesc(pageable); // 최신순 기본
+        }
+
+        // Post → PostMainDto 변환
+        return postPage.map(postMapper::postToPostMainDto);
+    }
+
+    // 기존 DTO 반환 메서드 예시
+    @Transactional(readOnly = true)
+    public Page<PostMainDto> getAllPosts(Pageable pageable) {
+        return postRepository.findAllByOrderByCreatedAtDesc(pageable)
+                .map(postMapper::postToPostMainDto);
+    }
+}
