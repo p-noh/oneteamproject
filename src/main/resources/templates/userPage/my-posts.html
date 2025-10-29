@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>내가 쓴 글</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/">💄 OneTeam Cosmetics</a>
+        <div class="d-flex">
+            <a href="/logout" class="btn btn-outline-secondary btn-sm">로그아웃</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="mypage-nav text-center">
+        <a href="/user/me">프로필</a>
+        <a href="/user/my-posts" class="active">작성글</a>
+        <a href="/user/my-comments">작성댓글</a>
+        <a href="/user/withdraw">계정탈퇴</a>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">내가 작성한 글</h4>
+        <form class="d-flex" method="get" th:action="@{/user/my-posts}">
+            <input type="text" class="form-control form-control-sm me-2" name="keyword" placeholder="검색어 입력">
+            <button class="btn btn-outline-main btn-sm">검색</button>
+        </form>
+    </div>
+
+    <table class="table table-hover bg-white shadow-sm">
+        <thead>
+        <tr>
+            <th>번호</th>
+            <th>제목</th>
+            <th>작성일</th>
+            <th>평점</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="post, stat : ${postPage.content}">
+            <td th:text="${postPage.totalElements - (postPage.number * postPage.size) - stat.index}"></td>
+            <td><a th:href="@{|/posts/${post.id}|}" th:text="${post.title}"></a></td>
+            <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}"></td>
+            <td th:text="${post.rating}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(postPage.content)}">
+            <td colspan="4" class="text-center text-muted py-4">작성한 게시글이 없습니다.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- ✅ 페이지네이션 -->
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li th:classappend="${postPage.first}? 'disabled'">
+                <a class="page-link" th:href="@{|/user/my-posts?page=${postPage.number - 1}|}">이전</a>
+            </li>
+            <li th:each="i : ${#numbers.sequence(0, postPage.totalPages - 1)}"
+                th:classappend="${i == postPage.number}? 'active'">
+                <a class="page-link" th:href="@{|/user/my-posts?page=${i}|}" th:text="${i + 1}"></a>
+            </li>
+            <li th:classappend="${postPage.last}? 'disabled'">
+                <a class="page-link" th:href="@{|/user/my-posts?page=${postPage.number + 1}|}">다음</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

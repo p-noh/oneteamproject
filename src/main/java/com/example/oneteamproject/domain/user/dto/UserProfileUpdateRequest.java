@@ -4,8 +4,10 @@ import com.example.oneteamproject.domain.user.Gender;
 import com.example.oneteamproject.domain.user.SkinType;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public class UserProfileUpdateRequest {
     @NotBlank(message = "닉네임은 필수입니다.")
     private String nickName;

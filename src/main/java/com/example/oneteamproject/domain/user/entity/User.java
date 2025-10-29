@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -47,8 +48,7 @@ public class User extends BaseTimeEntity {
     @Column(length = 255)
     private String profileImage;
 
-    @Column(nullable = false)
-    private int loginAttempts = 0;
+
 
     private LocalDate lastLoginAt;
 
@@ -98,6 +98,13 @@ public class User extends BaseTimeEntity {
 
     public void updateLastLoginDate() {
         this.lastLoginAt = LocalDate.now();
+    }
+
+
+
+    public void withdraw(){
+        super.delete();
+        this.userStatus = UserStatus.WITHDRAWN;
     }
 
 
