@@ -7,11 +7,15 @@ import com.example.oneteamproject.domain.post.dto.PostResponseDto;
 import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.mapper.PostMapper;
 import com.example.oneteamproject.domain.post.service.PostService;
+import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,20 +57,28 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public PostDetailDto getPostById(@PathVariable Long id){
-        return postService.getPostById(id);
+    public PostDetailDto getPostById(
+            @PathVariable Long id, Pageable pageable, // 댓글 5개씩 페이징
+            @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+
+        String currentUserNickName = customUserDetails.getNickName();
+        return postService.getPostDetail(id, pageable, currentUserNickName);
     }
     //@valid + BlindingResult 로 검증 필요
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public PostResponseDto createPost(
             @RequestPart("post") PostRequestDto dto,
-            @RequestPart(value = "images", required = false) List<MultipartFile> images
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @AuthenticationPrincipal CustomUserDetails customUserDetails
     ) {
         // 이미지 DTO에 추가
         dto.setImages(images);
         // 게시글 생성
-        Post post = postService.createPost(dto);
-        // 성공 메시지 반환
+        // User 객체 가져오기
+        User loginUser = customUserDetails.getUser();
+
+        Post post = postService.createPost(dto, loginUser);
+
         return postMapper.postTOPostResponseDto(post);
     }
 

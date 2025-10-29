@@ -7,6 +7,8 @@ import com.example.oneteamproject.domain.comment.entity.Comment;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface CommentMapper {
 
@@ -18,4 +20,9 @@ public interface CommentMapper {
     @Mapping(target = "user", ignore = true) // Service에서 주입
     @Mapping(target = "id", ignore = true)
     Comment toEntity(CommentRequestDto dto);
+
+    @Mapping(target = "isOwner", expression = "java(isOwner)")
+    CommentResponseDto toDto(Comment comment, boolean isOwner);
+
+    List<CommentResponseDto> toDtoList(List<Comment> comments);
 }

@@ -204,16 +204,16 @@
     <form th:action="@{/posts}" th:object="${postRequestDto}" method="post" enctype="multipart/form-data">
 
         <!-- 게시판 선택 -->
-        <label for="board">게시판 선택</label>
-        <select id="board" name="boardId" th:field="*{boardId}" required>
-            <option value="">게시판 선택</option>
-            <option th:each="board : ${boards}"
-                    th:value="${board.id}"
-                    th:text="${board.name}">
-            </option>
-        </select>
-
-        <!-- 제목 -->
+        <!--  <label for="board">게시판 선택</label>
+          <select id="board" name="boardId" th:field="*{boardId}" required>
+              <option value="">게시판 선택</option>
+              <option th:each="board : ${boards}"
+                      th:value="${board.id}"
+                      th:text="${board.name}">
+              </option>
+          </select>
+        -->
+          <!-- 제목 -->
         <label for="title">제목</label>
         <input type="text" id="title" th:field="*{title}" placeholder="게시글 제목을 입력하세요" required>
 

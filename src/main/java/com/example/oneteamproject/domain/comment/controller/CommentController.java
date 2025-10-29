@@ -3,9 +3,12 @@ package com.example.oneteamproject.domain.comment.controller;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.service.CommentService;
+import com.example.oneteamproject.global.security.CustomUserDetails;
+import org.springframework.data.web.PageableDefault;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,8 +19,13 @@ public class CommentController {
 
 
     @GetMapping("/post/{postId}")
-    public Page<CommentResponseDto> getCommentsByPost(@PathVariable Long postId, Pageable pageable) {
-        return commentService.getCommentsByPost(postId, pageable);
+    public Page<CommentResponseDto> getCommentsByPost(
+            @PathVariable Long postId,
+            Pageable pageable,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        String currentUserNickName = userDetails.getNickName(); // getter 정확히
+        return commentService.getCommentsByPost(postId, pageable, currentUserNickName);
     }
 
     @GetMapping("/user/{userId}")

@@ -25,9 +25,12 @@ public class CommentService {
     private final CommentMapper commentMapper;
 
     //게시글별 댓글조회랑 페이징 적용?
-    public Page<CommentResponseDto> getCommentsByPost(Long postId , Pageable pageable) {
-        return commentRepository.findByPost_Id(postId, pageable)
-                .map(commentMapper::toResponseDto);
+    public Page<CommentResponseDto> getCommentsByPost(Long postId, Pageable pageable, String currentUserNickName) {
+        Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
+
+        return commentPage.map(comment ->
+                commentMapper.toDto(comment, comment.getUser().getNickName().equals(currentUserNickName))
+        );
     }
     //유저별 댓글조회 관리자용
     public Page<CommentResponseDto> getCommentsByUser(Long userId, Pageable pageable) {
