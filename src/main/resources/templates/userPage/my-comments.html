@@ -9,7 +9,7 @@
 <body>
 <nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
     <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" href="/">💄 OneTeam Cosmetics</a>
+        <a class="navbar-brand fw-bold" th:href="@{/posts}">💄 Brand</a>
         <div class="d-flex">
             <a href="/logout" class="btn btn-outline-secondary btn-sm">로그아웃</a>
         </div>
@@ -38,7 +38,8 @@
         <tbody>
         <tr th:each="comment, stat : ${commentPage.content}">
             <td th:text="${commentPage.totalElements - (commentPage.number * commentPage.size) - stat.index}"></td>
-            <td th:text="${comment.content}"></td>
+            <!-- ✅ content -> commentContent -->
+            <td th:text="${comment.commentContent}"></td>
             <td><a th:href="@{|/posts/${comment.postId}|}" th:text="${comment.postTitle}"></a></td>
             <td th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
         </tr>
@@ -48,7 +49,6 @@
         </tbody>
     </table>
 
-    <!-- ✅ 페이지네이션 -->
     <nav>
         <ul class="pagination justify-content-center">
             <li th:classappend="${commentPage.first}? 'disabled'">

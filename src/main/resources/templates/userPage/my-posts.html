@@ -9,7 +9,7 @@
 <body>
 <nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
     <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" href="/">💄 OneTeam Cosmetics</a>
+        <a class="navbar-brand fw-bold" th:href="@{/posts}">💄 Brand</a>
         <div class="d-flex">
             <a href="/logout" class="btn btn-outline-secondary btn-sm">로그아웃</a>
         </div>
@@ -44,7 +44,8 @@
         <tbody>
         <tr th:each="post, stat : ${postPage.content}">
             <td th:text="${postPage.totalElements - (postPage.number * postPage.size) - stat.index}"></td>
-            <td><a th:href="@{|/posts/${post.id}|}" th:text="${post.title}"></a></td>
+            <!-- ✅ post.id -> post.postId -->
+            <td><a th:href="@{|/posts/${post.postId}|}" th:text="${post.title}"></a></td>
             <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}"></td>
             <td th:text="${post.rating}"></td>
         </tr>
@@ -54,7 +55,6 @@
         </tbody>
     </table>
 
-    <!-- ✅ 페이지네이션 -->
     <nav>
         <ul class="pagination justify-content-center">
             <li th:classappend="${postPage.first}? 'disabled'">

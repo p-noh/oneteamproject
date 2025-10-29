@@ -11,7 +11,7 @@
 <!-- ✅ 상단 네비게이션 -->
 <nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
     <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold text-pink" href="/">💄 OneTeam Cosmetics</a>
+        <a class="navbar-brand fw-bold" th:href="@{/posts}">💄 Brand</a>
         <div class="d-flex">
             <a href="/logout" class="btn btn-outline-secondary btn-sm">로그아웃</a>
         </div>
@@ -19,7 +19,6 @@
 </nav>
 
 <div class="container">
-    <!-- ✅ 마이페이지 네비 -->
     <div class="mypage-nav text-center">
         <a href="/user/me" class="active">프로필</a>
         <a href="/user/my-posts">작성글</a>
@@ -27,7 +26,6 @@
         <a href="/user/withdraw">계정탈퇴</a>
     </div>
 
-    <!-- ✅ 프로필 카드 -->
     <div class="card p-4">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h4 class="fw-bold mb-0">내 프로필</h4>
@@ -36,7 +34,6 @@
                 <a href="/user/change-password" class="btn btn-outline-secondary btn-sm">비밀번호 변경</a>
             </div>
         </div>
-
         <hr>
 
         <div class="row">
@@ -45,8 +42,12 @@
                      style="width: 120px; height: 120px; object-fit: cover;">
             </div>
             <div class="col-md-8">
-                <p><strong>닉네임:</strong> <span th:text="${profile.nickName}"></span></p>
                 <p><strong>이메일:</strong> <span th:text="${profile.email}"></span></p>
+                <p><strong>유저 네임:</strong> <span th:text="${profile.userName}"></span></p>
+                <p><strong>닉네임:</strong> <span th:text="${profile.nickName}"></span></p>
+                <p><strong>생일:</strong>
+                    <span th:text="${profile.birthDate != null ? #temporals.format(profile.birthDate, 'yyyy-MM-dd') : '-'}"></span>
+                </p>
                 <p><strong>성별:</strong> <span th:text="${profile.gender}"></span></p>
                 <p><strong>피부타입:</strong> <span th:text="${profile.skinType}"></span></p>
             </div>
