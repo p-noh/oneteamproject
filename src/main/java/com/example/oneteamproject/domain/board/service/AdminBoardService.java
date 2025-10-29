@@ -1,0 +1,73 @@
+package com.example.oneteamproject.domain.board.service;
+
+import com.example.oneteamproject.domain.board.dto.BoardRequestDTO;
+import com.example.oneteamproject.domain.board.dto.BoardResponseDTO;
+import com.example.oneteamproject.domain.board.entity.Board;
+import com.example.oneteamproject.domain.board.mapper.BoardMapper;
+import com.example.oneteamproject.domain.board.repository.BoardRepository;
+import com.example.oneteamproject.domain.user.entity.User;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class AdminBoardService {
+
+    private final BoardRepository boardRepository;
+    private final BoardMapper boardMapper;
+
+    /** 목록 조회 (삭제 포함 여부) */
+    @Transactional(readOnly = true)
+    public Page<BoardResponseDTO> findBoards(boolean onlyDeleted, Pageable pageable) {
+        Page<Board> page = onlyDeleted
+                ? boardRepository.findByDeletedAtIsNotNull(pageable)
+                : boardRepository.findByDeletedAtIsNull(pageable);
+        return page.map(boardMapper::toDto);
+    }
+
+    /** 단건 조회 (삭제 포함) */
+    @Transactional(readOnly = true)
+    public BoardResponseDTO findBoardByIdIncludingDeleted(Long id) {
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("게시판을 찾을 수 없습니다."));
+        return boardMapper.toDto(board);
+    }
+
+    /** 생성 */
+    @Transactional
+    public BoardResponseDTO createBoard(BoardRequestDTO dto) {
+        if (boardRepository.existsByBoardNameAndDeletedAtIsNull(dto.getBoardName())) {
+            throw new IllegalStateException("이미 존재하는 게시판 이름입니다.");
+        }
+        Board board = boardMapper.toEntity(dto);
+        Board saved = boardRepository.save(board);
+        return boardMapper.toDto(saved);
+    }
+
+    /** 수정 */
+    @Transactional
+    public BoardResponseDTO updateBoard(Long id, BoardRequestDTO dto) {
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("삭제되었거나 존재하지 않는 게시판입니다."));
+        if (boardRepository.existsByBoardNameAndIdNotAndDeletedAtIsNull(dto.getBoardName(), id)) {
+            throw new IllegalStateException("이미 존재하는 게시판 이름입니다.");
+        }
+        board.update(dto.getBoardName());
+        return boardMapper.toDto(board);
+    }
+
+    /** soft delete */
+    @Transactional
+    public void deleteBoard(Long id) {
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("삭제되었거나 존재하지 않는 게시판입니다."));
+        if (board.getDeletedAt() == null) {
+            board.delete();
+        }
+    }
+}
+

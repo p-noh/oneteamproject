@@ -1,14 +1,32 @@
 package com.example.oneteamproject.domain.board.repository;
 
 import com.example.oneteamproject.domain.board.entity.Board;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
 public interface BoardRepository extends JpaRepository<Board, Long> {
-    //이름 중복 방지용
-    boolean existsByBoardName(String boardName);
 
-    // 이름 수정 시 자기 자신 제외한 중복체크
-    boolean existsByBoardNameAndIdNot(String boardName, Long boardId);
+    // 중복 검사용 (활성 게시판)
+    boolean existsByBoardNameAndDeletedAtIsNull(String boardName);
+
+    // 중복 검사용 (자기 자신 제외)
+    boolean existsByBoardNameAndIdNotAndDeletedAtIsNull(String boardName, Long id);
+
+    // 활성 게시판 목록
+    Page<Board> findByDeletedAtIsNull(Pageable pageable);
+
+    // 삭제된 게시판 목록
+    Page<Board> findByDeletedAtIsNotNull(Pageable pageable);
+
+    // 유저 단건 조회용
+    Optional<Board> findByIdAndDeletedAtIsNull(Long id);
+
+    List<Board> findByDeletedAtIsNullOrderByBoardNameAsc();
+
 }
