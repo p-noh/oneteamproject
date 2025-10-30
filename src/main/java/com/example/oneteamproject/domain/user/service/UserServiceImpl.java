@@ -11,6 +11,8 @@ import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.mapper.UserMapper;
 import com.example.oneteamproject.domain.user.repository.UserRepository;
+import com.example.oneteamproject.global.exception.BusinessException;
+import com.example.oneteamproject.global.exception.ErrorCode;
 import com.example.oneteamproject.global.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,8 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -33,9 +33,8 @@ public class UserServiceImpl implements UserService {
 
     private User findUserFromUserDetails(CustomUserDetails userDetails) {
         return userRepository.findById(userDetails.getUserId())
-                .orElseThrow(() -> new NoSuchElementException(
-                        "ID: " + userDetails.getUserId() + "에 해당하는 유저를 찾을 수 없습니다. (로그인 정보 오류)")
-                );
+                // ⬇️ Before: NoSuchElementException → After: BusinessException + ErrorCode
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
     }
 
     @Override
@@ -50,14 +49,14 @@ public class UserServiceImpl implements UserService {
     public void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request) {
         User user = findUserFromUserDetails(userDetails);
 
-        if (!user.getNickName().equals(request.getNickName())
-                && userRepository.existsByNickName(request.getNickName())) {
-            throw new IllegalArgumentException("이미 사용중인 닉네임입니다.");
+        boolean nicknameChanged = request.getNickName() != null && !request.getNickName().equals(user.getNickName());
+        if (nicknameChanged && userRepository.existsByNickName(request.getNickName())) {
+            // ⬇️ Before: IllegalArgumentException → After: BusinessException + ErrorCode.CONFLICT
+            throw new BusinessException(ErrorCode.CONFLICT);
         }
 
         if (request.getNickName() != null) user.changeNickName(request.getNickName());
         if (request.getProfileImage() != null) user.changeProfileImage(request.getProfileImage());
-        // 성별/피부타입은 null 허용
         user.changeSkinType(request.getSkinType());
         user.changeGender(request.getGender());
     }
@@ -66,10 +65,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void updateMyPassword(Long userId, UserPasswordUpdateRequest request) {
         User me = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("유저를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 
         if (!passwordEncoder.matches(request.currentPassword(), me.getPassword())) {
-            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+            // ⬇️ Before: IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.")
+            //     After : 비즈니스 예외로 통일 (Alert는 GlobalExceptionHandler가 출력)
+            throw new BusinessException(ErrorCode.CONFLICT);
         }
         me.updatePassword(passwordEncoder.encode(request.newPassword()));
     }
@@ -79,7 +80,7 @@ public class UserServiceImpl implements UserService {
     public void withdrawUser(CustomUserDetails userDetails, String currentPassword) {
         User user = findUserFromUserDetails(userDetails);
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
+            throw new BusinessException(ErrorCode.CONFLICT);
         }
         user.withdraw();
     }
@@ -120,7 +121,7 @@ public class UserServiceImpl implements UserService {
         return commentRepository.findByUser_IdAndDeletedAtIsNull(userDetails.getUserId(), pageable)
                 .map(c -> UserCommentListDto.builder()
                         .commentId(c.getId())
-                        .postId(c.getPost().getId())          // 🔹 추가 (템플릿 링크용)
+                        .postId(c.getPost().getId())
                         .postTitle(c.getPost().getTitle())
                         .commentContent(c.getCommentContent())
                         .createdAt(c.getCreatedAt())

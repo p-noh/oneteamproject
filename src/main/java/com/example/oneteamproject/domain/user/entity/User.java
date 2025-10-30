@@ -64,10 +64,10 @@ public class User extends BaseTimeEntity {
     private Set<UserRoleMapping> userRoleMappings = new HashSet<>();
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<Post> posts = new ArrayList<>();
+    private List<Post> posts;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<Comment> comments = new ArrayList<>();
+    private List<Comment> comments;
 
     @Builder
     public User(String userName, String nickName, String email, String password, LocalDate birthDate, Gender gender, SkinType skinType) {

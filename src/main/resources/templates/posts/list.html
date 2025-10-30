@@ -141,7 +141,7 @@
         <div class="auth-buttons">
             <!-- 로그인 상태 -->
             <span th:if="${loggedInUser != null}">
-            <a th:href="@{/}" class="link-button">마이페이지</a>  <!--이부분 로그인창 마이페이지창 이동하는거 구현해야함-->
+            <a th:href="@{/user/me}" class="link-button">마이페이지</a>  <!--이부분 로그인창 마이페이지창 이동하는거 구현해야함-->
             <a th:href="@{/logout}" class="link-button">로그아웃</a>
             </span>
 
@@ -179,7 +179,7 @@
             <!-- 검색 타입 선택 -->
             <select id="searchType" name="searchType" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
                 <option value="" th:selected="${searchType == null}">Search</option>
-                <option value="board" th:selected="${searchType == 'board'}">내용 검색</option>
+                <option value="board" th:selected="${searchType == 'board'}">게시판별 검색</option>
                 <option value="nickName" th:selected="${searchType == 'nickName'}">닉네임별 검색</option>
                 <option value="rating" th:selected="${searchType == 'rating'}">별점별 검색</option>
             </select>
@@ -249,14 +249,6 @@
     </thead>
     <tbody>
     <tr th:each="post, iter : ${posts}">
-        <td th:text="${post.id}"></td>
-        <td class="title">
-            <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
-        </td>
-        <td th:text="${post.nickName}"></td>
-        <td th:text="${post.rating}"></td>
-        <td th:text="${post.createdAt}"></td>
-        <!--/*
         <td th:text="${iter.index + 1 + (currentPage - 1) * 10}">1</td>
         <td class="title">
             <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
@@ -266,7 +258,6 @@
             <span th:each="i : ${#numbers.sequence(1, post.rating)}">⭐</span>
         </td>
         <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}">2025-10-29</td>
-        */-->
     </tr>
     </tbody>
 </table>

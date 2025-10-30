@@ -1,0 +1,38 @@
+<!-- templates/common/alert.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<body>
+<!-- ✅ fragment 이름: alert -->
+<div th:fragment="alert">
+    <!-- 전역 비즈니스/예외 Alert -->
+    <div th:if="${alert != null}" class="alert alert-dismissible fade show mt-3"
+         th:classappend="' alert-' + ${alert.type}" role="alert">
+        <strong th:text="${alert.code}">CODE</strong>
+        <span th:text="${alert.message}">메시지</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 성공 메시지 (컨트롤러에서 success 플래시로 넣는 것) -->
+    <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <span th:text="${success}">성공했습니다.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- (선택) 과거 키와의 호환: successMessage/errorMessage를 새 체계로 매핑 -->
+    <th:block th:if="${errorMessage != null}"
+              th:with="__alert=${{'type':'danger','code':'ERROR','message': errorMessage}}">
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <strong th:text="${__alert.code}">ERROR</strong>
+            <span th:text="${__alert.message}">에러</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </th:block>
+    <th:block th:if="${successMessage != null}">
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <span th:text="${successMessage}">성공</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

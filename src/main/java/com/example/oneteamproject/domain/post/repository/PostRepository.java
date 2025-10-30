@@ -47,7 +47,15 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     List<Post> findDeletedPosts();
 
 
-    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
 
     //Page<PostMainDto> searchPosts(PostSearchCondition condition, Pageable pageable);
+// 유저용 게시글 조회
+    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
+
+    Page<Post> findByUser_IdAndTitleContainingAndDeletedAtIsNull(Long userId, String keyword, Pageable pageable);
+
+    Page<Post> findByUser_IdAndBoard_BoardNameContainingAndDeletedAtIsNull(Long userId, String boardName, Pageable pageable);
+
+    Page<Post> findByUser_IdAndRatingAndDeletedAtIsNull(Long userId, Integer rating, Pageable pageable);
+
 }

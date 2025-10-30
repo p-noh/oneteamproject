@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>내가 쓴 글</title>
-
-    <!-- 1) 부트스트랩 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- 2) 공통 헤더/전역 스타일 -->
     <link rel="stylesheet" th:href="@{/css/common.css}">
-    <!-- 3) 마이페이지 전용 스타일 -->
     <link rel="stylesheet" th:href="@{/css/user.css}">
 </head>
 <body>
 
-<!-- 공통 헤더 include (구분선 포함) -->
 <div th:replace="~{common/header :: siteHeader(${loggedInUser})}"></div>
 
 <div class="container">
+    <!-- ✅ 공통 Alert -->
+    <div th:replace="~{common/alert :: alert}"></div>
+
     <div class="mypage-nav text-center mb-3">
         <a th:href="@{/user/me}">프로필</a>
         <a th:href="@{/user/my-posts}" class="active">작성글</a>
@@ -24,9 +22,7 @@
         <a th:href="@{/user/withdraw}">계정탈퇴</a>
     </div>
 
-    <!-- ✅ 상단 검색/정렬 바 (댓글 화면과 동일 구성) -->
     <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-posts}" method="get">
-        <!-- 검색 타입 -->
         <select id="searchType" name="searchType" class="form-select form-select-sm" style="max-width:160px">
             <option value="" th:selected="${searchType == null || searchType == ''}">Search</option>
             <option value="title" th:selected="${searchType == 'title'}">제목</option>
@@ -34,22 +30,15 @@
             <option value="rating" th:selected="${searchType == 'rating'}">별점</option>
         </select>
 
-        <!-- 키워드 입력 -->
-        <input id="keywordInput" type="text" name="keyword"
-               th:value="${keyword}"
-               class="form-control form-control-sm"
-               placeholder="검색어 입력(제목/게시판)"
-               style="max-width:400px">
+        <input id="keywordInput" type="text" name="keyword" th:value="${keyword}"
+               class="form-control form-control-sm" placeholder="검색어 입력(제목/게시판)" style="max-width:400px">
 
-        <!-- 별점 선택(필요 시 토글로 표시) -->
         <select id="ratingSelect" name="rating" class="form-select form-select-sm" style="max-width:140px; display:none;">
             <option value="">별점 선택</option>
             <option th:each="r : ${#numbers.sequence(1,5)}"
-                    th:value="${r}" th:text="${r}"
-                    th:selected="${rating != null and rating == r}"></option>
+                    th:value="${r}" th:text="${r}" th:selected="${rating != null and rating == r}"></option>
         </select>
 
-        <!-- 정렬 -->
         <select name="sort" class="form-select form-select-sm" style="max-width:140px">
             <option value="createdAt" th:selected="${sort == 'createdAt'}">최신순</option>
             <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
@@ -58,11 +47,9 @@
         <button class="btn btn-outline-main btn-sm">검색</button>
     </form>
 
-    <!-- ✅ 흰색 카드 컨테이너: 제목 + 테이블 + 페이지네이션 -->
     <div class="card p-3">
         <h4 class="fw-bold mb-3">내가 작성한 게시글</h4>
 
-        <!-- 목록 -->
         <table class="table table-hover mb-0">
             <thead>
             <tr>
@@ -75,7 +62,6 @@
             </thead>
             <tbody>
             <tr th:each="post, stat : ${postPage.content}">
-                <!-- 오름차순 번호: 1,2,3… -->
                 <td th:text="${postPage.number * postPage.size + stat.index + 1}"></td>
                 <td><a th:href="@{|/posts/${post.postId}|}" th:text="${post.title}"></a></td>
                 <td th:text="${post.boardName}"></td>
@@ -88,7 +74,6 @@
             </tbody>
         </table>
 
-        <!-- 페이지네이션 (파라미터 유지) -->
         <nav class="mt-3" th:if="${postPage.totalPages > 1}">
             <ul class="pagination justify-content-center mb-0">
                 <li class="page-item" th:classappend="${postPage.first}? 'disabled'">
@@ -97,8 +82,7 @@
                 </li>
                 <li class="page-item" th:each="i : ${#numbers.sequence(0, postPage.totalPages - 1)}"
                     th:classappend="${i == postPage.number}? 'active'">
-                    <a class="page-link"
-                       th:text="${i + 1}"
+                    <a class="page-link" th:text="${i + 1}"
                        th:href="@{|/user/my-posts?page=${i}&sort=${sort}&searchType=${searchType}&keyword=${keyword}&rating=${rating}|}"></a>
                 </li>
                 <li class="page-item" th:classappend="${postPage.last}? 'disabled'">
@@ -114,7 +98,6 @@
     const searchTypeEl = document.getElementById('searchType');
     const keywordEl = document.getElementById('keywordInput');
     const ratingEl = document.getElementById('ratingSelect');
-
     function toggleInputs() {
         if (searchTypeEl.value === 'rating') {
             ratingEl.style.display = 'inline-block';
@@ -125,7 +108,6 @@
             keywordEl.style.display = 'inline-block';
         }
     }
-
     searchTypeEl.addEventListener('change', toggleInputs);
     document.addEventListener('DOMContentLoaded', toggleInputs);
 </script>

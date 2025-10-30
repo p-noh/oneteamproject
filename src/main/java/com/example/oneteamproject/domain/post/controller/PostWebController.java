@@ -70,12 +70,23 @@ public class PostWebController {
     }
     */
     @GetMapping
-    public String getAllPosts(@ModelAttribute PostSearchCondition condition, Pageable pageable, Model model){
+    public String getAllPosts(@ModelAttribute PostSearchCondition condition, Pageable pageable, @AuthenticationPrincipal CustomUserDetails customUserDetails,Model model){
         log.debug("### condition: {}", condition);
         log.debug("### pageable: {}", pageable);
         Page<PostMainDto> p = postService.getAllPosts(condition, pageable);
         log.debug("### Page<PostMainDto>: {}", p);
         model.addAttribute("posts", p);
+        model.addAttribute("currentPage", p.getNumber() + 1); // getNumber()는 0부터 시작하므로 +1
+        model.addAttribute("totalPages", p.getTotalPages());
+
+        if (customUserDetails != null) {
+            model.addAttribute("loggedInUser", customUserDetails);
+            log.debug("### Logged in user: {}", customUserDetails.getUsername());
+        } else {
+            log.debug("### No user logged in.");
+        }
+
+
         return "posts/list";
     }
 
