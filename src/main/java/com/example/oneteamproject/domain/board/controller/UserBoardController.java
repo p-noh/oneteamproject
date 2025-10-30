@@ -5,6 +5,7 @@ import com.example.oneteamproject.domain.board.service.UserBoardService;
 import com.example.oneteamproject.global.common.ApiResponse;
 import com.example.oneteamproject.global.common.PagePayload;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +15,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/boards")
 public class UserBoardController {
 
-    private final UserBoardService boardService;
+    private final UserBoardService userBoardService;
 
-    /** 활성 게시판 목록 */
+/*
+    */
+/** 활성 게시판 목록 *//*
+
     @GetMapping
     public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> list(Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(boardService.listActiveBoards(pageable)));
@@ -26,6 +30,23 @@ public class UserBoardController {
     @GetMapping
     public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> searchBoards(String keyword, Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(boardService.searchBoards(keyword, pageable)));
+    }
+*/
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> list(
+            @RequestParam(required = false) String keyword,
+            Pageable pageable
+    ) {
+        PagePayload<BoardResponseDTO> page;
+
+        if (keyword != null && !keyword.isBlank()) {
+            page = userBoardService.searchBoards(keyword, pageable);
+        } else {
+            page = userBoardService.listActiveBoards(pageable);
+        }
+
+        return ResponseEntity.ok(ApiResponse.ok(page));
     }
 /*
     */

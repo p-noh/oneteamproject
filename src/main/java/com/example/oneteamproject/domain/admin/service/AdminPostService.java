@@ -22,65 +22,90 @@ public class AdminPostService {
 
     private final PostRepository postRepository;
 
-    /**
-     * 목록: 삭제 포함/삭제만 토글. 레포에 Page 쿼리가 없어서 List -> PageImpl로 감싼다.
-     * 성능 깔끔히 하려면 레포에 Page 메서드 추가하면 좋지만, 지금은 "최소 변경" 원칙.
-     */
+    // 삭제 포함 전체 목록
     @Transactional(readOnly = true)
-    public Page<AdminPostSummaryDTO> findPosts(boolean onlyDeleted, Pageable pageable) {
-        List<Post> raw = onlyDeleted
-                ? postRepository.findDeletedPosts()
-                : postRepository.findAllIncludingDeleted();
-
-        // onlyDeleted=false이면 전체 포함인데, 사용자 목록과 달리 관리자니까 전부 보여주는 게 맞다.
-        // 필요하면 여기서 필터링 추가.
-
-        List<AdminPostSummaryDTO> mapped = raw.stream()
-                .map(this::toSummary)
-                .toList();
-
-        return toPage(mapped, pageable);
+    public Page<AdminPostSummaryDTO> getPosts(Pageable pageable) {
+        Page<Post> page = postRepository.findAll(pageable);
+        return page.map(this::toSummary);
     }
 
+    // 목록 조회 (삭제/활성 따로)
     @Transactional(readOnly = true)
-    public AdminPostDetailDTO findOne(Long id) {
+    public Page<AdminPostSummaryDTO> findPosts(Boolean onlyDeleted, Long boardId, Pageable pageable) {
+        Page<Post> page;
+
+        if (boardId != null) {
+            if (onlyDeleted == null) {
+                page = postRepository.findByBoard_Id(boardId, pageable);
+            } else if (onlyDeleted) {
+                page = postRepository.findByBoard_IdAndDeletedAtIsNotNull(boardId, pageable);
+            } else {
+                page = postRepository.findByBoard_IdAndDeletedAtIsNull(boardId, pageable);
+            }
+        } else {
+            page = onlyDeleted == null
+                    ? postRepository.findAll(pageable)
+                    : onlyDeleted
+                    ? postRepository.findByDeletedAtIsNotNull(pageable)
+                    : postRepository.findByDeletedAtIsNull(pageable);
+        }
+
+        return page.map(this::toSummary);
+    }
+    // 단건 조회 (삭제 포함)
+    @Transactional(readOnly = true)
+    public AdminPostDetailDTO findPostById(Long id) {
         Post p = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("게시글을 찾을 수 없습니다."));
-        return toDetail(p);
+        return this.toDetail(p);
     }
 
-    /** 소프트 삭제: 멱등 처리 */
-    public void softDelete(Long id) {
+    /** 단건 삭제 */
+    public void deletePost(Long id) {
         Post p = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("게시글을 찾을 수 없습니다."));
         if (p.getDeletedAt() == null) {
-            p.delete(); // BaseTimeEntity의 delete()
+            p.delete();
         }
     }
-/*
-    *//** 복구: 멱등 처리 *//*
-    public void restore(Long id) {
-        Post p = postRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("게시글을 찾을 수 없습니다."));
-        if (p.getDeletedAt() != null) {
-            // 이름 충돌 같은 도메인 제약은 게시판과 달리 여기선 없음. 필요하면 추가.
-            p.restore();
+
+    // TODO : 벌크 삭제
+    public void deletePosts(List<Long> ids) {
+        List<Post> posts = postRepository.findAllById(ids);
+        posts.forEach(p -> {
+            if (p.getDeletedAt() == null) p.delete();
+        });
+    }
+
+
+
+    // 검색
+    @Transactional(readOnly = true)
+    public Page<AdminPostSummaryDTO> searchPosts(String keyword, String type, Boolean onlyDeleted, Long boardId, Pageable pageable) {
+        Page<Post> page;
+
+        boolean searchByAuthor = "author".equalsIgnoreCase(type);
+        if (searchByAuthor) {
+            if (onlyDeleted == null) {
+                page = postRepository.findByUser_NickNameContainingIgnoreCase(keyword, pageable);
+            } else if (onlyDeleted) {
+                page = postRepository.findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNotNull(keyword, pageable);
+            } else {
+                page = postRepository.findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
+            }
+        } else {
+            if (onlyDeleted == null) {
+                page = postRepository.findByTitleContainingIgnoreCase(keyword, pageable);
+            } else if (onlyDeleted) {
+                page = postRepository.findByTitleContainingIgnoreCaseAndDeletedAtIsNotNull(keyword, pageable);
+            } else {
+                page = postRepository.findByTitleContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
+            }
         }
+
+        return page.map(this::toSummary);
     }
-    */
-    private Page<AdminPostSummaryDTO> toPage(List<AdminPostSummaryDTO> list, Pageable pageable) {
-        int page = pageable.getPageNumber();
-        int size = pageable.getPageSize();
 
-        int from = Math.min(page * size, list.size());
-        int to = Math.min(from + size, list.size());
-
-        List<AdminPostSummaryDTO> sub = from > to ? List.of() : list.subList(from, to);
-
-        // 기본 정렬 없으면 createdAt desc 같은 건 DB에서 처리해야 하는데,
-        // 지금은 레포가 List만 주므로 여기서 굳이 정렬은 안 건든다.
-        return new PageImpl<>(sub, pageable, list.size());
-    }
 
     private AdminPostSummaryDTO toSummary(Post p) {
         return AdminPostSummaryDTO.builder()
@@ -112,8 +137,8 @@ public class AdminPostService {
                 .nickName(p.getUser().getNickName())
                 .title(p.getTitle())
                 .content(p.getContent())
-                .productName(p.getProductName())
-                .productBrand(p.getProductBrand())
+/*                .productName(p.getProductName())
+                .productBrand(p.getProductBrand())*/
                 .rating(p.getRating())
                 .images(images)
                 .createdAt(p.getCreatedAt())

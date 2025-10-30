@@ -27,7 +27,7 @@ public class AdminBoardService {
         return page.map(boardMapper::toDto);
     }
 
-    /** 목록 조회 (삭제 포함 여부) */
+    /** 목록 조회 (삭제/활성 따로) */
     @Transactional(readOnly = true)
     public Page<BoardResponseDTO> findBoards(boolean onlyDeleted, Pageable pageable) {
         Page<Board> page = onlyDeleted
