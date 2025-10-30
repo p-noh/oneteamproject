@@ -2,6 +2,7 @@ package com.example.oneteamproject.domain.post.controller;
 
 import com.example.oneteamproject.domain.post.dto.*;
 import com.example.oneteamproject.domain.user.entity.User;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.web.PageableDefault;
 import com.example.oneteamproject.domain.board.service.UserBoardService;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -70,12 +72,23 @@ public class PostWebController {
     }
     */
     @GetMapping
-    public String getAllPosts(@ModelAttribute PostSearchCondition condition, Pageable pageable, Model model){
+    public String getAllPosts(@ModelAttribute PostSearchCondition condition,
+                              Pageable pageable,
+                              @AuthenticationPrincipal CustomUserDetails customUserDetails,
+                              Model model){
         log.debug("### condition: {}", condition);
         log.debug("### pageable: {}", pageable);
         Page<PostMainDto> p = postService.getAllPosts(condition, pageable);
         log.debug("### Page<PostMainDto>: {}", p);
+            if (customUserDetails != null) {
+            model.addAttribute("loggedInUser", customUserDetails);
+            log.debug("### Logged in user: {}", customUserDetails.getUsername());
+            } else {
+            log.debug("### No user logged in.");
+        }
         model.addAttribute("posts", p);
+        model.addAttribute("currentPage", p.getNumber() + 1); // getNumber()는 0부터 시작하므로 +1
+        model.addAttribute("totalPages", p.getTotalPages());
         return "posts/list";
     }
 
@@ -85,17 +98,17 @@ public class PostWebController {
     @GetMapping("/{id}")
     public String getPostDetail(
             @PathVariable Long id,
-            /*@PageableDefault(size = 5) Pageable pageable,*/
+            @PageableDefault Pageable pageable,
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model
     ) {
         String currentUserNickName = userDetails.getNickName();
 
-        PostDetailDto post = postService.getPostDetail(id, /*pageable,*/ currentUserNickName);
-        //Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
+        PostDetailDto post = postService.getPostDetail(id, currentUserNickName);
+        Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
 
         model.addAttribute("post", post);
-        //model.addAttribute("comments", comments);
+        model.addAttribute("comments", comments);
         model.addAttribute("newComment", new CommentRequestDto());
 
         return "posts/detail";
@@ -109,16 +122,23 @@ public class PostWebController {
     // 게시글 작성
     //@valid + BlindingResult 로 검증 필요
     @PostMapping
-    public String createPost(@ModelAttribute PostRequestDto dto,
-                             @RequestPart(required = false) List<MultipartFile> images,
+    public String createPost(@Valid @ModelAttribute PostRequestDto dto,
+                             BindingResult bindingResult,
+                             @RequestParam(required = false) List<MultipartFile> images,
                              @AuthenticationPrincipal CustomUserDetails customUserDetails,
                              RedirectAttributes redirectAttributes) { //RedirectAttributes 메세지 한번 띄우기
+        if (bindingResult.hasErrors()) {
+            log.debug("### DTO 내용: {}", dto);
+            log.debug("### Errors: {}", bindingResult.getAllErrors());
+            redirectAttributes.addFlashAttribute("error", "입력값을 확인해주세요.");
+            redirectAttributes.addFlashAttribute("postRequestDto", dto);
+            return "redirect:/posts/new";
+        }
         User loginUser = customUserDetails.getUser();
-
         // 2. 서비스 호출 시 User 객체 전달
-        postService.createPost(dto, images, loginUser);
+            postService.createPost(dto, images, loginUser);
+            redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
 
-        redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
         return "redirect:/posts";
     }
     // 게시글 수정 폼

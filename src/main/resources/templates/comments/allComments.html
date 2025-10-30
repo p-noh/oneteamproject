@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<table>
+    <tbody>
+    <tr th:each="comment: ${comments.content}">
+        <td th:text="${comment.id}">ID</td>
+        <td th:text="${comment.commentContent}">댓글 내용</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

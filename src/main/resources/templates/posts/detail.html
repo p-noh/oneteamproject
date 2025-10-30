@@ -23,8 +23,9 @@
 
         .brand-logo {
             font-weight: bold;
-            font-size: 20px;
+            font-size: 30px;
             color: #333;
+            text-decoration: none;
         }
 
         .logout-link {
@@ -150,10 +151,12 @@
         }
     </style>
 </head>
+<header>
 
+</header>
 <body>
 <div class="top-bar">
-    <div class="brand-logo">MyBrand</div>
+    <a th:href="@{/posts}" class="brand-logo">Brand</a>
     <a th:href="@{/logout}" class="logout-link">Logout</a>
 </div>
 
@@ -181,16 +184,28 @@
 
     <!-- 댓글 영역 -->
     <div class="comment-section">
-        <h3>댓글</h3>
+        <input id="comment_writer" type="text" placeholder="작성자">
+        <input id="comment_pno" type="hidden" th:value="${post.id}">
+        <textarea id="comment_content" placeholder="댓글 내용"></textarea>
+        <button id="comment_submit">제출</button>
 
-        <!-- 댓글 작성 -->
-        <form th:action="@{'/comments/' + ${post.id}}" method="post" class="comment-form">
-            <textarea name="content" placeholder="댓글을 입력하세요..." required></textarea>
-            <button type="submit">등록하기</button>
-        </form>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>댓글 내용</th>
+                <th>삭제</th>
+            </tr>
+            </thead>
+            <tbody id="commentList">
+            </tbody>
+        </table>
+    </div>
+    </div>
+</div>
 
-        <!-- 댓글 목록 -->
-        <div class="comment-list" th:each="comment : ${comments}">
+        <!--/* 댓글 목록 */-->
+        <!--/* <div class="comment-list" th:each="comment : ${comments}">
             <div class="comment">
                 <div class="comment-meta">
                     <span th:text="${comment.nickName}">댓글작성자</span> ·
@@ -206,11 +221,13 @@
 
         ####
         <div th:each="comment : ${post.comments}">
-            <div th:text="${comment.commentContent}"></div>
+            <div th:text="${comment.commentContent}"></div>*/-->
             <!--class="comment-content"-->
-        </div>
-        @@@@
+        <!--/*</div>
+        */-->
     </div>
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="/js/comment.js"></script>
 </body>
 </html>

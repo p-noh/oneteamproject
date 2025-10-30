@@ -22,10 +22,10 @@ public class PostRequestDto {
     @NotBlank(message = "내용을 입력해주세요.")
     private String content;
 
-    @NotBlank(message = "제품명을 입력해주세요.")
+    //@NotBlank(message = "제품명을 입력해주세요.")
     private String productName;
 
-    @NotBlank(message = "브랜드명을 입력해주세요.")
+    //@NotBlank(message = "브랜드명을 입력해주세요.")
     private String productBrand;
 
     @Min(0) @Max(5)

@@ -18,6 +18,7 @@ import com.example.oneteamproject.domain.post.repository.PostUserRepository;
 
 import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,7 @@ import java.util.*;
 
 
 //중복체크 유효성검사 해야하는지 체크하자
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PostService {
@@ -101,9 +103,13 @@ public class PostService {
         List<Map<String, String>> imgUrls = null;
         try {
             imgUrls = saveFiles(images);//fileStorageService.upload(images);
+
         } catch (IOException e) {
+
             throw new RuntimeException(e);
         }
+
+
         List<PostImage> postImages = new ArrayList<>();
         PostImage postImage = null;
         for(Map<String, String> imgUrl : imgUrls) {
@@ -116,10 +122,17 @@ public class PostService {
         // DTO → Entity 변환
         Post post = postMapper.postRequestToPost(dto);
         post.setBoard(board);
-        post.setImages(postImages);
+
+        //코치님 이 작성해주신 부분 post.setImages(postImages);
+        if(!postImages.isEmpty()) {
+            post.setImages(postImages);
+
+        }
+
         post.setUser(user); // 로그인한 사용자 연결
 
-        return postRepository.save(post);
+        Post savedPost = postRepository.save(post);
+        return savedPost;
     }
 
     // TODO: 공통 클래스로 이동하기
@@ -171,8 +184,8 @@ public class PostService {
 
         post.setTitle(dto.getTitle());
         post.setContent(dto.getContent());
-        post.setProductName(dto.getProductName());
-        post.setProductBrand(dto.getProductBrand());
+        //post.setProductName(dto.getProductName());
+        //post.setProductBrand(dto.getProductBrand());
         post.setRating(dto.getRating());
 
         //이미지 업데이트 처리

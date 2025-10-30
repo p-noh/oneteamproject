@@ -40,6 +40,7 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
                 ))
                 .from(post)
                 .where(createSearchCondition(condition)) // 동적 WHERE 절
+                .orderBy(post.createdAt.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -57,11 +58,30 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
         BooleanBuilder builder = new BooleanBuilder();
 
         if (StringUtils.hasText(condition.getKeyword())) {
-            builder.and(
-                    post.user.nickName.containsIgnoreCase(condition.getKeyword())
-                    //.or(post.email.containsIgnoreCase(condition.getKeyword()))
-            );
+            switch (condition.getSearchType()) {
+                case "title":
+                    builder.and(post.title.containsIgnoreCase(condition.getKeyword()));
+                    break;
+                case "nickName":
+                    builder.and(post.user.nickName.containsIgnoreCase(condition.getKeyword()));
+                    break;
+                default:
+                    // searchType이 없으면 전체 검색 또는 닉네임으로 검색
+                    builder.and(post.user.nickName.containsIgnoreCase(condition.getKeyword()));
+            }
         }
+        if ("rating".equals(condition.getSearchType()) && StringUtils.hasText(condition.getRating())) {
+            builder.and(post.rating.eq(Integer.parseInt(condition.getRating())));
+        }
+        // 이거 코치님이 적어주신 코드
+        //BooleanBuilder builder = new BooleanBuilder();
+        //
+        //        if (StringUtils.hasText(condition.getKeyword())) {
+        //            builder.and(
+        //                    post.user.nickName.containsIgnoreCase(condition.getKeyword())
+        //                    //.or(post.email.containsIgnoreCase(condition.getKeyword()))
+        //            );
+        //        }
 /*
         if (condition.getRole() != null) {
             builder.and(user.role.eq(condition.getRole()));
