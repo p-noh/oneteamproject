@@ -26,10 +26,13 @@ public class GlobalExceptionHandler {
         ErrorCode code = e.getErrorCode();
         log.warn("[BusinessException] {} - {}", code.name(), code.getDefaultMessage());
 
+        log.error("BusinessException: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "warning",
                 "code", code.name(),
-                "message", code.getDefaultMessage()
+                "message", code.getDefaultMessage(),
+                "exception", e.getMessage()
         ));
         return "redirect:" + back(req);
     }
@@ -40,16 +43,22 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .collect(Collectors.joining(", "));
 
+        log.error("Validation Exception: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "danger",
                 "code", ErrorCode.VALIDATION_ERROR.name(),
-                "message", msg
+                "message", msg,
+                "exception", e.getMessage()  // 예외 메시지
         ));
         return "redirect:" + back(req);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public String handleConstraint(ConstraintViolationException e, RedirectAttributes ra, HttpServletRequest req) {
+        // 로그에 상세 메시지 출력
+        log.error("ConstraintViolationException: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "danger",
                 "code", ErrorCode.VALIDATION_ERROR.name(),
@@ -60,6 +69,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     public String handleEntityNotFound(EntityNotFoundException e, RedirectAttributes ra, HttpServletRequest req) {
+        log.error("EntityNotFoundException: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "danger",
                 "code", ErrorCode.NOT_FOUND.name(),
@@ -70,6 +81,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public String handleIllegalArgument(IllegalArgumentException e, RedirectAttributes ra, HttpServletRequest req) {
+        // 로그에 상세 메시지 출력
+        log.error("IllegalArgumentException: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "danger",
                 "code", ErrorCode.CONFLICT.name(),
@@ -80,12 +94,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public String handleGeneric(Exception e, RedirectAttributes ra, HttpServletRequest req) {
-        log.error("[Unhandled]", e);
+        log.error("[Unhandled Exception] An unexpected error occurred: ", e);
+
+        log.error("Exception: ", e);
+
         ra.addFlashAttribute("alert", Map.of(
                 "type", "danger",
                 "code", ErrorCode.INTERNAL_ERROR.name(),
-                "message", ErrorCode.INTERNAL_ERROR.getDefaultMessage()
+                "message", ErrorCode.INTERNAL_ERROR.getDefaultMessage(),
+                "exception", e.getMessage()  // 예외 메시지
         ));
+
         return "redirect:/error";
     }
 }

@@ -46,6 +46,9 @@ public class User extends BaseTimeEntity {
     @Column(length = 255)
     private String profileImage;
 
+    @Column(nullable = true)
+    private String profileThumbUrl;
+
     private LocalDate lastLoginAt;
 
     @Column
@@ -84,12 +87,10 @@ public class User extends BaseTimeEntity {
         this.userRoleMappings.add(mapping);
     }
 
-    // 기존: 인코딩된 비밀번호를 직접 세팅
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
 
-    // ✅ 추가: 원문 비밀번호와 인코더를 받아 내부에서 암호화 후 세팅(간단 버전 서비스용)
     public void updatePassword(String rawNewPassword, PasswordEncoder passwordEncoder) {
         this.password = passwordEncoder.encode(rawNewPassword);
     }
@@ -110,6 +111,10 @@ public class User extends BaseTimeEntity {
 
     public void changeProfileImage(String profileImage) {
         this.profileImage = profileImage;
+    }
+
+    public void changeProfileThumbUrl(String profileThumbUrl) {
+        this.profileThumbUrl = profileThumbUrl;
     }
 
     public void changeSkinType(SkinType skinType) {

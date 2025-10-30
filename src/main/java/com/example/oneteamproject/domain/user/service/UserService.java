@@ -8,12 +8,13 @@ import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.global.security.CustomUserDetails;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
 
     UserProfileResponse getMyProfile(CustomUserDetails userDetails);
 
-    void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request);
+    void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request, MultipartFile profileImageFile);
 
     void updateMyPassword(Long userId, UserPasswordUpdateRequest request);
 
@@ -27,7 +28,12 @@ public interface UserService {
             Integer rating
     );
 
-    Page<UserCommentListDto> getMyComments(CustomUserDetails userDetails, Pageable pageable);
+    Page<UserCommentListDto> getMyComments(
+            CustomUserDetails userDetails,
+            Pageable pageable,
+            String searchType,
+            String keyword
+    );
 
     void processLoginSuccess(String email);
 }

@@ -19,7 +19,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Controller
 @RequestMapping("/user")
@@ -28,42 +33,59 @@ public class UserController {
 
     private final UserService userService;
 
-    /* =========================================
-     *  내 프로필
-     *  템플릿 경로: templates/userPage/my-profile.html
-     * ========================================= */
+    @ModelAttribute
+    public void addLoggedInUserToModel(Model model, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        if (userDetails != null) {
+            // (이 DTO에는 썸네일(profileThumbUrl) 필드가 포함되어 있어야 합니다)
+            UserProfileResponse loggedInUser = userService.getMyProfile(userDetails);
+            model.addAttribute("loggedInUser", loggedInUser);
+        }
+    }
+
+
     @GetMapping("/me")
     public String getMyProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
-                               Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
-        UserProfileResponse profile = userService.getMyProfile(userDetails);
-        model.addAttribute("profile", profile);
+                               Model model,
+                               RedirectAttributes ra) {
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
+
+        Object loggedInUser = model.getAttribute("loggedInUser");
+        if (loggedInUser != null) {
+            model.addAttribute("profile", loggedInUser);
+        } else {
+            UserProfileResponse profile = userService.getMyProfile(userDetails);
+            model.addAttribute("profile", profile);
+        }
+
         model.addAttribute("activeTab", "profile");
         return "userPage/my-profile";
     }
 
-    /* =========================================
-     *  내가 쓴 글
-     *  템플릿 경로: templates/userPage/my-posts.html
-     * ========================================= */
+
     @GetMapping("/my-posts")
     public String getMyPosts(@AuthenticationPrincipal CustomUserDetails userDetails,
-                             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+                             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
+                             Pageable pageable,
                              @RequestParam(required = false) String searchType,
                              @RequestParam(required = false) String keyword,
                              @RequestParam(required = false) Integer rating,
                              @RequestParam(required = false, defaultValue = "createdAt") String sort,
-                             Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
+                             Model model,
+                             RedirectAttributes ra) {
 
-        Pageable effective = pageable;
-        if ("rating".equalsIgnoreCase(sort)) {
-            effective = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                    Sort.by(Sort.Direction.DESC, "rating"));
-        } else {
-            effective = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                    Sort.by(Sort.Direction.DESC, "createdAt"));
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
         }
+
+        Sort sortSpec = "rating".equalsIgnoreCase(sort)
+                ? Sort.by(Sort.Direction.DESC, "rating")
+                : Sort.by(Sort.Direction.DESC, "createdAt");
+
+        Pageable effective = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sortSpec);
 
         Page<UserPostListDto> postPage =
                 userService.getMyPosts(userDetails, effective, searchType, keyword, rating);
@@ -77,32 +99,61 @@ public class UserController {
         return "userPage/my-posts";
     }
 
-    /* =========================================
-     *  내가 쓴 댓글
-     *  템플릿 경로: templates/userPage/my-comments.html
-     * ========================================= */
+
     @GetMapping("/my-comments")
     public String getMyComments(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
-                                Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
+                                Pageable pageable,
+                                @RequestParam(required = false) String searchType,
+                                @RequestParam(required = false) String keyword,
+                                @RequestParam(required = false, defaultValue = "createdAt,desc") String sort, // 템플릿과 맞춤
+                                Model model,
+                                RedirectAttributes ra) {
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
 
-        Page<UserCommentListDto> commentPage = userService.getMyComments(userDetails, pageable);
+        Sort sortSpec;
+        if (sort != null && sort.contains(",")) {
+            List<String> sortParams = Arrays.asList(sort.split(","));
+            String property = sortParams.get(0);
+            Sort.Direction direction = Sort.Direction.fromString(sortParams.get(1));
+            sortSpec = Sort.by(direction, property);
+        } else {
+            sortSpec = Sort.by(Sort.Direction.DESC, "createdAt"); // 기본값
+        }
+
+        Pageable effectivePageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sortSpec);
+
+        Page<UserCommentListDto> commentPage = userService.getMyComments(userDetails, effectivePageable, searchType, keyword);
+
         model.addAttribute("commentPage", commentPage);
+
+        model.addAttribute("searchType", searchType);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("sort", sort);
+
         model.addAttribute("activeTab", "comments");
         return "userPage/my-comments";
     }
 
-    /* =========================================
-     *  프로필 수정 폼
-     *  템플릿 경로: templates/userPage/update-profile-form.html
-     * ========================================= */
+
     @GetMapping("/update-profile")
     public String showUpdateProfileForm(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                        Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
+                                        Model model,
+                                        RedirectAttributes ra) {
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
 
-        UserProfileResponse profile = userService.getMyProfile(userDetails);
+        UserProfileResponse profile = (UserProfileResponse) model.getAttribute("loggedInUser");
+        if (profile == null) {
+            // 예외 상황 처리
+            profile = userService.getMyProfile(userDetails);
+        }
+
+        model.addAttribute("profile", profile);
         model.addAttribute("email", profile.getEmail());
         model.addAttribute("userName", profile.getUserName());
         model.addAttribute("birthDate", profile.getBirthDate());
@@ -120,38 +171,37 @@ public class UserController {
         return "userPage/update-profile-form";
     }
 
-    /* =========================================
-     *  프로필 수정 처리
-     *  - 바인딩 오류만 로컬에서 처리(폼 복원)
-     *  - 비즈니스 오류는 전역 핸들러(Alert)
-     *  성공 메시지는 success 플래시 사용
-     * ========================================= */
+
     @PostMapping("/update-profile")
     public String processUpdateProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
                                        @Valid @ModelAttribute("updateRequest") UserProfileUpdateRequest request,
                                        BindingResult bindingResult,
+                                       @RequestParam(value = "profileImageFile", required = false) MultipartFile profileImageFile,
                                        RedirectAttributes ra) {
-        if (userDetails == null) return "redirect:/auth/login";
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
 
         if (bindingResult.hasErrors()) {
             ra.addFlashAttribute("org.springframework.validation.BindingResult.updateRequest", bindingResult);
             ra.addFlashAttribute("updateRequest", request);
             return "redirect:/user/update-profile";
         }
-
-        userService.updateUserProfile(userDetails, request);
-        ra.addFlashAttribute("success", "프로필이 성공적으로 수정되었습니다.");
+        userService.updateUserProfile(userDetails, request, profileImageFile);
+        ra.addFlashAttribute("successMessage", "프로필이 성공적으로 수정되었습니다."); // ✅ 키 통일
         return "redirect:/user/me";
     }
 
-    /* =========================================
-     *  비밀번호 변경 폼
-     *  템플릿 경로: templates/userPage/change-password-form.html
-     * ========================================= */
+
     @GetMapping("/change-password")
     public String showChangePasswordForm(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                         Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
+                                         Model model,
+                                         RedirectAttributes ra) {
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
 
         if (!model.containsAttribute("passwordRequest")) {
             model.addAttribute("passwordRequest", new UserPasswordUpdateRequest("", ""));
@@ -160,17 +210,16 @@ public class UserController {
         return "userPage/change-password-form";
     }
 
-    /* =========================================
-     *  비밀번호 변경 처리
-     *  - 바인딩 오류만 로컬에서 처리(폼 복원)
-     *  - 비즈니스 오류는 전역 핸들러(Alert)
-     * ========================================= */
+
     @PostMapping("/change-password")
     public String processChangePassword(@AuthenticationPrincipal CustomUserDetails userDetails,
                                         @Valid @ModelAttribute("passwordRequest") UserPasswordUpdateRequest request,
                                         BindingResult bindingResult,
                                         RedirectAttributes ra) {
-        if (userDetails == null) return "redirect:/auth/login";
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
 
         if (bindingResult.hasErrors()) {
             ra.addFlashAttribute("org.springframework.validation.BindingResult.passwordRequest", bindingResult);
@@ -179,18 +228,19 @@ public class UserController {
         }
 
         userService.updateMyPassword(userDetails.getUserId(), request);
-        ra.addFlashAttribute("success", "비밀번호가 성공적으로 변경되었습니다.");
+        ra.addFlashAttribute("successMessage", "비밀번호가 성공적으로 변경되었습니다."); // ✅ 키 통일
         return "redirect:/user/me";
     }
 
-    /* =========================================
-     *  계정 탈퇴
-     *  템플릿 경로: templates/userPage/withdraw.html
-     * ========================================= */
+
     @GetMapping("/withdraw")
     public String showWithdrawForm(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                   Model model) {
-        if (userDetails == null) return "redirect:/auth/login";
+                                   Model model,
+                                   RedirectAttributes ra) {
+        if (userDetails == null) {
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
+            return "redirect:/auth/login";
+        }
         model.addAttribute("activeTab", "withdraw");
         return "userPage/withdraw";
     }
@@ -200,7 +250,7 @@ public class UserController {
                                     @RequestParam String currentPassword,
                                     RedirectAttributes ra) {
         if (userDetails == null) {
-            ra.addFlashAttribute("alert", "로그인이 필요한 기능입니다.");
+            ra.addFlashAttribute("errorMessage", "로그인이 필요한 기능입니다.");
             return "redirect:/auth/login";
         }
         userService.withdrawUser(userDetails, currentPassword);

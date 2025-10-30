@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>내가 쓴 글</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/user.css}">
 </head>
 <body>
@@ -12,7 +12,6 @@
 <div th:replace="~{common/header :: siteHeader(${loggedInUser})}"></div>
 
 <div class="container">
-    <!-- ✅ 공통 Alert -->
     <div th:replace="~{common/alert :: alert}"></div>
 
     <div class="mypage-nav text-center mb-3">
@@ -22,28 +21,24 @@
         <a th:href="@{/user/withdraw}">계정탈퇴</a>
     </div>
 
-    <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-posts}" method="get">
+    <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-posts}" method="get" id="searchForm">
         <select id="searchType" name="searchType" class="form-select form-select-sm" style="max-width:160px">
             <option value="" th:selected="${searchType == null || searchType == ''}">Search</option>
             <option value="title" th:selected="${searchType == 'title'}">제목</option>
             <option value="board" th:selected="${searchType == 'board'}">게시판</option>
             <option value="rating" th:selected="${searchType == 'rating'}">별점</option>
         </select>
-
         <input id="keywordInput" type="text" name="keyword" th:value="${keyword}"
                class="form-control form-control-sm" placeholder="검색어 입력(제목/게시판)" style="max-width:400px">
-
         <select id="ratingSelect" name="rating" class="form-select form-select-sm" style="max-width:140px; display:none;">
             <option value="">별점 선택</option>
             <option th:each="r : ${#numbers.sequence(1,5)}"
                     th:value="${r}" th:text="${r}" th:selected="${rating != null and rating == r}"></option>
         </select>
-
         <select name="sort" class="form-select form-select-sm" style="max-width:140px">
             <option value="createdAt" th:selected="${sort == 'createdAt'}">최신순</option>
             <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
         </select>
-
         <button class="btn btn-outline-main btn-sm">검색</button>
     </form>
 
@@ -56,8 +51,8 @@
                 <th style="width:80px;">번호</th>
                 <th>제목</th>
                 <th style="width:200px;">게시판</th>
+                <th style="width:100px;">별점</th>
                 <th style="width:160px;">작성일</th>
-                <th style="width:100px;">평점</th>
             </tr>
             </thead>
             <tbody>
@@ -65,8 +60,12 @@
                 <td th:text="${postPage.number * postPage.size + stat.index + 1}"></td>
                 <td><a th:href="@{|/posts/${post.postId}|}" th:text="${post.title}"></a></td>
                 <td th:text="${post.boardName}"></td>
+                <td class="rating-stars">
+                    <span th:if="${post.rating != null && post.rating > 0}"
+                          th:each="i : ${#numbers.sequence(1, post.rating)}">⭐</span>
+                    <span th:if="${post.rating == null || post.rating == 0}">-</span>
+                </td>
                 <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}"></td>
-                <td th:text="${post.rating}"></td>
             </tr>
             <tr th:if="${#lists.isEmpty(postPage.content)}">
                 <td colspan="5" class="text-center text-muted py-4">작성한 게시글이 없습니다.</td>
@@ -78,16 +77,16 @@
             <ul class="pagination justify-content-center mb-0">
                 <li class="page-item" th:classappend="${postPage.first}? 'disabled'">
                     <a class="page-link"
-                       th:href="@{|/user/my-posts?page=${postPage.number - 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}&rating=${rating}|}">이전</a>
+                       th:href="@{/user/my-posts(page=${postPage.number}, sort=${sort}, searchType=${searchType}, keyword=${keyword}, rating=${rating})}">이전</a>
                 </li>
-                <li class="page-item" th:each="i : ${#numbers.sequence(0, postPage.totalPages - 1)}"
-                    th:classappend="${i == postPage.number}? 'active'">
-                    <a class="page-link" th:text="${i + 1}"
-                       th:href="@{|/user/my-posts?page=${i}&sort=${sort}&searchType=${searchType}&keyword=${keyword}&rating=${rating}|}"></a>
+                <li class="page-item" th:each="pageNumber : ${#numbers.sequence(1, postPage.totalPages)}"
+                    th:classappend="${pageNumber == postPage.number + 1}? 'active'">
+                    <a class="page-link" th:text="${pageNumber}"
+                       th:href="@{/user/my-posts(page=${pageNumber}, sort=${sort}, searchType=${searchType}, keyword=${keyword}, rating=${rating})}"></a>
                 </li>
                 <li class="page-item" th:classappend="${postPage.last}? 'disabled'">
                     <a class="page-link"
-                       th:href="@{|/user/my-posts?page=${postPage.number + 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}&rating=${rating}|}">다음</a>
+                       th:href="@{/user/my-posts(page=${postPage.number + 2}, sort=${sort}, searchType=${searchType}, keyword=${keyword}, rating=${rating})}">다음</a>
                 </li>
             </ul>
         </nav>
@@ -110,6 +109,20 @@
     }
     searchTypeEl.addEventListener('change', toggleInputs);
     document.addEventListener('DOMContentLoaded', toggleInputs);
+
+    const searchForm = document.getElementById('searchForm');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(event) {
+            const keyword = keywordEl.value.trim();
+            const searchType = searchTypeEl.value;
+
+
+            if (keyword.length > 0 && searchType === "") {
+                alert("검색 분류(Search)를 '제목', '게시판', '별점' 중 선택해주세요.");
+                event.preventDefault(); // 폼 제출을 중단시킵니다.
+            }
+        });
+    }
 </script>
 </body>
 </html>

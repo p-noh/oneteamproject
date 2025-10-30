@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <!-- ✅ 공통 스타일 연결 -->
-    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
 </head>
 <body>
 
@@ -16,6 +16,10 @@
 
         <!-- 오른쪽: 로그인 상태에 따른 버튼 (항상 노출: 로그인 필수 페이지용) -->
         <div class="auth-buttons">
+            <img th:src="${loggedInUser.profileThumbUrl} ?: '/images/default-avatar.png'"
+                 alt="프로필"
+                 class="rounded-circle"
+                 style="width: 30px; height: 30px; object-fit: cover; margin-right: 8px;">
             <a th:href="@{/user/me}" class="link-button">마이페이지</a>
             <a th:href="@{/logout}" class="link-button">로그아웃</a>
         </div>

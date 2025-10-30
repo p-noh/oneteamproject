@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>내가 쓴 댓글</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/user.css}">
 </head>
 <body>
@@ -12,7 +12,6 @@
 <div th:replace="~{common/header :: siteHeader(${loggedInUser})}"></div>
 
 <div class="container">
-    <!-- ✅ 공통 Alert -->
     <div th:replace="~{common/alert :: alert}"></div>
 
     <div class="mypage-nav text-center">
@@ -22,21 +21,19 @@
         <a th:href="@{/user/withdraw}" th:classappend="${activeTab}=='withdraw' ? 'active' : ''">계정탈퇴</a>
     </div>
 
-    <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-comments}" method="get">
+    <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-comments}" method="get" id="searchForm">
         <select id="searchType" name="searchType" class="form-select form-select-sm" style="max-width:160px">
             <option value="" th:selected="${searchType == null || searchType == ''}">Search</option>
             <option value="content" th:selected="${searchType == 'content'}">내용</option>
             <option value="postTitle" th:selected="${searchType == 'postTitle'}">게시글</option>
         </select>
-
         <input id="keywordInput" type="text" name="keyword" th:value="${keyword}"
                class="form-control form-control-sm" placeholder="검색어 입력(내용/게시글)" style="max-width:400px">
 
         <select name="sort" class="form-select form-select-sm" style="max-width:140px">
-            <option value="createdAt,desc" th:selected="${param.sort == 'createdAt,desc' || sort == null}">최신순</option>
-            <option value="createdAt,asc" th:selected="${param.sort == 'createdAt,asc'}">오래된순</option>
+            <option value="createdAt,desc" th:selected="${#strings.isEmpty(sort) || #strings.equals(sort, 'createdAt,desc')}">최신순</option>
+            <option value="createdAt,asc" th:selected="${#strings.equals(sort, 'createdAt,asc')}">오래된순</option>
         </select>
-
         <button class="btn btn-outline-main btn-sm">검색</button>
     </form>
 
@@ -54,8 +51,19 @@
             <tbody>
             <tr th:each="c, stat : ${commentPage.content}">
                 <td th:text="${commentPage.number * commentPage.size + stat.index + 1}"></td>
-                <td th:text="${c.commentContent}"></td>
-                <td><span th:text="${c.postTitle}">게시글 제목</span></td>
+
+                <td>
+                    <a th:href="@{/posts/{id}(id=${c.postId})}"
+                       th:text="${c.commentContent}"
+                       style="color: inherit; text-decoration: none;"></a>
+                </td>
+
+                <td>
+                    <a th:href="@{/posts/{id}(id=${c.postId})}"
+                       th:text="${c.postTitle}"
+                       style="color: #0d6efd; text-decoration: none;"></a>
+                </td>
+
                 <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
             </tr>
             <tr th:if="${#lists.isEmpty(commentPage.content)}">
@@ -68,16 +76,15 @@
             <ul class="pagination justify-content-center mb-0">
                 <li class="page-item" th:classappend="${commentPage.first} ? 'disabled'">
                     <a class="page-link"
-                       th:href="@{|/user/my-comments?page=${commentPage.number - 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">이전</a>
+                       th:href="@{/user/my-comments(page=${commentPage.number}, sort=${sort}, searchType=${searchType}, keyword=${keyword})}">이전</a>
                 </li>
-                <li class="page-item" th:each="i : ${#numbers.sequence(0, commentPage.totalPages-1)}"
-                    th:classappend="${i == commentPage.number} ? 'active'">
-                    <a class="page-link" th:text="${i+1}"
-                       th:href="@{|/user/my-comments?page=${i}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">1</a>
-                </li>
+                <li class="page-item" th:each="pageNumber : ${#numbers.sequence(1, commentPage.totalPages)}"
+                    th:classappend="${pageNumber == commentPage.number + 1} ? 'active'">
+                    <a class="page-link" th:text="${pageNumber}"
+                       th:href="@{/user/my-comments(page=${pageNumber}, sort=${sort}, searchType=${searchType}, keyword=${keyword})}">1</a> </li>
                 <li class="page-item" th:classappend="${commentPage.last} ? 'disabled'">
                     <a class="page-link"
-                       th:href="@{|/user/my-comments?page=${commentPage.number + 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">다음</a>
+                       th:href="@{/user/my-comments(page=${commentPage.number + 2}, sort=${sort}, searchType=${searchType}, keyword=${keyword})}">다음</a>
                 </li>
             </ul>
         </nav>
@@ -87,11 +94,25 @@
 <script>
     const searchTypeEl = document.getElementById('searchType');
     const keywordEl = document.getElementById('keywordInput');
+
     function toggleInputs() {
         keywordEl.placeholder = (searchTypeEl.value === 'postTitle') ? '게시글 제목 검색' : '댓글 내용 검색';
     }
     searchTypeEl.addEventListener('change', toggleInputs);
     document.addEventListener('DOMContentLoaded', toggleInputs);
+
+    const searchForm = document.getElementById('searchForm');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(event) {
+            const keyword = keywordEl.value.trim();
+            const searchType = searchTypeEl.value;
+
+            if (keyword.length > 0 && searchType === "") {
+                alert("검색 분류(Search)를 '내용' 또는 '게시글'로 선택해주세요.");
+                event.preventDefault(); // 폼 제출을 중단시킵니다.
+            }
+        });
+    }
 </script>
 </body>
 </html>
