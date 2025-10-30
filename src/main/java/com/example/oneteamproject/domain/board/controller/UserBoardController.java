@@ -6,6 +6,7 @@ import com.example.oneteamproject.global.common.ApiResponse;
 import com.example.oneteamproject.global.common.PagePayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,10 +18,15 @@ public class UserBoardController {
 
     /** 활성 게시판 목록 */
     @GetMapping
-    public ApiResponse<PagePayload<BoardResponseDTO>> list(Pageable pageable) {
-        return ApiResponse.ok(boardService.listActiveBoards(pageable));
+    public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> list(Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.ok(boardService.listActiveBoards(pageable)));
     }
 
+    // 검색
+    @GetMapping
+    public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> searchBoards(String keyword, Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.ok(boardService.searchBoards(keyword, pageable)));
+    }
 /*
     */
 /** 활성 게시판 단건 *//*

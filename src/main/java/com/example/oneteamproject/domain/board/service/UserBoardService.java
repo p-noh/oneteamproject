@@ -30,6 +30,13 @@ public class UserBoardService {
         return PagePayload.from(page.map(boardMapper::toDto));
     }
 
+    // 게시판 검색 - 활성 게시판만
+    public PagePayload<BoardResponseDTO> searchBoards(String keyword, Pageable pageable) {
+        Page<Board> page = boardRepository
+                .findByBoardNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
+        return PagePayload.from(page.map(boardMapper::toDto));
+    }
+
     /** 해당 게시판의 게시글 목록 조회는 Post 쪽 레포 기준으로 별도 구현해 붙여라
      *  public PagePayload<PostListItemDTO> listBoardPosts(Long boardId, String keyword, Pageable pageable) { ... }
      */
