@@ -204,15 +204,14 @@
     <form th:action="@{/posts}" th:object="${postRequestDto}" method="post" enctype="multipart/form-data">
 
         <!-- 게시판 선택 -->
-        <!--/*  <label for="board">게시판 선택</label>
-          <select id="board" name="boardId" th:field="*{boardId}" required>
-              <option value="">게시판 선택</option>
-              <option th:each="board : ${boards}"
-                      th:value="${board.id}"
-                      th:text="${board.name}">
-              </option>
-          </select>
-        */-->
+        <label for="board">게시판 선택</label>
+        <select id="board" name="boardId" th:field="*{boardId}" required>
+        <option value="">게시판 선택</option>
+        <option th:each="board : ${boards}"
+                th:value="${board.id}"
+                th:text="${board.boardName}">
+        </option>
+        </select>
           <!-- 제목 -->
         <label for="title">제목</label>
         <input type="text" id="title" th:field="*{title}" placeholder="게시글 제목을 입력하세요" required>
@@ -235,10 +234,13 @@
             <img id="previewImage" class="image-box"
                  th:src="@{/images/no-image.jpg}" alt="미리보기"/>
 
-            <label class="upload-btn">
-                <!--<input id="fileInput" type="file" th:field="*{images}" accept="image/*" style="display:none;">-->
+            <!-- 숨긴 파일 input -->
+            <input id="fileInput" type="file" name="images" accept="image/*" multiple style="display:none;">
+
+            <!-- 이미지 선택 버튼 -->
+            <button type="button" onclick="document.getElementById('fileInput').click();">
                 이미지 선택
-            </label>
+            </button>
         </div>
 
         <!-- 제출 버튼 -->

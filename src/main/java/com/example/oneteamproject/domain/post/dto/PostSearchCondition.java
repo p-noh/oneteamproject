@@ -10,4 +10,5 @@ public class PostSearchCondition {
     String searchType;
     String keyword;
     String rating;
+    String sort;
 }

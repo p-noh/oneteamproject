@@ -5,7 +5,7 @@ import com.example.oneteamproject.domain.board.dto.BoardResponseDTO;
 import com.example.oneteamproject.domain.board.entity.Board;
 import com.example.oneteamproject.domain.board.mapper.BoardMapper;
 import com.example.oneteamproject.domain.board.repository.BoardRepository;
-import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.common.PagePayload;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,7 +20,14 @@ public class AdminBoardService {
     private final BoardRepository boardRepository;
     private final BoardMapper boardMapper;
 
-    /** 목록 조회 (삭제 포함 여부) */
+    // 삭제 포함 전체 목록
+    @Transactional(readOnly = true)
+    public Page<BoardResponseDTO> getBoards(Pageable pageable) {
+        Page<Board> page = boardRepository.findAll(pageable);
+        return page.map(boardMapper::toDto);
+    }
+
+    /** 목록 조회 (삭제/활성 따로) */
     @Transactional(readOnly = true)
     public Page<BoardResponseDTO> findBoards(boolean onlyDeleted, Pageable pageable) {
         Page<Board> page = onlyDeleted
@@ -31,7 +38,7 @@ public class AdminBoardService {
 
     /** 단건 조회 (삭제 포함) */
     @Transactional(readOnly = true)
-    public BoardResponseDTO findBoardByIdIncludingDeleted(Long id) {
+    public BoardResponseDTO findBoardById(Long id) {
         Board board = boardRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("게시판을 찾을 수 없습니다."));
         return boardMapper.toDto(board);
@@ -60,7 +67,7 @@ public class AdminBoardService {
         return boardMapper.toDto(board);
     }
 
-    /** soft delete */
+    /**  delete */
     @Transactional
     public void deleteBoard(Long id) {
         Board board = boardRepository.findById(id)
@@ -69,5 +76,23 @@ public class AdminBoardService {
             board.delete();
         }
     }
+
+    public Page<BoardResponseDTO> searchBoards(String keyword, Boolean onlyDeleted, Pageable pageable) {
+        Page<Board> page;
+
+        if (onlyDeleted == null) {
+            // 전체 검색 (삭제 포함)
+            page = boardRepository.findByBoardNameContainingIgnoreCase(keyword, pageable);
+        } else if (onlyDeleted) {
+            // 삭제된 게시판만
+            page = boardRepository.findByBoardNameContainingIgnoreCaseAndDeletedAtIsNotNull(keyword, pageable);
+        } else {
+            // 활성 게시판만
+            page = boardRepository.findByBoardNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
+        }
+
+        return page.map(boardMapper::toDto);
+    }
+
 }
 
