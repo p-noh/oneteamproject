@@ -52,4 +52,8 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     @Query("update Comment c set c.deletedAt = null where c.id in :ids and c.deletedAt is not null")
     int restoreByIds(List<Long> ids);
     */
-}
+
+    // 유저 테이블
+// [추가] "내 작성댓글" 검색용 2개
+    Page<Comment> findByUser_IdAndCommentContentContainingAndDeletedAtIsNull(Long userId, String content, Pageable pageable);
+    Page<Comment> findByUser_IdAndPost_TitleContainingAndDeletedAtIsNull(Long userId, String postTitle, Pageable pageable);}
