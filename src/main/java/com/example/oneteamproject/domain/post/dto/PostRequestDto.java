@@ -31,5 +31,5 @@ public class PostRequestDto {
     @Min(0) @Max(5)
     private Integer rating;
 
-    private List<MultipartFile> images;
+    //private List<MultipartFile> images;
 }

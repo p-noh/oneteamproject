@@ -42,14 +42,20 @@ dependencies {
     implementation 'org.mapstruct:mapstruct:1.5.5.Final'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
     implementation 'org.apache.commons:commons-lang3:3.12.0'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13' // http://localhost:8080/swagger-ui/index.html
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+    // http://localhost:8080/swagger-ui/index.html
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
     // 2. Lombok + MapStruct 연동 (Lombok이 먼저 실행되도록 보장)
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
-}
 
+    // QueryDsl
+    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
+    annotationProcessor "com.querydsl:querydsl-apt:${dependencyManagement.importedProperties['querydsl.version']}:jakarta"
+    annotationProcessor "jakarta.annotation:jakarta.annotation-api"
+    annotationProcessor "jakarta.persistence:jakarta.persistence-api"
+}
 tasks.named('test') {
 //    useJUnitPlatform()
 }

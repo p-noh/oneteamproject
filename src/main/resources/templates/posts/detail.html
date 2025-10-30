@@ -165,7 +165,9 @@
         <span th:text="'⭐ ' + ${post.rating}">별점</span>
     </div>
 
-    <img class="post-image" th:if="${post.imageUrl}" th:src="${post.imageUrl}" alt="게시글 이미지">
+    <div th:each="img : ${post.images}">
+        <img class="post-image" th:src="${img}" alt="게시글 이미지">
+    </div>
 
     <div class="post-content" th:text="${post.content}">
         게시글 내용입니다.
@@ -199,9 +201,15 @@
                         <a th:href="@{'/comments/delete/' + ${comment.id}}" onclick="return confirm('삭제하시겠습니까?')">❌</a>
                     </div>
                 </div>
-                <div class="comment-content" th:text="${comment.content}"></div>
             </div>
         </div>
+
+        ####
+        <div th:each="comment : ${post.comments}">
+            <div th:text="${comment.commentContent}"></div>
+            <!--class="comment-content"-->
+        </div>
+        @@@@
     </div>
 </div>
 </body>

@@ -2,6 +2,7 @@ package com.example.oneteamproject.domain.post.dto;
 
 
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
+import com.example.oneteamproject.domain.post.entity.PostImage;
 import com.example.oneteamproject.domain.user.SkinType;
 import lombok.*;
 import org.springframework.data.domain.Page;
@@ -23,9 +24,9 @@ public class PostDetailDto {
     private String productBrand;
     private Integer rating;
     private SkinType skinType;
-    private List<String> images;
+    private List<PostImage> images;
     private LocalDateTime createdAt;
 
-    private Page<CommentResponseDto> comments;
+    private List<CommentResponseDto> comments;
 
 }
