@@ -38,7 +38,7 @@ public class AdminBoardWebController {
         model.addAttribute("onlyDeleted", onlyDeleted);
         model.addAttribute("boardRequest", new BoardRequestDTO());
         model.addAttribute("message", flashMessage);
-        return "admin/boardManage";
+        return "admin/boards";
     }
 
     /** 생성 */

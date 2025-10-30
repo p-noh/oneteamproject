@@ -24,20 +24,29 @@ public class AdminBoardController {
 
     private final AdminBoardService adminBoardService;
 
-    /** 목록: onlyDeleted=true면 삭제목록, 기본은 활성목록 */
+    /** 목록: onlyDeleted=true면 삭제목록 */
     @GetMapping
     public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> list(
-            @RequestParam(defaultValue = "false") boolean onlyDeleted,
+            @RequestParam(required = false) Boolean onlyDeleted,
             Pageable pageable
     ) {
-        Page<BoardResponseDTO> page = adminBoardService.findBoards(onlyDeleted, pageable);
+        Page<BoardResponseDTO> page;
+
+        if (onlyDeleted == null) {
+            // 전체 (삭제 포함)
+            page = adminBoardService.getBoards(pageable);
+        } else {
+            // true면 삭제 목록, false면 활성 목록
+            page = adminBoardService.findBoards(onlyDeleted, pageable);
+        }
+
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
-    /** 단건: 삭제 포함 조회 */
+    /** 단건: 조회 */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<BoardResponseDTO>> getOne(@PathVariable Long id) {
-        BoardResponseDTO dto = adminBoardService.findBoardByIdIncludingDeleted(id);
+        BoardResponseDTO dto = adminBoardService.findBoardById(id);
         return ResponseEntity.ok(ApiResponse.ok(dto));
     }
 
@@ -60,12 +69,23 @@ public class AdminBoardController {
         return ResponseEntity.ok(ApiResponse.ok(updated));
     }
 
-    /** 삭제(soft, 멱등) */
+    /** 삭제(soft) */
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
         adminBoardService.deleteBoard(id);
         return ResponseEntity.ok(ApiResponse.ok());
         // 204로 가고 싶으면: return ResponseEntity.noContent().build();
+    }
+
+    // 검색 추가
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> searchBoards(
+            @RequestParam String keyword,
+            @RequestParam(required = false) Boolean onlyDeleted,
+            Pageable pageable
+    ) {
+        Page<BoardResponseDTO> page = adminBoardService.searchBoards(keyword, onlyDeleted, pageable);
+        return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
     /** 복구(soft, 멱등) 필요 시 주석 해제
