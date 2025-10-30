@@ -1,15 +1,13 @@
 package com.example.oneteamproject.domain.post.controller;
 
+import com.example.oneteamproject.domain.post.dto.*;
 import com.example.oneteamproject.domain.user.entity.User;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.web.PageableDefault;
 import com.example.oneteamproject.domain.board.service.UserBoardService;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.service.CommentService;
-import com.example.oneteamproject.domain.post.dto.PostDetailDto;
-import com.example.oneteamproject.domain.post.dto.PostMainDto;
-import com.example.oneteamproject.domain.post.dto.PostRequestDto;
-import com.example.oneteamproject.domain.post.dto.PostResponseDto;
 import com.example.oneteamproject.domain.post.repository.PostBoardRepository;
 import com.example.oneteamproject.domain.post.service.PostService;
 import com.example.oneteamproject.global.security.CustomUserDetails;
@@ -25,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/posts")
@@ -45,6 +44,7 @@ public class PostWebController {
         return "posts/list";
     }
     */
+    /*
     @GetMapping
     public String getAllPosts(Model model,
                               @RequestParam(required = false) Long boardId,
@@ -68,21 +68,34 @@ public class PostWebController {
 
         return "posts/list";
     }
+    */
+    @GetMapping
+    public String getAllPosts(@ModelAttribute PostSearchCondition condition, Pageable pageable, Model model){
+        log.debug("### condition: {}", condition);
+        log.debug("### pageable: {}", pageable);
+        Page<PostMainDto> p = postService.getAllPosts(condition, pageable);
+        log.debug("### Page<PostMainDto>: {}", p);
+        model.addAttribute("posts", p);
+        return "posts/list";
+    }
+
+
+
     //게시글 상세 페이지
     @GetMapping("/{id}")
     public String getPostDetail(
             @PathVariable Long id,
-            @PageableDefault(size = 5) Pageable pageable,
+            /*@PageableDefault(size = 5) Pageable pageable,*/
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model
     ) {
         String currentUserNickName = userDetails.getNickName();
 
-        PostDetailDto post = postService.getPostDetail(id, pageable, currentUserNickName);
-        Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
+        PostDetailDto post = postService.getPostDetail(id, /*pageable,*/ currentUserNickName);
+        //Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
 
         model.addAttribute("post", post);
-        model.addAttribute("comments", comments);
+        //model.addAttribute("comments", comments);
         model.addAttribute("newComment", new CommentRequestDto());
 
         return "posts/detail";
@@ -96,12 +109,14 @@ public class PostWebController {
     // 게시글 작성
     //@valid + BlindingResult 로 검증 필요
     @PostMapping
-    public String createPost(@ModelAttribute PostRequestDto dto,@AuthenticationPrincipal CustomUserDetails customUserDetails,
+    public String createPost(@ModelAttribute PostRequestDto dto,
+                             @RequestPart(required = false) List<MultipartFile> images,
+                             @AuthenticationPrincipal CustomUserDetails customUserDetails,
                              RedirectAttributes redirectAttributes) { //RedirectAttributes 메세지 한번 띄우기
         User loginUser = customUserDetails.getUser();
 
         // 2. 서비스 호출 시 User 객체 전달
-        postService.createPost(dto, loginUser);
+        postService.createPost(dto, images, loginUser);
 
         redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
         return "redirect:/posts";

@@ -65,7 +65,7 @@ public class Post extends BaseTimeEntity {
 
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL) //orphanRemoval 게시글 삭제시 댓글도 삭제
-    private List<Comment> comments = new ArrayList<>();
+    private List<Comment> comments;
 
     public void addComment(Comment comment) {
         comments.add(comment);       // 게시글 컬렉션에 추가
@@ -78,7 +78,7 @@ public class Post extends BaseTimeEntity {
     }
     */
     @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
-    private List<PostImage> images = new ArrayList<>();
+    private List<PostImage> images;
 
     public void addImage(PostImage image) {
         images.add(image);

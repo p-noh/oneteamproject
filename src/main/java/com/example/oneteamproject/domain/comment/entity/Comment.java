@@ -41,9 +41,9 @@ public class Comment extends BaseTimeEntity {
 
     public void setPost(Post post) {
         this.post = post;
-        if (post != null && !post.getComments().contains(this)) {
-            post.getComments().add(this);
-        }
+        //if (post != null && !post.getComments().contains(this)) {
+        //    post.getComments().add(this);
+        //}
     /*
     }
     public void softDelete(){
