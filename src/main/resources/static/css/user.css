@@ -1,3 +1,4 @@
+/* ---- 기본 ---- */
 body {
     background-color: #f8f9fa;
     font-family: 'Noto Sans KR', sans-serif;
@@ -8,47 +9,64 @@ body {
     max-width: 900px;
 }
 
+/* ---- 마이페이지 탭 네비 ---- */
 .mypage-nav {
     display: flex;
     justify-content: space-around;
     margin-bottom: 30px;
     border-bottom: 2px solid #f1f3f5;
     padding-bottom: 10px;
+    gap: 24px;
 }
 
 .mypage-nav a {
     color: #343a40;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
     padding: 8px 16px;
-    border-radius: 6px;
-    transition: all 0.2s;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    border: 1.5px solid transparent;
+    background-color: transparent;
 }
 
-.mypage-nav a:hover,
+/* 비활성(hover) */
+.mypage-nav a:hover {
+    border-color: #ff66a3;
+    color: #ff66a3;
+    background-color: #ffe6f1;
+}
+
+/* 활성 탭 */
 .mypage-nav a.active {
     background-color: #ff66a3;
-    color: white;
+    color: #fff;
+    border-color: #ff66a3;
 }
 
+/* ---- 카드/버튼 ---- */
 .card {
     border-radius: 12px;
     box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     border: none;
+    background: #fff;
 }
 
 .btn-main {
     background-color: #ff66a3;
     border: none;
+    color: #fff;
 }
 
 .btn-main:hover {
     background-color: #ff4d94;
+    color: #fff;
 }
 
 .btn-outline-main {
     color: #ff66a3;
     border-color: #ff66a3;
+    background: transparent;
 }
 
 .btn-outline-main:hover {
@@ -56,6 +74,40 @@ body {
     color: white;
 }
 
+/* ---- 폼 ---- */
 .form-label {
     font-weight: 600;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(255,102,163,.25);
+    border-color: #ff66a3;
+}
+
+/* ---- 테이블 ---- */
+.table thead th {
+    background: #f8f9fb;
+    color: #495057;
+    font-weight: 700;
+}
+
+.table tbody td a {
+    color: #0d6efd;
+    text-decoration: none;
+}
+
+.table tbody td a:hover {
+    text-decoration: underline;
+}
+
+/* ---- 페이지네이션 ---- */
+.pagination .page-link {
+    color: #ff66a3;
+    border-color: #ffd1e3;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #ff66a3;
+    border-color: #ff66a3;
+    color: #fff;
 }

@@ -3,6 +3,7 @@ package com.example.oneteamproject.domain.user.service;
 import com.example.oneteamproject.domain.comment.dto.UserCommentListDto;
 import com.example.oneteamproject.domain.comment.repository.CommentRepository;
 import com.example.oneteamproject.domain.post.dto.UserPostListDto;
+import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.user.dto.UserPasswordUpdateRequest;
 import com.example.oneteamproject.domain.user.dto.UserProfileResponse;
@@ -32,7 +33,9 @@ public class UserServiceImpl implements UserService {
 
     private User findUserFromUserDetails(CustomUserDetails userDetails) {
         return userRepository.findById(userDetails.getUserId())
-                .orElseThrow(() -> new NoSuchElementException("ID: " + userDetails.getUserId() + "에 해당하는 유저를 찾을 수 없습니다. (로그인 정보 오류)"));
+                .orElseThrow(() -> new NoSuchElementException(
+                        "ID: " + userDetails.getUserId() + "에 해당하는 유저를 찾을 수 없습니다. (로그인 정보 오류)")
+                );
     }
 
     @Override
@@ -47,32 +50,28 @@ public class UserServiceImpl implements UserService {
     public void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request) {
         User user = findUserFromUserDetails(userDetails);
 
-        if (!user.getNickName().equals(request.getNickName()) &&
-                userRepository.existsByNickName(request.getNickName())) {
+        if (!user.getNickName().equals(request.getNickName())
+                && userRepository.existsByNickName(request.getNickName())) {
             throw new IllegalArgumentException("이미 사용중인 닉네임입니다.");
         }
 
         if (request.getNickName() != null) user.changeNickName(request.getNickName());
         if (request.getProfileImage() != null) user.changeProfileImage(request.getProfileImage());
+        // 성별/피부타입은 null 허용
         user.changeSkinType(request.getSkinType());
         user.changeGender(request.getGender());
-        user.changeBirthDate(request.getBirthDate());
     }
-
-
 
     @Override
     @Transactional
     public void updateMyPassword(Long userId, UserPasswordUpdateRequest request) {
         User me = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("ID: " + userId + " 사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new NoSuchElementException("유저를 찾을 수 없습니다."));
 
         if (!passwordEncoder.matches(request.currentPassword(), me.getPassword())) {
             throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
         }
-
-        // 엔티티 내부에서 암호화 처리
-        me.updatePassword(request.newPassword(), passwordEncoder);
+        me.updatePassword(passwordEncoder.encode(request.newPassword()));
     }
 
     @Override
@@ -87,15 +86,32 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<UserPostListDto> getMyPosts(CustomUserDetails userDetails, Pageable pageable) {
-        return postRepository.findByUser_IdAndDeletedAtIsNull(userDetails.getUserId(), pageable)
-                .map(post -> UserPostListDto.builder()
-                        .postId(post.getId())
-                        .title(post.getTitle())
-                        .boardName(post.getBoard().getBoardName())
-                        .createdAt(post.getCreatedAt())
-                        .rating(post.getRating())
-                        .build());
+    public Page<UserPostListDto> getMyPosts(CustomUserDetails userDetails,
+                                            Pageable pageable,
+                                            String searchType,
+                                            String keyword,
+                                            Integer rating) {
+        Long uid = userDetails.getUserId();
+        Page<Post> page;
+        boolean hasKeyword = (keyword != null && !keyword.isBlank());
+
+        if ("title".equalsIgnoreCase(searchType) && hasKeyword) {
+            page = postRepository.findByUser_IdAndTitleContainingAndDeletedAtIsNull(uid, keyword, pageable);
+        } else if ("board".equalsIgnoreCase(searchType) && hasKeyword) {
+            page = postRepository.findByUser_IdAndBoard_BoardNameContainingAndDeletedAtIsNull(uid, keyword, pageable);
+        } else if ("rating".equalsIgnoreCase(searchType) && rating != null) {
+            page = postRepository.findByUser_IdAndRatingAndDeletedAtIsNull(uid, rating, pageable);
+        } else {
+            page = postRepository.findByUser_IdAndDeletedAtIsNull(uid, pageable);
+        }
+
+        return page.map(post -> UserPostListDto.builder()
+                .postId(post.getId())
+                .title(post.getTitle())
+                .boardName(post.getBoard().getBoardName())
+                .createdAt(post.getCreatedAt())
+                .rating(post.getRating())
+                .build());
     }
 
     @Override
@@ -104,8 +120,9 @@ public class UserServiceImpl implements UserService {
         return commentRepository.findByUser_IdAndDeletedAtIsNull(userDetails.getUserId(), pageable)
                 .map(c -> UserCommentListDto.builder()
                         .commentId(c.getId())
-                        .commentContent(c.getCommentContent())
+                        .postId(c.getPost().getId())          // 🔹 추가 (템플릿 링크용)
                         .postTitle(c.getPost().getTitle())
+                        .commentContent(c.getCommentContent())
                         .createdAt(c.getCreatedAt())
                         .build());
     }

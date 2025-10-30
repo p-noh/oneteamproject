@@ -3,66 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <title>내가 쓴 댓글</title>
+    <!-- 1) 부트스트랩 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 2) 공통 헤더/전역 스타일 -->
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <!-- 3) 마이페이지 전용 스타일 -->
     <link rel="stylesheet" th:href="@{/css/user.css}">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" th:href="@{/posts}">💄 Brand</a>
-        <div class="d-flex">
-            <a href="/logout" class="btn btn-outline-secondary btn-sm">로그아웃</a>
-        </div>
-    </div>
-</nav>
+
+<!-- 공통 헤더 include (구분선 포함) -->
+<div th:replace="~{common/header :: siteHeader(${loggedInUser})}"></div>
 
 <div class="container">
     <div class="mypage-nav text-center">
-        <a href="/user/me">프로필</a>
-        <a href="/user/my-posts">작성글</a>
-        <a href="/user/my-comments" class="active">작성댓글</a>
-        <a href="/user/withdraw">계정탈퇴</a>
+        <a th:href="@{/user/me}" th:classappend="${activeTab}=='profile' ? 'active' : ''">프로필</a>
+        <a th:href="@{/user/my-posts}" th:classappend="${activeTab}=='posts' ? 'active' : ''">작성글</a>
+        <a th:href="@{/user/my-comments}" th:classappend="${activeTab}=='comments' ? 'active' : ''">작성댓글</a>
+        <a th:href="@{/user/withdraw}" th:classappend="${activeTab}=='withdraw' ? 'active' : ''">계정탈퇴</a>
     </div>
 
-    <h4 class="fw-bold mb-3">내가 작성한 댓글</h4>
+    <!-- ✅ 검색/정렬 바 (게시글 화면과 동일 패턴) -->
+    <form class="d-flex align-items-center toolbar mb-3" th:action="@{/user/my-comments}" method="get">
+        <!-- 검색 타입 -->
+        <select id="searchType" name="searchType" class="form-select form-select-sm" style="max-width:160px">
+            <option value="" th:selected="${searchType == null || searchType == ''}">Search</option>
+            <option value="content" th:selected="${searchType == 'content'}">내용</option>
+            <option value="postTitle" th:selected="${searchType == 'postTitle'}">게시글</option>
+        </select>
 
-    <table class="table table-hover bg-white shadow-sm">
-        <thead>
-        <tr>
-            <th>번호</th>
-            <th>댓글 내용</th>
-            <th>게시글</th>
-            <th>작성일</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="comment, stat : ${commentPage.content}">
-            <td th:text="${commentPage.totalElements - (commentPage.number * commentPage.size) - stat.index}"></td>
-            <!-- ✅ content -> commentContent -->
-            <td th:text="${comment.commentContent}"></td>
-            <td><a th:href="@{|/posts/${comment.postId}|}" th:text="${comment.postTitle}"></a></td>
-            <td th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(commentPage.content)}">
-            <td colspan="4" class="text-center text-muted py-4">작성한 댓글이 없습니다.</td>
-        </tr>
-        </tbody>
-    </table>
+        <!-- 키워드 (내용/게시글 공용) -->
+        <input id="keywordInput" type="text" name="keyword"
+               th:value="${keyword}"
+               class="form-control form-control-sm"
+               placeholder="검색어 입력(내용/게시글)"
+               style="max-width:400px">
 
-    <nav>
-        <ul class="pagination justify-content-center">
-            <li th:classappend="${commentPage.first}? 'disabled'">
-                <a class="page-link" th:href="@{|/user/my-comments?page=${commentPage.number - 1}|}">이전</a>
-            </li>
-            <li th:each="i : ${#numbers.sequence(0, commentPage.totalPages - 1)}"
-                th:classappend="${i == commentPage.number}? 'active'">
-                <a class="page-link" th:href="@{|/user/my-comments?page=${i}|}" th:text="${i + 1}"></a>
-            </li>
-            <li th:classappend="${commentPage.last}? 'disabled'">
-                <a class="page-link" th:href="@{|/user/my-comments?page=${commentPage.number + 1}|}">다음</a>
-            </li>
-        </ul>
-    </nav>
+        <!-- 별점은 댓글에 없으므로 항목 제외 -->
+
+        <!-- 정렬 -->
+        <select name="sort" class="form-select form-select-sm" style="max-width:140px">
+            <option value="createdAt,desc" th:selected="${param.sort == 'createdAt,desc' || sort == null}">최신순</option>
+            <option value="createdAt,asc"  th:selected="${param.sort == 'createdAt,asc'}">오래된순</option>
+        </select>
+
+        <button class="btn btn-outline-main btn-sm">검색</button>
+    </form>
+
+    <div class="card p-3">
+        <h4 class="fw-bold mb-3">내가 작성한 댓글</h4>
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr>
+                <th style="width:80px;">번호</th>
+                <th>댓글 내용</th>
+                <th style="width:260px;">게시글</th>
+                <th style="width:150px;">작성일</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c, stat : ${commentPage.content}">
+                <!-- 오름차순 번호: 1,2,3… -->
+                <td th:text="${commentPage.number * commentPage.size + stat.index + 1}"></td>
+                <td th:text="${c.commentContent}"></td>
+                <td><span th:text="${c.postTitle}">게시글 제목</span></td>
+                <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(commentPage.content)}">
+                <td colspan="4" class="text-center text-muted py-4">작성한 댓글이 없습니다.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- ✅ 페이지네이션: 파라미터 유지 -->
+        <nav class="mt-3" th:if="${commentPage.totalPages > 1}">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${commentPage.first} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{|/user/my-comments?page=${commentPage.number - 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">이전</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, commentPage.totalPages-1)}"
+                    th:classappend="${i == commentPage.number} ? 'active'">
+                    <a class="page-link"
+                       th:text="${i+1}"
+                       th:href="@{|/user/my-comments?page=${i}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${commentPage.last} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{|/user/my-comments?page=${commentPage.number + 1}&sort=${sort}&searchType=${searchType}&keyword=${keyword}|}">다음</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
 </div>
+
+<script>
+    // 댓글 화면은 rating 필터가 없어서 토글 스크립트는 단순 유지 (키워드만 사용)
+    const searchTypeEl = document.getElementById('searchType');
+    const keywordEl = document.getElementById('keywordInput');
+
+    function toggleInputs() {
+        // 현재는 searchType에 상관없이 keyword만 사용
+        // (추후 확장 시 타입에 따라 placeholder 변경 등 가능)
+        keywordEl.placeholder = (searchTypeEl.value === 'postTitle') ? '게시글 제목 검색' : '댓글 내용 검색';
+    }
+
+    searchTypeEl.addEventListener('change', toggleInputs);
+    document.addEventListener('DOMContentLoaded', toggleInputs);
+</script>
 </body>
 </html>
