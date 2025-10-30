@@ -77,10 +77,20 @@ public class AdminBoardService {
         }
     }
 
-    // 검색
-    @Transactional(readOnly = true)
-    public Page<BoardResponseDTO> searchBoards(String keyword, Pageable pageable) {
-        Page<Board> page = boardRepository.findByBoardNameContainingIgnoreCase(keyword, pageable);
+    public Page<BoardResponseDTO> searchBoards(String keyword, Boolean onlyDeleted, Pageable pageable) {
+        Page<Board> page;
+
+        if (onlyDeleted == null) {
+            // 전체 검색 (삭제 포함)
+            page = boardRepository.findByBoardNameContainingIgnoreCase(keyword, pageable);
+        } else if (onlyDeleted) {
+            // 삭제된 게시판만
+            page = boardRepository.findByBoardNameContainingIgnoreCaseAndDeletedAtIsNotNull(keyword, pageable);
+        } else {
+            // 활성 게시판만
+            page = boardRepository.findByBoardNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
+        }
+
         return page.map(boardMapper::toDto);
     }
 

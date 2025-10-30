@@ -110,13 +110,27 @@ searchBtn.addEventListener('click', async () => {
     const keyword = searchKeyword.value.trim();
     if (!keyword) return loadBoards();
     try {
-        const res = await apiFetch(`${apiBase}/search?keyword=${encodeURIComponent(keyword)}`);
+        const filter = boardFilter.value;
+        let searchUrl = `${apiBase}/search?keyword=${encodeURIComponent(keyword)}`;
+
+        if (filter === 'active') searchUrl += '&onlyDeleted=false';
+        else if (filter === 'deleted') searchUrl += '&onlyDeleted=true';
+
+        const res = await apiFetch(searchUrl);
         currentBoards = res.data.content;
         renderBoards(currentBoards);
     } catch (err) {
         console.error('검색 실패:', err);
     }
 });
+
+searchKeyword.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault(); // 폼 전송 방지
+        searchBtn.click();  // 검색 버튼 클릭과 동일한 동작
+    }
+});
+
 
 createBtn.addEventListener('click', () => {
     selectedBoardId = null;

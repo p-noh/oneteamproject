@@ -81,9 +81,10 @@ public class AdminBoardController {
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<PagePayload<BoardResponseDTO>>> searchBoards(
             @RequestParam String keyword,
+            @RequestParam(required = false) Boolean onlyDeleted,
             Pageable pageable
     ) {
-        Page<BoardResponseDTO> page = adminBoardService.searchBoards(keyword, pageable);
+        Page<BoardResponseDTO> page = adminBoardService.searchBoards(keyword, onlyDeleted, pageable);
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 

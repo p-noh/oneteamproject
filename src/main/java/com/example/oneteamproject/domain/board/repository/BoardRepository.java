@@ -30,4 +30,8 @@ public interface BoardRepository extends JpaRepository<Board, Long> {
     // 게시판명 검색
     Page<Board> findByBoardNameContainingIgnoreCase(String keyword, Pageable pageable);
 
+    Page<Board> findByBoardNameContainingIgnoreCaseAndDeletedAtIsNull(String keyword, Pageable pageable);
+
+    Page<Board> findByBoardNameContainingIgnoreCaseAndDeletedAtIsNotNull(String keyword, Pageable pageable);
+
 }
