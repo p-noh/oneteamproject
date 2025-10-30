@@ -49,13 +49,13 @@ public class Post extends BaseTimeEntity {
     @NotBlank(message = "내용을 입력해 주세요.")
     private String content;
 
-    @Column(nullable = false, length = 100)
-    @NotBlank(message = "제품명은 필수 입니다.")
-    private String productName;
+    //@Column(nullable = false, length = 100)
+    //@NotBlank(message = "제품명은 필수 입니다.")
+    //private String productName;
 
-    @Column(nullable = false, length = 100)
-    @NotBlank(message = "브랜드명은 필수 입니다.")
-    private String productBrand;
+    //@Column(nullable = false, length = 100)
+    //@NotBlank(message = "브랜드명은 필수 입니다.")
+    //private String productBrand;
 
     @Column(nullable = false)
     @Min(value = 0)
@@ -64,7 +64,7 @@ public class Post extends BaseTimeEntity {
     private Integer rating;
 
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL) //orphanRemoval 게시글 삭제시 댓글도 삭제
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, fetch = FetchType.EAGER) //orphanRemoval 게시글 삭제시 댓글도 삭제
     private List<Comment> comments;
 
     public void addComment(Comment comment) {
@@ -77,8 +77,8 @@ public class Post extends BaseTimeEntity {
         comment.setPost(null);       // 댓글에서 게시글 참조 제거
     }
     */
-    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
-    private List<PostImage> images;
+    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL, fetch = FetchType.EAGER) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
+    private List<PostImage> images= new ArrayList<>();
 
     public void addImage(PostImage image) {
         images.add(image);

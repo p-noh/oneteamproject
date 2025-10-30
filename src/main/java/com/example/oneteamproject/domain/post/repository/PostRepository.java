@@ -1,7 +1,5 @@
 package com.example.oneteamproject.domain.post.repository;
 
-import com.example.oneteamproject.domain.post.dto.PostMainDto;
-import com.example.oneteamproject.domain.post.dto.PostSearchCondition;
 import com.example.oneteamproject.domain.post.entity.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +31,14 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     Page<Post> findByUser_NickName(@Param("nickName")String nickName, Pageable pageable); // userId 로 해도 되지않을까 ? 특정회원의 작성 게시글 조회 느낌으로
     //Id 밑에 밑줄은 user 엔티티안에 userId Id로 바꾸면 정상작동될듯?
 
+    // 유저용 게시글 조회
+    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
+
+    Page<Post> findByUser_IdAndTitleContainingAndDeletedAtIsNull(Long userId, String keyword, Pageable pageable);
+
+    Page<Post> findByUser_IdAndBoard_BoardNameContainingAndDeletedAtIsNull(Long userId, String boardName, Pageable pageable);
+
+    Page<Post> findByUser_IdAndRatingAndDeletedAtIsNull(Long userId, Integer rating, Pageable pageable);
 
     /**
      * 관리자용: 삭제 포함 전체 조회
@@ -46,16 +52,5 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     @Query("SELECT p FROM Post p WHERE p.deletedAt IS NOT NULL")
     List<Post> findDeletedPosts();
 
-
-
     //Page<PostMainDto> searchPosts(PostSearchCondition condition, Pageable pageable);
-// 유저용 게시글 조회
-    Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
-
-    Page<Post> findByUser_IdAndTitleContainingAndDeletedAtIsNull(Long userId, String keyword, Pageable pageable);
-
-    Page<Post> findByUser_IdAndBoard_BoardNameContainingAndDeletedAtIsNull(Long userId, String boardName, Pageable pageable);
-
-    Page<Post> findByUser_IdAndRatingAndDeletedAtIsNull(Long userId, Integer rating, Pageable pageable);
-
 }

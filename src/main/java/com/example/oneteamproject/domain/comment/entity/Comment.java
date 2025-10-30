@@ -36,7 +36,7 @@ public class Comment extends BaseTimeEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
-    @NotNull(message = "게시글명을 작성해주세요.")
+    //@NotNull(message = "게시글명을 작성해주세요.")
     private Post post;
 
     public void setPost(Post post) {

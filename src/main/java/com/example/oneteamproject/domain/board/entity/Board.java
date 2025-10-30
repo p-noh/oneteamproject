@@ -24,8 +24,8 @@ public class Board extends BaseTimeEntity {
     private String boardName;
 
 
-    @OneToMany(mappedBy = "board", cascade = CascadeType.ALL)
-    private List<Post> posts = new ArrayList<>();
+/*    @OneToMany(mappedBy = "board", cascade = CascadeType.ALL)
+    private List<Post> posts;*/
 
     public void update(String boardName) {
         this.boardName = boardName;
