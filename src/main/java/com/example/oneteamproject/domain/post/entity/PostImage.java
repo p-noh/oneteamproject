@@ -24,7 +24,7 @@ public class PostImage {
     private String fileName;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false,name ="post_Id")
+    @JoinColumn(name ="post_Id")
     private Post post;
 
 

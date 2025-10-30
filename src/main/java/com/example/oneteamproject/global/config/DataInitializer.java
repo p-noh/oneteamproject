@@ -143,8 +143,8 @@ public class DataInitializer implements CommandLineRunner {
         post.setBoard(board);
         post.setTitle(title);
         post.setContent(content);
-        post.setProductName(productName);
-        post.setProductBrand(brand);
+        //post.setProductName(productName);
+        //post.setProductBrand(brand);
         post.setRating(rating);
         return postRepository.save(post);
     }

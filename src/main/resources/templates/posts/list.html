@@ -141,7 +141,7 @@
         <div class="auth-buttons">
             <!-- 로그인 상태 -->
             <span th:if="${loggedInUser != null}">
-            <a th:href="@{/}" class="link-button">마이페이지</a>  <!--이부분 로그인창 마이페이지창 이동하는거 구현해야함-->
+            <a th:href="@{/user/me}" class="link-button">마이페이지</a>  <!--이부분 로그인창 마이페이지창 이동하는거 구현해야함-->
             <a th:href="@{/logout}" class="link-button">로그아웃</a>
             </span>
 
@@ -178,13 +178,13 @@
 
             <!-- 검색 타입 선택 -->
             <select id="searchType" name="searchType" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
-                <option value="" th:selected="${searchType == null}">Search</option>
-                <option value="board" th:selected="${searchType == 'board'}">내용 검색</option>
-                <option value="nickName" th:selected="${searchType == 'nickName'}">닉네임별 검색</option>
-                <option value="rating" th:selected="${searchType == 'rating'}">별점별 검색</option>
-            </select>
+                <!--/* <option value="" th:selected="${searchType == null}">Search</option>*/-->
+                 <option value="title" th:selected="${searchType == 'title'}">제목 검색</option>
+                 <option value="nickName" th:selected="${searchType == 'nickName'}">닉네임별 검색</option>
+                 <option value="rating" th:selected="${searchType == 'rating'}">별점별 검색</option>
+             </select>
 
-            <!-- 1. 게시판 검색 입력 -->
+             <!-- 1. 게시판 검색 입력 -->
             <input type="text" id="boardKeyword" name="keyword"
                    th:value="${keyword}"
                    style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; flex: 1;">
@@ -227,20 +227,19 @@
         // 페이지 로딩 시 초기화
         document.addEventListener('DOMContentLoaded', updateSearchInputs);
     </script>
-<div class="top-bar">
-    <!-- 3. 별점순 정렬 -->
-    <select name="sort" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
-        <option value="createdAt" th:selected="${sort == 'createdAt'}">최신순</option>
-        <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
-    </select>
-    <div></div> <!-- 왼쪽 공백용 -->
-    <a th:href="@{/posts/new}" class="write-btn">리뷰 작성하기</a>
-</div>
-
+    <div class="top-bar">
+        <!-- 3. 별점순 정렬 -->
+        <select name="sort" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
+            <option value="createdAt" th:selected="${sort == 'createdAt'}">최신순</option>
+            <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
+        </select>
+        <div></div> <!-- 왼쪽 공백용 -->
+        <a th:href="@{/posts/new}" class="write-btn">리뷰 작성하기</a>
+    </div>
 <table>
     <thead>
     <tr>
-        <th>No</th>
+        <!--/*<th>No</th>*/-->
         <th>제목</th>
         <th>작성자</th>
         <th>별점</th>
@@ -249,24 +248,16 @@
     </thead>
     <tbody>
     <tr th:each="post, iter : ${posts}">
-        <td th:text="${post.id}"></td>
+        <!--/*<td th:text="${iter.index + 1 + (currentPage - 1) * 10}">1</td>*/-->
+        <!--/*<td th:text="${post.id}"></td>*/-->
         <td class="title">
             <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
         </td>
         <td th:text="${post.nickName}"></td>
-        <td th:text="${post.rating}"></td>
-        <td th:text="${post.createdAt}"></td>
-        <!--/*
-        <td th:text="${iter.index + 1 + (currentPage - 1) * 10}">1</td>
-        <td class="title">
-            <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
-        </td>
-        <td th:text="${post.nickName}">작성자</td>
         <td class="rating">
             <span th:each="i : ${#numbers.sequence(1, post.rating)}">⭐</span>
         </td>
         <td th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}">2025-10-29</td>
-        */-->
     </tr>
     </tbody>
 </table>
