@@ -11,8 +11,8 @@ public class AdminPostSummaryDTO {
     private Long postId;
     private Long boardId;
     private String boardName;
-    private Long authorId;
-    private String authorNick;
+    private Long userId;
+    private String nickName;
     private String title;
     private Integer rating;
     private LocalDateTime createdAt;
