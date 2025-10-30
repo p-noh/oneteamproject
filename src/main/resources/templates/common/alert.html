@@ -1,38 +1,66 @@
-<!-- templates/common/alert.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <body>
-<!-- ✅ fragment 이름: alert -->
-<div th:fragment="alert">
-    <!-- 전역 비즈니스/예외 Alert -->
-    <div th:if="${alert != null}" class="alert alert-dismissible fade show mt-3"
-         th:classappend="' alert-' + ${alert.type}" role="alert">
-        <strong th:text="${alert.code}">CODE</strong>
-        <span th:text="${alert.message}">메시지</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<th:block th:fragment="alert">
+    <!-- Flash(Alert) 우선 표시 -->
+    <div th:if="${successMessage}" class="popup-message popup-success">
+        <span th:text="${successMessage}">성공했습니다.</span>
     </div>
 
-    <!-- 성공 메시지 (컨트롤러에서 success 플래시로 넣는 것) -->
-    <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-        <span th:text="${success}">성공했습니다.</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div th:if="${errorMessage}" class="popup-message popup-error">
+        <span th:text="${errorMessage}">오류가 발생했습니다.</span>
     </div>
 
-    <!-- (선택) 과거 키와의 호환: successMessage/errorMessage를 새 체계로 매핑 -->
-    <th:block th:if="${errorMessage != null}"
-              th:with="__alert=${{'type':'danger','code':'ERROR','message': errorMessage}}">
-        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
-            <strong th:text="${__alert.code}">ERROR</strong>
-            <span th:text="${__alert.message}">에러</span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    </th:block>
-    <th:block th:if="${successMessage != null}">
-        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-            <span th:text="${successMessage}">성공</span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    </th:block>
-</div>
+    <div th:if="${infoMessage}" class="popup-message popup-info">
+        <span th:text="${infoMessage}">안내 메시지</span>
+    </div>
+
+    <div th:if="${warnMessage}" class="popup-message popup-warn">
+        <span th:text="${warnMessage}">경고 메시지</span>
+    </div>
+
+    <!-- 자동 사라짐 (3초 후 팝업 사라짐) -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function () {
+            const popupMessages = document.querySelectorAll('.popup-message');
+            popupMessages.forEach(function(popup) {
+                popup.style.display = 'block';  // 메시지 표시
+                setTimeout(function() {
+                    popup.style.display = 'none';  // 3초 후 메시지 숨기기
+                }, 3000);  // 3초 뒤에 사라짐
+            });
+        })();
+        /*]]>*/
+    </script>
+
+    <!-- 팝업 스타일 -->
+    <style>
+        .popup-message {
+            position: fixed;
+            top: 23%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #444;
+            color: #fff;
+            padding: 16px 28px;
+            border-radius: 8px;
+            z-index: 9999;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+            display: none;
+            min-width: 280px;
+
+            bottom: auto;      /* or initial / unset */
+            height: auto;      /* 방어적 */
+            max-width: 90vw;
+        }
+
+        .popup-success { background-color: #2ecc71; }
+        .popup-error   { background-color: #e74c3c; }
+        .popup-warn    { background-color: #f1c40f; }
+        .popup-info    { background-color: #3498db; }
+    </style>
+</th:block>
 </body>
 </html>
