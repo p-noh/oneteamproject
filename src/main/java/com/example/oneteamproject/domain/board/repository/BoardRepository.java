@@ -24,9 +24,10 @@ public interface BoardRepository extends JpaRepository<Board, Long> {
     // 삭제된 게시판 목록
     Page<Board> findByDeletedAtIsNotNull(Pageable pageable);
 
-    // 유저 단건 조회용
+    // 단건 조회용
     Optional<Board> findByIdAndDeletedAtIsNull(Long id);
 
-    List<Board> findByDeletedAtIsNullOrderByBoardNameAsc();
+    // 게시판명 검색
+    Page<Board> findByBoardNameContainingIgnoreCase(String keyword, Pageable pageable);
 
 }
