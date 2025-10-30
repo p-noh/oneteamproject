@@ -1,17 +1,20 @@
 package com.example.oneteamproject.domain.comment.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Getter @Setter
+@Getter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class UserCommentListDto {
     private Long commentId;
-    private String commentContent;
+    private Long postId;            // 🔹 게시글 상세 링크용 (템플릿에서 c.postId 사용)
     private String postTitle;
+    private String commentContent;
     private LocalDateTime createdAt;
 }
-

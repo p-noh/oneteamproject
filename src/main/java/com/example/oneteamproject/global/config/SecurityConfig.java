@@ -56,7 +56,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/api/auth/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/posts/A")
+                        .defaultSuccessUrl("/posts")
                         // [수정] failureHandler를 failureUrl로 복원
                         .failureUrl("/auth/login?error")
                 )

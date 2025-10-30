@@ -2,7 +2,7 @@ package com.example.oneteamproject.domain.user.service;
 
 import com.example.oneteamproject.domain.comment.dto.UserCommentListDto;
 import com.example.oneteamproject.domain.post.dto.UserPostListDto;
-import com.example.oneteamproject.domain.user.dto.UserPasswordUpdateRequest; // ✅ 신규
+import com.example.oneteamproject.domain.user.dto.UserPasswordUpdateRequest;
 import com.example.oneteamproject.domain.user.dto.UserProfileResponse;
 import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.global.security.CustomUserDetails;
@@ -15,12 +15,17 @@ public interface UserService {
 
     void updateUserProfile(CustomUserDetails userDetails, UserProfileUpdateRequest request);
 
-
     void updateMyPassword(Long userId, UserPasswordUpdateRequest request);
 
     void withdrawUser(CustomUserDetails userDetails, String currentPassword);
 
-    Page<UserPostListDto> getMyPosts(CustomUserDetails userDetails, Pageable pageable);
+    Page<UserPostListDto> getMyPosts(
+            CustomUserDetails userDetails,
+            Pageable pageable,
+            String searchType,
+            String keyword,
+            Integer rating
+    );
 
     Page<UserCommentListDto> getMyComments(CustomUserDetails userDetails, Pageable pageable);
 
