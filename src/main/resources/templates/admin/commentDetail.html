@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>댓글 상세</title>
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+        h1 { margin-bottom: 16px; }
+        .grid { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; max-width: 920px; }
+        .label { color: #666; }
+        .row { padding: 8px 0; border-bottom: 1px solid #eee; grid-column: 1 / -1; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .actions { margin-top: 16px; display:flex; gap:8px; }
+        .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid #ddd; }
+        .pill.del { background: #faf0f0; border-color: #f2caca; color: #b33; }
+        .muted { color: #666; font-size: 12px; }
+        pre { background: #fafafa; padding: 12px; border-radius: 8px; overflow: auto; }
+        a.button, button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; background: white; text-decoration: none; color: #222; }
+    </style>
+</head>
+<body>
+<a class="button" th:href="@{/admin/comments}">← 목록</a>
+<h1>댓글 상세</h1>
+
+<div class="grid" th:object="${comment}">
+    <div class="label">ID</div>
+    <div class="mono" th:text="*{id}">1</div>
+
+    <div class="label">게시글</div>
+    <div>
+        <span th:text="*{postId != null ? 'Post#' + postId : '(게시글 없음)'}">(게시글)</span>
+        <div><a th:if="*{postId}" th:href="@{|/admin/posts/${postId}|}">게시글 관리로 이동</a></div>
+    </div>
+
+    <div class="label">작성자</div>
+    <div>
+        <span th:text="*{nickName != null ? nickName : (userId != null ? 'User#' + userId : '알수없음')}">닉네임</span>
+        <span class="muted" th:if="*{userId}">(ID <span th:text="*{userId}">0</span>)</span>
+    </div>
+
+    <div class="label">상태</div>
+    <div>
+        <span th:if="*{deletedAt != null}" class="pill del">삭제됨</span>
+        <span th:unless="*{deletedAt != null}" class="pill">정상</span>
+        <span class="muted" th:if="*{deletedAt != null}">(<span th:text="${#temporals.format(comment.deletedAt, 'yyyy-MM-dd HH:mm')}">-</span> 삭제)</span>
+    </div>
+
+    <div class="row"></div>
+
+    <div class="label">내용</div>
+    <div>
+        <pre th:text="*{commentContent != null ? commentContent : ''}">내용</pre>
+    </div>
+
+    <div class="label">작성일</div>
+    <div>
+        <span th:if="*{createdAt}" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">-</span>
+        <span th:unless="*{createdAt}">-</span>
+    </div>
+</div>
+
+<div class="actions" th:object="${comment}">
+    <button type="button" th:if="*{deletedAt == null}" th:attr="data-id=*{id}" onclick="deleteComment(this)">삭제</button>
+    <!-- 복구 API 열면 주석 해제
+    <button type="button" th:if="*{deletedAt != null}" th:attr="data-id=*{id}" onclick="restoreComment(this)">복구</button>
+    -->
+</div>
+
+<script>
+    function withCsrf(opts = {}) {
+        const token = document.querySelector('meta[name="_csrf"]')?.content;
+        const header = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const headers = new Headers(opts.headers || {});
+        if (token && header) headers.set(header, token);
+        return { ...opts, headers };
+    }
+
+    async function deleteComment(btn) {
+        const id = btn.getAttribute('data-id');
+        if (!id) return;
+        if (!confirm('정말 삭제할까요?')) return;
+        const res = await fetch(`/api/admin/comments/${id}`, withCsrf({ method: 'DELETE' }));
+        if (res.ok) location.href = '/admin/comments';
+        else alert('삭제 실패');
+    }
+
+    async function restoreComment(btn) {
+        const id = btn.getAttribute('data-id');
+        if (!id) return;
+        const res = await fetch(`/api/admin/comments/${id}/restore`, withCsrf({ method: 'POST' }));
+        if (res.ok) location.reload();
+        else alert('복구 실패');
+    }
+</script>
+</body>
+</html>

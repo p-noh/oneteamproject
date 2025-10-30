@@ -10,6 +10,6 @@ public class AdminWebController {
 
     @GetMapping("/admin")
     public String adminHome() {
-        return "admin/index";
+        return "admin/adminMain";
     }
 }

@@ -3,11 +3,14 @@ package com.example.oneteamproject.domain.comment.controller;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.comment.service.CommentService;
+import com.example.oneteamproject.global.common.ApiResponse;
+import com.example.oneteamproject.global.common.PagePayload;
 import com.example.oneteamproject.global.security.CustomUserDetails;
-import org.springframework.data.web.PageableDefault;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,48 +18,67 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/api/comments")
 public class CommentController {
-    private CommentService commentService;
 
+    private final CommentService commentService;
 
+    /** 게시글별 댓글 목록 (페이지) */
     @GetMapping("/post/{postId}")
-    public Page<CommentResponseDto> getCommentsByPost(
+    public ResponseEntity<ApiResponse<PagePayload<CommentResponseDto>>> getCommentsByPost(
             @PathVariable Long postId,
             Pageable pageable,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        String currentUserNickName = userDetails.getNickName(); // getter 정확히
-        return commentService.getCommentsByPost(postId, pageable, currentUserNickName);
+        String currentUserNickName = userDetails != null ? userDetails.getNickName() : null;
+        Page<CommentResponseDto> page = commentService.getCommentsByPost(postId, pageable, currentUserNickName);
+        return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
+    /** 유저별 댓글 목록 (페이지) */
     @GetMapping("/user/{userId}")
-    public Page<CommentResponseDto> getCommentsByUser(@PathVariable Long userId, Pageable pageable) {
-        return commentService.getCommentsByUser(userId, pageable);
+    public ResponseEntity<ApiResponse<PagePayload<CommentResponseDto>>> getCommentsByUser(
+            @PathVariable Long userId,
+            Pageable pageable
+    ) {
+        Page<CommentResponseDto> page = commentService.getCommentsByUser(userId, pageable);
+        return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
+    /** 전체 댓글 목록 (페이지) */
     @GetMapping
-    public Page<CommentResponseDto> getAllComments(Pageable pageable) {
-        return commentService.getAllComments(pageable);
+    public ResponseEntity<ApiResponse<PagePayload<CommentResponseDto>>> getAllComments(Pageable pageable) {
+        Page<CommentResponseDto> page = commentService.getAllComments(pageable);
+        return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
+    /** 단건 조회 */
     @GetMapping("/{id}")
-    public CommentResponseDto getCommentById(@PathVariable Long id) {
-        return commentService.getCommentById(id);
-    }
-    @PostMapping          //@Valid 설정
-    public CommentResponseDto createComment(@RequestBody CommentRequestDto dto) {
-        return commentService.createComment(dto);
+    public ResponseEntity<ApiResponse<CommentResponseDto>> getCommentById(@PathVariable Long id) {
+        CommentResponseDto dto = commentService.getCommentById(id);
+        return ResponseEntity.ok(ApiResponse.ok(dto));
     }
 
-    // 댓글 수정
+    /** 생성 */
+    @PostMapping
+    public ResponseEntity<ApiResponse<CommentResponseDto>> createComment(@Valid @RequestBody CommentRequestDto dto) {
+        CommentResponseDto created = commentService.createComment(dto);
+        return ResponseEntity.ok(ApiResponse.ok(created));
+        // created 위치 헤더까지 원하면 .created(URI.create("/api/comments/" + created.getId())) 로 변경
+    }
+
+    /** 수정 */
     @PutMapping("/{id}")
-    public CommentResponseDto updateComment(@PathVariable Long id, @RequestBody CommentRequestDto dto) {
-        return commentService.updateComment(id, dto);
+    public ResponseEntity<ApiResponse<CommentResponseDto>> updateComment(
+            @PathVariable Long id,
+            @Valid @RequestBody CommentRequestDto dto
+    ) {
+        CommentResponseDto updated = commentService.updateComment(id, dto);
+        return ResponseEntity.ok(ApiResponse.ok(updated));
     }
 
-    // 댓글 삭제
+    /** 삭제(soft든 hard든 네 서비스 규칙 따름) */
     @DeleteMapping("/{id}")
-    public void deleteComment(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteComment(@PathVariable Long id) {
         commentService.deleteComment(id);
+        return ResponseEntity.ok(ApiResponse.ok());
     }
 }
-
