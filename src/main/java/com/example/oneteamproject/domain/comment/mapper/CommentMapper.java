@@ -21,7 +21,7 @@ public interface CommentMapper {
     @Mapping(target = "id", ignore = true)
     Comment toEntity(CommentRequestDto dto);
 
-    @Mapping(target = "owner", expression = "java(isOwner)")
+    //@Mapping(target = "owner", expression = "java(isOwner)")
     CommentResponseDto toDto(Comment comment, boolean isOwner);
 
     List<CommentResponseDto> toDtoList(List<Comment> comments);

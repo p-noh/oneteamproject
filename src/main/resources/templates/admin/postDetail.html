@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 상세</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; }
+        .kv div { padding: 4px 0; }
+        .content-box { white-space: pre-wrap; background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee; }
+        .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+    </style>
+</head>
+<body>
+<header class="admin-header">
+    <h1>게시글 상세</h1>
+    <nav>
+        <a th:href="@{/admin/posts}">목록</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2 th:text="${post.title}">제목</h2>
+
+        <div class="kv">
+            <div class="muted">ID</div><div th:text="${post.postId}">1</div>
+            <div class="muted">작성자</div><div th:text="${post.nickName}">작성자</div>
+            <div class="muted">게시판</div><div th:text="${post.boardName}">게시판</div>
+            <div class="muted">별점</div><div th:text="${post.rating}">5</div>
+            <div class="muted">제품명</div><div th:text="${post.productName}">-</div>
+            <div class="muted">브랜드</div><div th:text="${post.productBrand}">-</div>
+            <div class="muted">생성일</div><div th:text="${#temporals.format(post.createdAt,'yyyy-MM-dd HH:mm')}">-</div>
+            <div class="muted">삭제일</div><div th:text="${post.deletedAt != null ? #temporals.format(post.deletedAt,'yyyy-MM-dd HH:mm') : '-'}">-</div>
+        </div>
+
+        <h3>내용</h3>
+        <div class="content-box" th:text="${post.content}">내용</div>
+
+        <div class="actions">
+            <a th:href="@{/admin/posts}" class="button">목록으로</a>
+            <form th:action="@{|/admin/posts/${post.postId}/delete|}" method="post" th:if="${post.deletedAt == null}">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                <button type="submit" class="danger">삭제</button>
+            </form>
+            <span th:if="${post.deletedAt != null}" class="muted">이미 삭제됨</span>
+        </div>
+    </section>
+</main>
+</body>
+</html>

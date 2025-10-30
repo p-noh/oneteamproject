@@ -1,15 +1,19 @@
 package com.example.oneteamproject.domain.post.repository;
 
+import com.example.oneteamproject.domain.post.dto.PostMainDto;
+import com.example.oneteamproject.domain.post.dto.PostSearchCondition;
 import com.example.oneteamproject.domain.post.entity.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-public interface PostRepository extends JpaRepository<Post,Long> {
+@Repository
+public interface PostRepository extends JpaRepository<Post,Long>, PostRepositoryCustom {
                                                                         //QueryDSL ,jpa문법으로 쿼리 짜는법
 
 
@@ -44,4 +48,6 @@ public interface PostRepository extends JpaRepository<Post,Long> {
 
 
     Page<Post> findByUser_IdAndDeletedAtIsNull(Long userId, Pageable pageable);
+
+    //Page<PostMainDto> searchPosts(PostSearchCondition condition, Pageable pageable);
 }

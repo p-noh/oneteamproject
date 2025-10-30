@@ -8,6 +8,7 @@ import com.example.oneteamproject.domain.comment.repository.CommentRepository;
 import com.example.oneteamproject.domain.post.dto.PostDetailDto;
 import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostRequestDto;
+import com.example.oneteamproject.domain.post.dto.PostSearchCondition;
 import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.entity.PostImage;
 import com.example.oneteamproject.domain.post.mapper.PostMapper;
@@ -22,6 +23,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.*;
 
 
 //중복체크 유효성검사 해야하는지 체크하자
@@ -46,18 +55,23 @@ public class PostService {
 
      */
     //단일 게시글 상세 보기(기본)
-    public PostDetailDto getPostDetail(Long postId, Pageable pageable, String currentUserNickName) {
+    public PostDetailDto getPostDetail(Long postId, /*Pageable pageable,*/ String currentUserNickName) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
 
+        /*
         Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
 
         Page<CommentResponseDto> commentDtos = commentPage.map(comment ->
                 commentMapper.toDto(comment, comment.getUser().getNickName().equals(currentUserNickName))
         );
+        */
 
+        // @Entity -> DTO 로 변환하는 작업.
+        //PostDetailDto dto = new PostDetailDto(post.getId(), post.getUser().getNickName()  .... );
+        // 윗줄에 있는 노가다 작업을 자동화 해주는 mapstruct를 사용(아랫줄)하여 @Entity -> DTO 로 변환
         PostDetailDto dto = postMapper.postToPostDetailDto(post);
-        dto.setComments(commentDtos);
+        //dto.setComments(commentDtos);
         return dto;
     }
     //별점순 게시글
@@ -77,20 +91,73 @@ public class PostService {
     }
 
     @Transactional
-    public Post createPost(PostRequestDto dto, User user) {
+    public Post createPost(PostRequestDto dto, List<MultipartFile> images, User user) { // images 활용하여 파일 저장하기
         // 게시판 조회 (선택 안 된 경우 전체 게시판으로)
         Board board = postBoardRepository.findById(dto.getBoardId())
                 .orElseGet(() -> postBoardRepository.findByBoardName("전체")
                         .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다.")));
 
+        // File save
+        List<Map<String, String>> imgUrls = null;
+        try {
+            imgUrls = saveFiles(images);//fileStorageService.upload(images);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        List<PostImage> postImages = new ArrayList<>();
+        PostImage postImage = null;
+        for(Map<String, String> imgUrl : imgUrls) {
+            postImage = new PostImage();
+            postImage.setFileName(imgUrl.get("fileName"));
+            postImage.setFilePath(imgUrl.get("filePath"));
+            postImages.add(postImage);
+        }
+
         // DTO → Entity 변환
         Post post = postMapper.postRequestToPost(dto);
         post.setBoard(board);
-
-        // 로그인한 사용자 연결
-        post.setUser(user);
+        post.setImages(postImages);
+        post.setUser(user); // 로그인한 사용자 연결
 
         return postRepository.save(post);
+    }
+
+    // TODO: 공통 클래스로 이동하기
+    public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
+        List<Map<String, String>> storedFilePaths = new ArrayList<>();
+        /*private final*/ Path rootLocation = Paths.get("uploads");
+
+        if(files == null || files.isEmpty()){
+            return storedFilePaths;
+        }
+
+        //try{
+            if(!Files.exists(rootLocation)){
+                Files.createDirectories(rootLocation);
+            }
+
+            Map<String, String> t = null;
+            for(MultipartFile file : files) {
+                if(file.isEmpty()) continue;
+
+                // 고유한 파일명 생성
+                String filename = UUID.randomUUID().toString(); // +"_"+ file.getOriginalFilename()
+                Path targetPath = rootLocation.resolve(filename);
+
+                // 파일 저장
+                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+                // 상대 경로 or 절대 경로 저장 (선택)
+                t = new HashMap<>();
+                t.put("fileName", file.getOriginalFilename()); // 파일명
+                t.put("filePath", "/uploads/"+ filename);      // 웹 접근용 경로
+                storedFilePaths.add(t);
+            }
+        //}catch (IOException e){
+        //    throw  new RuntimeException("파일 저장 중 오류 발생", e);
+        //}
+
+        return storedFilePaths;
     }
 
     @Transactional(readOnly = true)
@@ -109,15 +176,15 @@ public class PostService {
         post.setRating(dto.getRating());
 
         //이미지 업데이트 처리
-        post.getImages().clear();
-        if (dto.getImages() != null) {
-            dto.getImages().forEach(file -> {
-                PostImage image = new PostImage();
-                image.setFileName(file.getOriginalFilename());
-                image.setFilePath(file.getOriginalFilename());
-                post.addImage(image);
-            });
-        }
+        //post.getImages().clear();
+        //if (dto.getImages() != null) {
+        //    dto.getImages().forEach(file -> {
+        //        PostImage image = new PostImage();
+        //        image.setFileName(file.getOriginalFilename());
+        //        image.setFilePath(file.getOriginalFilename());
+        //        post.addImage(image);
+        //    });
+        //}
         return postRepository.save(post);
     }
 
@@ -159,10 +226,16 @@ public class PostService {
                 .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
         return postMapper.postToPostDetailDto(post);
     }
+    /*
     // 기존 DTO 반환 메서드 예시
     @Transactional(readOnly = true)
     public Page<PostMainDto> getAllPosts(Pageable pageable) {
         return postRepository.findAllByOrderByCreatedAtDesc(pageable)
                 .map(postMapper::postToPostMainDto);
+    }
+    */
+    @Transactional(readOnly = true)
+    public Page<PostMainDto> getAllPosts(PostSearchCondition condition, Pageable pageable) {
+        return postRepository.searchPosts(condition, pageable);
     }
 }
