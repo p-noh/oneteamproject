@@ -24,7 +24,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/user")
@@ -256,4 +258,18 @@ public class UserController {
         userService.withdrawUser(userDetails, currentPassword);
         return "redirect:/auth/login";
     }
-}
+    @PostMapping("/api/check-password")
+    @ResponseBody
+    public Map<String, Object> checkCurrentPassword(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @RequestParam("currentPassword") String currentPassword
+    ) {
+        boolean valid = userService.matchesCurrentPassword(user.getUserId(), currentPassword);
+        return Map.of("valid", valid);
+    }
+    }
+
+
+
+
+

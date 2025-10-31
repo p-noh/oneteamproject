@@ -51,6 +51,14 @@ public class UserServiceImpl implements UserService {
                     return new BusinessException(ErrorCode.NOT_FOUND);
                 });
     }
+    //비밀번호 확인용 ajax
+    @Override
+    @Transactional(readOnly = true)
+    public boolean matchesCurrentPassword(Long userId, String rawPassword) {
+        User me = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        return passwordEncoder.matches(rawPassword, me.getPassword());
+    }
 
     @Override
     @Transactional(readOnly = true)

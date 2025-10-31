@@ -26,11 +26,13 @@ public class FileService {
     private final FileConfig fileConfig;
     private Path profileLocation;
     private Path postLocation;
+    private Path profileThumbnailLocation;
 
     private static final int THUMBNAIL_WIDTH = 100; //
     private static final int THUMBNAIL_HEIGHT = 100; //
     private static final String THUMBNAIL_PREFIX = "thumb_"; //
-
+    //    썸네일 하위 폴더
+    private static final String THUMBNAIL_DIR = "thumbnails";
 
     public enum UploadTarget {
         PROFILE,
@@ -43,10 +45,15 @@ public class FileService {
         try {
             this.profileLocation = Paths.get(fileConfig.getProfileImages());
             this.postLocation = Paths.get(fileConfig.getPostImages());
+            this.profileThumbnailLocation = this.profileLocation.resolve(THUMBNAIL_DIR);
 
             if (!Files.exists(profileLocation)) {
                 Files.createDirectories(profileLocation);
                 log.info("[FileService] 프로필 업로드 폴더 생성: {}", profileLocation);
+            }
+            if (!Files.exists(profileThumbnailLocation)) {
+                Files.createDirectories(profileThumbnailLocation);
+                log.info("[FileService] 프로필 썸네일 폴더 생성: {}", profileThumbnailLocation);
             }
             if (!Files.exists(postLocation)) {
                 Files.createDirectories(postLocation);
@@ -99,13 +106,12 @@ public class FileService {
         if (target == UploadTarget.PROFILE) {
             try {
                 String thumbFilename = THUMBNAIL_PREFIX + filename;
-                Path thumbPath = rootLocation.resolve(thumbFilename);
-
+                Path thumbPath = this.profileThumbnailLocation.resolve(thumbFilename);
                 Thumbnails.of(targetPath.toFile())
                         .size(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
                         .toFile(thumbPath.toFile());
 
-                thumbWebPath = webPathPrefix + thumbFilename;
+                thumbWebPath = webPathPrefix + THUMBNAIL_DIR + "/" + thumbFilename;
             } catch (Exception e) {
                 log.error("썸네일 생성 실패 (원본 파일은 저장됨): {}", targetPath, e);
             }
@@ -128,22 +134,44 @@ public class FileService {
 
             if (webPath.startsWith("/uploads/profileImages/")) {
                 pathInfo = getPathInfo(UploadTarget.PROFILE);
-                filename = webPath.substring("/uploads/profileImages/".length());
+                target = UploadTarget.PROFILE;
+
+                if (webPath.startsWith("/uploads/profileImages/" + THUMBNAIL_DIR + "/")) {
+                    // 썸네일 경로 예: /uploads/profileImages/thumbnails/thumb_uuid.png
+                    filename = webPath.substring(("/uploads/profileImages/" + THUMBNAIL_DIR + "/").length());
+                } else {
+                    filename = webPath.substring("/uploads/profileImages/".length());
+                }
+
             } else if (webPath.startsWith("/uploads/postImages/")) {
+
                 pathInfo = getPathInfo(UploadTarget.POST);
+                target = UploadTarget.POST;
                 filename = webPath.substring("/uploads/postImages/".length());
+
             } else {
                 log.warn("관리 대상이 아닌 파일 경로입니다: {}", webPath);
                 return;
             }
 
-            // 2. 실제 파일 경로를 조합하여 삭제
-            Path filePath = pathInfo.fileSystemPath.resolve(filename);
+
+            String originalFilename = filename.startsWith(THUMBNAIL_PREFIX)
+                    ? filename.substring(THUMBNAIL_PREFIX.length())
+                    : filename;
+
+            Path filePath = pathInfo.fileSystemPath.resolve(originalFilename);
             if (Files.exists(filePath)) {
                 Files.delete(filePath);
                 log.info("파일 삭제 완료: {}", filePath);
             }
 
+            if (target == UploadTarget.PROFILE) {
+                Path thumbPath = this.profileThumbnailLocation.resolve(THUMBNAIL_PREFIX + originalFilename);
+                if (Files.exists(thumbPath)) {
+                    Files.delete(thumbPath);
+                    log.info("썸네일 삭제 완료: {}", thumbPath);
+                }
+            }
 
         } catch (Exception e) {
             log.error("파일 삭제 중 오류 발생: {}", webPath, e);
