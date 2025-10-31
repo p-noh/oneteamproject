@@ -30,6 +30,8 @@ public class AdminBoardWebController {
                        @ModelAttribute("message") String flashMessage) {
 
         PagePayload<BoardResponseDTO> payload =
+                // 서비스는 Page<DTO>를 반환 -> PagePayload로 변환한 wrapper 버전이 있으면 사용하고,
+                // 없다면 컨트롤러에서 직접 PagePayload.from(page)로 감싸도 됨.
                 PagePayload.from(adminBoardService.findBoards(onlyDeleted, pageable));
 
         model.addAttribute("page", payload);
