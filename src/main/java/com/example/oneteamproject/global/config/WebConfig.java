@@ -11,7 +11,7 @@ public class WebConfig implements WebMvcConfigurer {
     private String resourcePath = "/uploads/**";
 
     // [수정!] 실제 파일이 저장될 *절대 경로*
-    private String savePath = "file:///C:/Users/박진현/java_pra/ideaProjects/uploads/";
+    private String savePath = "file:///C:/Users/정이권/Desktop/6기/uploads/";
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
