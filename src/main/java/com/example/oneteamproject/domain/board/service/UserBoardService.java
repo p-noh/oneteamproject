@@ -7,6 +7,7 @@ import com.example.oneteamproject.domain.board.repository.BoardRepository;
 import com.example.oneteamproject.global.common.PagePayload;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,10 +18,20 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class UserBoardService {
 
     private final BoardRepository boardRepository;
     private final BoardMapper boardMapper;
+
+    @Transactional(readOnly = true)
+    public List<BoardResponseDTO> getActiveBoards() {
+        List<Board> boards = boardRepository.findByDeletedAtIsNullOrderByCreatedAtDesc();
+        log.debug("########## boards size: {}", boards.size());
+        return boards.stream()
+                .map(boardMapper::toDto)
+                .toList();
+    }
 
     /**
      * 활성 게시판 목록

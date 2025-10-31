@@ -20,6 +20,7 @@ public interface BoardRepository extends JpaRepository<Board, Long> {
 
     // 활성 게시판 목록
     Page<Board> findByDeletedAtIsNull(Pageable pageable);
+    List<Board> findByDeletedAtIsNull();
 
     // 삭제된 게시판 목록
     Page<Board> findByDeletedAtIsNotNull(Pageable pageable);
@@ -33,5 +34,7 @@ public interface BoardRepository extends JpaRepository<Board, Long> {
     Page<Board> findByBoardNameContainingIgnoreCaseAndDeletedAtIsNull(String keyword, Pageable pageable);
 
     Page<Board> findByBoardNameContainingIgnoreCaseAndDeletedAtIsNotNull(String keyword, Pageable pageable);
+
+    List<Board> findByDeletedAtIsNullOrderByCreatedAtDesc();
 
 }
