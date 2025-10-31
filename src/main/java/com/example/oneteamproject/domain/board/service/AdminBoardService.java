@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class AdminBoardService {
@@ -44,6 +46,14 @@ public class AdminBoardService {
         Board board = boardRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시판을 찾을 수 없습니다."));
         return boardMapper.toDto(board);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BoardResponseDTO> getBoardsForSelect() {
+        return boardRepository.findByDeletedAtIsNull()
+                .stream()
+                .map(boardMapper::toDto)
+                .toList();
     }
 
     /** 생성 */
