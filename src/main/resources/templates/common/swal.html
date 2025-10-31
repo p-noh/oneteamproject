@@ -1,0 +1,61 @@
+<!-- templates/common/swal.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<body>
+<th:block th:fragment="hooks">
+    <!-- SweetAlert2 CDN (한 번만 로드되도록 공통 fragment로 관리) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        // Flash 메시지(기존 successMessage/errorMessage/infoMessage/warnMessage) + alert Map 모두 대응
+        const flash = {
+            success: /*[[${#ctx.containsVariable('successMessage')} ? successMessage : null]]*/ null,
+            error:   /*[[${#ctx.containsVariable('errorMessage')}   ? errorMessage   : null]]*/ null,
+            info:    /*[[${#ctx.containsVariable('infoMessage')}    ? infoMessage    : null]]*/ null,
+            warn:    /*[[${#ctx.containsVariable('warnMessage')}    ? warnMessage    : null]]*/ null
+        };
+        const alertMap = /*[[${#ctx.containsVariable('alert')} ? alert : null]]*/ null;
+
+        function notify(type, message) {
+            const icon = (type === 'danger') ? 'error'
+                : (type === 'warning' || type === 'warn') ? 'warning'
+                    : (type === 'info') ? 'info'
+                        : 'success';
+            Swal.fire({ title: message, icon, confirmButtonText: '확인' });
+        }
+
+        // 페이지 진입 시 Flash가 있으면 SweetAlert로 표시
+        (function showFlash() {
+            if (alertMap && alertMap.message) {
+                notify(alertMap.type || 'info', alertMap.message);
+                return;
+            }
+            if (flash.success) notify('success', flash.success);
+            if (flash.error)   notify('danger',  flash.error);
+            if (flash.warn)    notify('warning', flash.warn);
+            if (flash.info)    notify('info',    flash.info);
+        })();
+
+        // 확인 모달(행동 전 확인)
+        function confirmAction(message, onConfirm) {
+            Swal.fire({
+                title: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: '확인',
+                cancelButtonText: '취소'
+            }).then(result => {
+                if (result.isConfirmed && typeof onConfirm === 'function') onConfirm();
+            });
+        }
+
+        // 폼 전송 전 확인(편의 함수)
+        function confirmForm(formId, message) {
+            confirmAction(message, () => document.getElementById(formId)?.submit());
+        }
+        /*]]>*/
+    </script>
+</th:block>
+</body>
+</html>

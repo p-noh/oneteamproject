@@ -28,8 +28,7 @@
             탈퇴를 원하시면 비밀번호를 입력해 주세요.
         </p>
 
-        <!-- ✅ CSRF 예외 방지 버전 -->
-        <form th:action="@{/user/withdraw}" method="post">
+        <form id="withdrawForm" th:action="@{/user/withdraw}" method="post">
             <input type="hidden"
                    th:if="${_csrf != null}"
                    th:name="${_csrf.parameterName}"
@@ -40,9 +39,13 @@
                 <input type="password" name="currentPassword" class="form-control" required>
             </div>
 
-            <button type="submit" class="btn btn-danger w-100 mt-2">탈퇴하기</button>
-        </form>
+            <button type="button" class="btn btn-danger w-100 mt-2"
+                    onclick="confirmForm('withdrawForm','정말 탈퇴하시겠습니까?')">
+                탈퇴하기
+            </button>        </form>
     </div>
 </div>
+<div th:replace="~{common/swal :: hooks}"></div>
+
 </body>
 </html>

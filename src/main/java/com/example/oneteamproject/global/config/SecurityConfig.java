@@ -20,7 +20,6 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
-    // [제거] CustomAuthenticationFailureHandler 주입 삭제
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -43,7 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/login", "/logout",
-                                "/auth/**", // /auth/register, /auth/login 등을 포함
+                                "/auth/**",
                                 "/h2-console/**",
                                 "/static/**", "/css/**", "/js/**", "/images/**",
                                 "/api/auth/**"
