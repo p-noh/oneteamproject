@@ -208,7 +208,7 @@
         <select id="board" name="boardId" th:field="*{boardId}" required>
         <option value="">게시판 선택</option>
         <option th:each="board : ${boards}"
-                th:value="${board.id}"
+                th:value="${board.boardId}"
                 th:text="${board.boardName}">
         </option>
         </select>
