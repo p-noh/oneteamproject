@@ -34,7 +34,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void register(UserRegisterRequest request) {
-        // 1. 중복 검사 (CustomException -> IllegalArgumentException으로 변경)
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("이미 사용중인 이메일입니다.");
         }

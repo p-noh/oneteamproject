@@ -109,11 +109,8 @@ public class User extends BaseTimeEntity {
         this.nickName = nickName;
     }
 
-    public void changeProfileImage(String profileImage) {
+    public void changeProfileImage(String profileImage, String profileThumbUrl) {
         this.profileImage = profileImage;
-    }
-
-    public void changeProfileThumbUrl(String profileThumbUrl) {
         this.profileThumbUrl = profileThumbUrl;
     }
 
