@@ -137,8 +137,8 @@ public class PostWebController {
         }
         User loginUser = customUserDetails.getUser();
         // 2. 서비스 호출 시 User 객체 전달
-            postService.createPost(dto, images, loginUser);
-            redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
+        postService.createPost(dto, images, loginUser);
+        redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
 
         return "redirect:/posts";
     }

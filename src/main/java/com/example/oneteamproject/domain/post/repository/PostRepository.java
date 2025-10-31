@@ -53,4 +53,24 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     List<Post> findDeletedPosts();
 
     //Page<PostMainDto> searchPosts(PostSearchCondition condition, Pageable pageable);
+	// 활성 게시글 목록
+    Page<Post> findByDeletedAtIsNull(Pageable pageable);
+
+    // 삭제된 게시글 목록
+    Page<Post> findByDeletedAtIsNotNull(Pageable pageable);
+
+    // 게시글 제목 검색(전체)
+    Page<Post> findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
+    // 활성에서 검색
+    Page<Post> findByTitleContainingIgnoreCaseAndDeletedAtIsNull(String keyword, Pageable pageable);
+    // 삭제에서 검색
+    Page<Post> findByTitleContainingIgnoreCaseAndDeletedAtIsNotNull(String keyword, Pageable pageable);
+
+    Page<Post> findByBoard_Id(Long boardId, Pageable pageable);
+    Page<Post> findByBoard_IdAndDeletedAtIsNull(Long boardId, Pageable pageable);
+    Page<Post> findByBoard_IdAndDeletedAtIsNotNull(Long boardId, Pageable pageable);
+
+    Page<Post> findByUser_NickNameContainingIgnoreCase(String keyword, Pageable pageable);
+    Page<Post> findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNull(String keyword, Pageable pageable);
+    Page<Post> findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNotNull(String keyword, Pageable pageable);
 }

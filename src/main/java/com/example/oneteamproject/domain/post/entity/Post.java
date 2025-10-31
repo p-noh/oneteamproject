@@ -77,8 +77,8 @@ public class Post extends BaseTimeEntity {
         comment.setPost(null);       // 댓글에서 게시글 참조 제거
     }
     */
-    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL, fetch = FetchType.EAGER) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
-    private List<PostImage> images= new ArrayList<>();
+    @OneToMany(mappedBy = "post" ,cascade = CascadeType.ALL) //사용하면 Post 와 별개의 테이블 post_image 테이블에 저장된다 (이미지가 아니고 이미지 경로가)
+    private List<PostImage> images = new ArrayList<>();
 
     public void addImage(PostImage image) {
         images.add(image);
