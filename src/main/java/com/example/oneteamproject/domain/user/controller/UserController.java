@@ -254,6 +254,6 @@ public class UserController {
             return "redirect:/auth/login";
         }
         userService.withdrawUser(userDetails, currentPassword);
-        return "redirect:/logout?withdrawn=true";
+        return "redirect:/auth/login";
     }
 }

@@ -6,6 +6,8 @@ import com.example.oneteamproject.domain.board.entity.Board;
 import com.example.oneteamproject.domain.board.mapper.BoardMapper;
 import com.example.oneteamproject.domain.board.repository.BoardRepository;
 import com.example.oneteamproject.global.common.PagePayload;
+import com.example.oneteamproject.global.exception.BusinessException;
+import com.example.oneteamproject.global.exception.ErrorCode;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,7 +42,7 @@ public class AdminBoardService {
     @Transactional(readOnly = true)
     public BoardResponseDTO findBoardById(Long id) {
         Board board = boardRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("게시판을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시판을 찾을 수 없습니다."));
         return boardMapper.toDto(board);
     }
 
@@ -48,7 +50,7 @@ public class AdminBoardService {
     @Transactional
     public BoardResponseDTO createBoard(BoardRequestDTO dto) {
         if (boardRepository.existsByBoardNameAndDeletedAtIsNull(dto.getBoardName())) {
-            throw new IllegalStateException("이미 존재하는 게시판 이름입니다.");
+            throw new BusinessException(ErrorCode.CONFLICT, "이미 존재하는 게시판 이름입니다.");
         }
         Board board = boardMapper.toEntity(dto);
         Board saved = boardRepository.save(board);
@@ -59,9 +61,9 @@ public class AdminBoardService {
     @Transactional
     public BoardResponseDTO updateBoard(Long id, BoardRequestDTO dto) {
         Board board = boardRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("삭제되었거나 존재하지 않는 게시판입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "삭제되었거나 존재하지 않는 게시판입니다."));
         if (boardRepository.existsByBoardNameAndIdNotAndDeletedAtIsNull(dto.getBoardName(), id)) {
-            throw new IllegalStateException("이미 존재하는 게시판 이름입니다.");
+            throw new BusinessException(ErrorCode.CONFLICT, "이미 존재하는 게시판 이름입니다.");
         }
         board.update(dto.getBoardName());
         return boardMapper.toDto(board);
@@ -71,7 +73,7 @@ public class AdminBoardService {
     @Transactional
     public void deleteBoard(Long id) {
         Board board = boardRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("삭제되었거나 존재하지 않는 게시판입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "삭제되었거나 존재하지 않는 게시판입니다."));
         if (board.getDeletedAt() == null) {
             board.delete();
         }

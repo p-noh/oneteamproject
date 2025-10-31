@@ -12,9 +12,8 @@
 <div th:replace="~{common/header :: siteHeader(${loggedInUser})}"></div>
 
 <div class="container">
-    <div th:replace="~{common/alert :: alert}"></div>
 
-    <div class="mypage-nav text-center">
+    <div class="mypage-nav text-center mb-3">
         <a th:href="@{/user/me}" th:classappend="${activeTab}=='profile' ? 'active' : ''">프로필</a>
         <a th:href="@{/user/my-posts}" th:classappend="${activeTab}=='posts' ? 'active' : ''">작성글</a>
         <a th:href="@{/user/my-comments}" th:classappend="${activeTab}=='comments' ? 'active' : ''">작성댓글</a>
