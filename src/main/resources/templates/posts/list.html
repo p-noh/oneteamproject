@@ -160,9 +160,9 @@
             <select name="boardId" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; cursor: pointer;">
                 <option value="">Review</option>
                 <option th:each="board : ${boards}"
-                        th:value="${board.id}"
-                        th:text="${board.name}"
-                        th:selected="${board.id == selectedBoardId}">
+                        th:value="${board.boardId}"
+                        th:text="${board.boardName}"
+                        th:selected="${board.boardId == selectedBoardId}">
                 </option>
             </select>
             <!-- 선택 버튼 -->
@@ -252,7 +252,7 @@
     <tbody>
     <tr th:each="post, iter : ${posts}">
         <!--/*<td th:text="${iter.index + 1 + (currentPage - 1) * 10}">1</td>*/-->
-        <td th:text="${post.id}">
+        <td th:text="${post.id}"> </td>
         <td class="title">
             <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
         </td>
