@@ -10,12 +10,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/boards")
 public class UserBoardController {
 
     private final UserBoardService userBoardService;
+
+    @GetMapping("/list")
+    public ResponseEntity<ApiResponse<List<BoardResponseDTO>>> getBoardList() {
+        List<BoardResponseDTO> boards = userBoardService.getActiveBoards();
+        return ResponseEntity.ok(ApiResponse.ok(boards));
+    }
 
 /*
     */

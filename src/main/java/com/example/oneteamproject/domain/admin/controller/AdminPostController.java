@@ -41,7 +41,7 @@ public class AdminPostController {
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
-    /** 단건 조회: 삭제 포함 */
+    /** 단건 조회: 삭제된 글 포함 */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AdminPostDetailDTO>> getOne(@PathVariable Long id) {
         AdminPostDetailDTO dto = adminPostService.findPostById(id);

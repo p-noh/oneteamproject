@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -99,6 +100,10 @@ public class PostService {
                 .orElseGet(() -> postBoardRepository.findByBoardName("전체")
                         .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다.")));
 
+        // DTO → Entity 변환
+        Post post = postMapper.postRequestToPost(dto);
+        post.setBoard(board);
+        post.setUser(user); // 로그인한 사용자 연결
         // File save
         List<Map<String, String>> imgUrls = null;
         try {
@@ -110,26 +115,19 @@ public class PostService {
         }
 
 
-        List<PostImage> postImages = new ArrayList<>();
+        //List<PostImage> postImages = new ArrayList<>();
         PostImage postImage = null;
         for(Map<String, String> imgUrl : imgUrls) {
             postImage = new PostImage();
             postImage.setFileName(imgUrl.get("fileName"));
             postImage.setFilePath(imgUrl.get("filePath"));
-            postImages.add(postImage);
+            post.addImage(postImage);
         }
-
-        // DTO → Entity 변환
-        Post post = postMapper.postRequestToPost(dto);
-        post.setBoard(board);
-
         //코치님 이 작성해주신 부분 post.setImages(postImages);
-        if(!postImages.isEmpty()) {
-            post.setImages(postImages);
+        //if(!postImages.isEmpty()) {
+        //    post.setImages(postImages);
+        //}
 
-        }
-
-        post.setUser(user); // 로그인한 사용자 연결
 
         Post savedPost = postRepository.save(post);
         return savedPost;
@@ -138,7 +136,7 @@ public class PostService {
     // TODO: 공통 클래스로 이동하기
     public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
         List<Map<String, String>> storedFilePaths = new ArrayList<>();
-        /*private final*/ Path rootLocation = Paths.get("uploads");
+        /*private final*/ Path rootLocation = Paths.get("C:/Users/정이권/Desktop/6기/uploads/postImage/");
 
         if(files == null || files.isEmpty()){
             return storedFilePaths;
@@ -153,8 +151,9 @@ public class PostService {
             for(MultipartFile file : files) {
                 if(file.isEmpty()) continue;
 
-                // 고유한 파일명 생성
-                String filename = UUID.randomUUID().toString(); // +"_"+ file.getOriginalFilename()
+                // 고유한 파일명 생성																			   +"."+ extension
+				String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); // 확장자 이름을 가져온다 안보이던걸 보여준다
+                String filename = UUID.randomUUID().toString() +"."+ extension;// +"_"+ file.getOriginalFilename()
                 Path targetPath = rootLocation.resolve(filename);
 
                 // 파일 저장
@@ -163,7 +162,7 @@ public class PostService {
                 // 상대 경로 or 절대 경로 저장 (선택)
                 t = new HashMap<>();
                 t.put("fileName", file.getOriginalFilename()); // 파일명
-                t.put("filePath", "/uploads/"+ filename);      // 웹 접근용 경로
+                t.put("filePath", "/uploads/postImage/"+ filename);      // 웹 접근용 경로
                 storedFilePaths.add(t);
             }
         //}catch (IOException e){

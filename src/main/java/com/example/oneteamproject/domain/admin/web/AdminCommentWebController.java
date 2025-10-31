@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/admin/comments")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminCommentWebController {
-
+/*
     private final AdminCommentService adminCommentService;
 
     @GetMapping
@@ -55,5 +55,9 @@ public class AdminCommentWebController {
         AdminCommentSummaryDTO dto = adminCommentService.getOne(id);
         model.addAttribute("comment", dto);
         return "admin/commentDetail";
+    }*/
+    @GetMapping
+    public String commentManage(){
+        return "admin/comments";
     }
 }

@@ -153,7 +153,6 @@
     </div>
     <!-- 페이지 전체 너비 경계선 -->
     <div class="top-bar-separator"></div>
-
     <!-- 게시판 선택 드롭다운 -->
     <div class="board-selector">
         <form th:action="@{/posts}" method="get" style="display: flex; align-items: center;">
@@ -172,10 +171,15 @@
             </button>
         </form>
     </div>
+
     <!-- 검색 영역 -->
     <div class="search-bar" style="max-width: 1000px; margin: 10px auto;">
         <form th:action="@{/posts}" method="get" style="display: flex; gap: 10px; align-items: center;">
-
+            <!-- 3. 최신순 , 별점순 정렬 -->
+            <select id="sortSelect" name="sort" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
+                <option value="id" th:selected="${sort == 'id'}">최신순</option>
+                <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
+            </select>
             <!-- 검색 타입 선택 -->
             <select id="searchType" name="searchType" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
                 <!--/* <option value="" th:selected="${searchType == null}">Search</option>*/-->
@@ -203,8 +207,16 @@
             <button type="submit" style="padding: 5px 12px; border: none; background-color: #818385FF; color: white; border-radius: 4px; cursor: pointer;">
                 🔍
             </button>
-
         </form>
+    </div>
+
+    <!-- 3. 리뷰 작성하기 버튼 (검색 아래쪽으로 분리) -->
+    <div class="write-bar" style="max-width: 1000px; margin: 10px auto; text-align: right;">
+        <a th:href="@{/posts/new}"
+           class="write-btn"
+           style="padding: 6px 12px; background-color: #818385FF; color: white; border-radius: 4px; text-decoration: none;">
+            새글 작성하기
+        </a>
     </div>
 
     <script>
@@ -227,19 +239,10 @@
         // 페이지 로딩 시 초기화
         document.addEventListener('DOMContentLoaded', updateSearchInputs);
     </script>
-    <div class="top-bar">
-        <!-- 3. 별점순 정렬 -->
-        <select name="sort" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
-            <option value="createdAt" th:selected="${sort == 'createdAt'}">최신순</option>
-            <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
-        </select>
-        <div></div> <!-- 왼쪽 공백용 -->
-        <a th:href="@{/posts/new}" class="write-btn">리뷰 작성하기</a>
-    </div>
 <table>
     <thead>
     <tr>
-        <!--/*<th>No</th>*/-->
+        <th>No</th>
         <th>제목</th>
         <th>작성자</th>
         <th>별점</th>
@@ -249,7 +252,7 @@
     <tbody>
     <tr th:each="post, iter : ${posts}">
         <!--/*<td th:text="${iter.index + 1 + (currentPage - 1) * 10}">1</td>*/-->
-        <!--/*<td th:text="${post.id}"></td>*/-->
+        <td th:text="${post.id}">
         <td class="title">
             <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">게시글 제목</a>
         </td>

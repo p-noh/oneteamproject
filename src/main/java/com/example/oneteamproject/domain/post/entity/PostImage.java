@@ -27,11 +27,12 @@ public class PostImage {
     @JoinColumn(name ="post_Id")
     private Post post;
 
-
+/*
     public void setPost(Post post) {
         this.post = post;
-        if (!post.getImages().contains(this)) {
-            post.getImages().add(this);
-        }
+        //if (!post.getImages().contains(this)) {
+        //    post.getImages().add(this);
+        //}
     }
+*/
 }

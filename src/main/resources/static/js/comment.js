@@ -47,6 +47,9 @@ $("#comment_submit").click(function() {
         url: '/api/comments',
         contentType: "application/json",
         data: JSON.stringify(data),
+        beforeSend: function(xhr) {
+            xhr.setRequestHeader(header, token);
+        },
         success: function(res) {
             $("#comment_writer").val('');
             $("#comment_content").val('');
@@ -76,6 +79,8 @@ function removeComment(postId, id) {
 
 // 초기 댓글 로드
 $(document).ready(function() {
+    console.log("document ready 실행됨");
     const postId = $("#comment_pno").val();
+    console.log("postId:", postId);
     loadComments(postId);
 });
