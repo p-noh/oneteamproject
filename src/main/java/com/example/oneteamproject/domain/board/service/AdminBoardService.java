@@ -5,13 +5,14 @@ import com.example.oneteamproject.domain.board.dto.BoardResponseDTO;
 import com.example.oneteamproject.domain.board.entity.Board;
 import com.example.oneteamproject.domain.board.mapper.BoardMapper;
 import com.example.oneteamproject.domain.board.repository.BoardRepository;
-import com.example.oneteamproject.global.common.PagePayload;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +35,14 @@ public class AdminBoardService {
                 ? boardRepository.findByDeletedAtIsNotNull(pageable)
                 : boardRepository.findByDeletedAtIsNull(pageable);
         return page.map(boardMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BoardResponseDTO> getBoardsForSelect() {
+        return boardRepository.findByDeletedAtIsNull()
+                .stream()
+                .map(boardMapper::toDto)
+                .toList();
     }
 
     /** 단건 조회 (삭제 포함) */

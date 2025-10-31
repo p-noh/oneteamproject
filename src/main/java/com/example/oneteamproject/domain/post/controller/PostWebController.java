@@ -89,6 +89,7 @@ public class PostWebController {
         model.addAttribute("posts", p);
         model.addAttribute("currentPage", p.getNumber() + 1); // getNumber()는 0부터 시작하므로 +1
         model.addAttribute("totalPages", p.getTotalPages());
+        model.addAttribute("boards", boardService.getActiveBoards());
         return "posts/list";
     }
 
@@ -116,7 +117,7 @@ public class PostWebController {
     @GetMapping("/new")
     public String createPostForm(Model model) {
         model.addAttribute("postRequestDto", new PostRequestDto()); // <-- 꼭 추가
-        model.addAttribute("boards", postBoardRepository.findAll()); // 게시판 리스트도 같이 추가
+        model.addAttribute("boards", boardService.getActiveBoards()); // 게시판 리스트도 같이 추가
         return "posts/create";
     }
     // 게시글 작성

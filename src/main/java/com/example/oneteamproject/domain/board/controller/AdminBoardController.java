@@ -15,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -42,6 +43,13 @@ public class AdminBoardController {
 
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
+
+    @GetMapping("/list")
+    public ResponseEntity<ApiResponse<List<BoardResponseDTO>>> listAll() {
+        List<BoardResponseDTO> boards = adminBoardService.getBoardsForSelect();
+        return ResponseEntity.ok(ApiResponse.ok(boards));
+    }
+
 
     /** 단건: 조회 */
     @GetMapping("/{id}")

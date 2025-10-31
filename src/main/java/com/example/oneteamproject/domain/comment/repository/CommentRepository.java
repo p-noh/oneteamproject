@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -56,4 +57,39 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     // 유저 테이블
 // [추가] "내 작성댓글" 검색용 2개
     Page<Comment> findByUser_IdAndCommentContentContainingAndDeletedAtIsNull(Long userId, String content, Pageable pageable);
-    Page<Comment> findByUser_IdAndPost_TitleContainingAndDeletedAtIsNull(Long userId, String postTitle, Pageable pageable);}
+    Page<Comment> findByUser_IdAndPost_TitleContainingAndDeletedAtIsNull(Long userId, String postTitle, Pageable pageable);
+
+    // 게시판별 댓글
+    Page<Comment> findByPost_Board_IdAndDeletedAtIsNull(Long boardId, Pageable pageable);
+    Page<Comment> findByPost_Board_IdAndDeletedAtIsNotNull(Long boardId, Pageable pageable);
+
+    // 검색용
+    @Query("""
+    SELECT c FROM Comment c
+    WHERE (:boardId IS NULL OR c.post.board.id = :boardId)
+      AND (:onlyDeleted = false AND c.deletedAt IS NULL OR :onlyDeleted = true AND c.deletedAt IS NOT NULL)
+      AND LOWER(c.post.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+""")
+    Page<Comment> searchByPostTitle(@Param("keyword") String keyword,
+                                    @Param("boardId") Long boardId,
+                                    @Param("onlyDeleted") boolean onlyDeleted,
+                                    Pageable pageable);
+
+    @Query("SELECT c FROM Comment c WHERE c.commentContent LIKE concat('%', :keyword, '%')")
+    Page<Comment> searchByContent(@Param("keyword") String keyword,
+                                  @Param("boardId") Long boardId,
+                                  @Param("onlyDeleted") boolean onlyDeleted,
+                                  Pageable pageable);
+
+    @Query("""
+    SELECT c FROM Comment c
+    WHERE (:boardId IS NULL OR c.post.board.id = :boardId)
+      AND (:onlyDeleted = false AND c.deletedAt IS NULL OR :onlyDeleted = true AND c.deletedAt IS NOT NULL)
+      AND LOWER(c.user.nickName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+""")
+    Page<Comment> searchByUserNickName(@Param("keyword") String keyword,
+                                       @Param("boardId") Long boardId,
+                                       @Param("onlyDeleted") boolean onlyDeleted,
+                                       Pageable pageable);
+
+}
