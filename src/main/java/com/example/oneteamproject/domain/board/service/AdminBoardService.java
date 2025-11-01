@@ -50,7 +50,7 @@ public class AdminBoardService {
 
     @Transactional(readOnly = true)
     public List<BoardResponseDTO> getBoardsForSelect() {
-        return boardRepository.findByDeletedAtIsNull()
+        return boardRepository.findAll()
                 .stream()
                 .map(boardMapper::toDto)
                 .toList();

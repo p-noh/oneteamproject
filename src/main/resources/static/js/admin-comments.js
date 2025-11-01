@@ -23,7 +23,12 @@ async function loadBoards() {
         boards.forEach(b => {
             const opt = document.createElement('option');
             opt.value = b.boardId;
-            opt.textContent = b.boardName;
+            if(b.deletedAt){
+                opt.textContent = `${b.boardName} (삭제됨)`;
+                opt.style.color = 'red';
+            } else{
+                opt.textContent = b.boardName;
+            }
             boardFilter.appendChild(opt);
         });
     } catch (err) {
