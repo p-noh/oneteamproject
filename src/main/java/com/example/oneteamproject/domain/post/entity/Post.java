@@ -84,6 +84,13 @@ public class Post extends BaseTimeEntity {
         images.add(image);
         image.setPost(this);
     }
+
+
+    /*public void clearImages() {
+        if (this.images != null) {
+            this.images.clear();
+        }
+    }*/
 }
 
 /*

@@ -71,7 +71,7 @@ public class CommentWebController {
     // 댓글 작성 처리
     @PostMapping("/create")
     public String createComment(@ModelAttribute CommentRequestDto dto) {
-        commentService.createComment(dto);
+        //commentService.createComment(dto);
         return "redirect:/comments/post/" + dto.getPostId(); // 작성 후 해당 게시글 댓글 목록으로
     }
 

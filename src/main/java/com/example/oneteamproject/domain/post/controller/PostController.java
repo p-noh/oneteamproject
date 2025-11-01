@@ -94,7 +94,7 @@ public class PostController {
     }
 
     // 수정
-    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<PostResponseDto> updatePost(
             @PathVariable Long id,
             @RequestPart("post") PostRequestDto dto,
@@ -102,7 +102,7 @@ public class PostController {
             @RequestParam("userId") Long userId // 추후 시큐리티로 대체
     ) {
         //dto.setImages(images);
-        Post post = postService.updatePost(id, dto, userId);
+        Post post = postService.updatePost(id, dto, images,userId);
         return ApiResponse.ok(postMapper.postTOPostResponseDto(post));
     }
 

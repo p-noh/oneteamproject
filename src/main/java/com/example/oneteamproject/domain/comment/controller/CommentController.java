@@ -8,12 +8,14 @@ import com.example.oneteamproject.global.common.PagePayload;
 import com.example.oneteamproject.global.security.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/comments")
@@ -59,8 +61,8 @@ public class CommentController {
 
     /** 생성 */
     @PostMapping
-    public ResponseEntity<ApiResponse<CommentResponseDto>> createComment(@Valid @RequestBody CommentRequestDto dto) {
-        CommentResponseDto created = commentService.createComment(dto);
+    public ResponseEntity<ApiResponse<CommentResponseDto>> createComment(@Valid @RequestBody CommentRequestDto dto, @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        CommentResponseDto created = commentService.createComment(dto, customUserDetails.getUser());
         return ResponseEntity.ok(ApiResponse.ok(created));
         // created 위치 헤더까지 원하면 .created(URI.create("/api/comments/" + created.getId())) 로 변경
     }
@@ -77,8 +79,14 @@ public class CommentController {
 
     /** 삭제(soft든 hard든 네 서비스 규칙 따름) */
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteComment(@PathVariable Long id) {
-        commentService.deleteComment(id);
+    public ResponseEntity<ApiResponse<Void>> deleteComment(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails // 로그인 사용자 정보
+    ) {
+        Long userId = userDetails != null ? userDetails.getUser().getId() : null;
+        log.debug("삭제 요청 받은 댓글 ID: {}, 요청 사용자 ID: {}", id, userId);
+
+        commentService.deleteComment(id); // 실제 삭제 로직
         return ResponseEntity.ok(ApiResponse.ok());
     }
 }

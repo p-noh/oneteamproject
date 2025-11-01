@@ -4,6 +4,7 @@ import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostSearchCondition;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +57,8 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
 
     private BooleanBuilder createSearchCondition(PostSearchCondition condition) {
         BooleanBuilder builder = new BooleanBuilder();
+
+        builder.and(post.deletedAt.isNull());
 
         if (StringUtils.hasText(condition.getKeyword())) {
             switch (condition.getSearchType()) {

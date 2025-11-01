@@ -153,16 +153,19 @@ public class PostWebController {
     @PostMapping("/{id}/edit")
     public String updatePost(@PathVariable Long id,
                              @ModelAttribute PostRequestDto dto,
-                             @RequestParam Long userId,    //서비스에서 작성자가 본인이 맞는지 확인때문에
+                             @AuthenticationPrincipal CustomUserDetails customUserDetails,//서비스에서 작성자가 본인이 맞는지 확인때문에
+                             @RequestParam(required = false) List<MultipartFile> images,
                              RedirectAttributes redirectAttributes) {
-        postService.updatePost(id, dto, userId);
+        Long userId = customUserDetails.getUserId();
+        postService.updatePost(id, dto, images,userId);
         redirectAttributes.addFlashAttribute("message", "게시글이 수정되었습니다.");
-        return "redirect:/posts/";
+        return "redirect:/posts";
     }
     @PostMapping("/{id}/delete")
     public String deletePost(@PathVariable Long id,
-                             @RequestParam Long userId,
+                             @AuthenticationPrincipal CustomUserDetails customUserDetails,
                              RedirectAttributes redirectAttributes) {
+        Long userId = customUserDetails.getUserId();
         postService.deletePost(id, userId);
         redirectAttributes.addFlashAttribute("message", "게시글이 삭제되었습니다.");
         return "redirect:/posts";

@@ -27,7 +27,7 @@ public class Comment extends BaseTimeEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String commentContent;
 
-    private String nickName;
+    //private String nickName;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -39,17 +39,23 @@ public class Comment extends BaseTimeEntity {
     //@NotNull(message = "게시글명을 작성해주세요.")
     private Post post;
 
-    public void setPost(Post post) {
-        this.post = post;
-        //if (post != null && !post.getComments().contains(this)) {
-        //    post.getComments().add(this);
-        //}
-    /*
+    public String getNickName() {
+        return user != null ? user.getNickName() : null;
     }
+
+    public void addPost(Post post) {
+        this.post = post;
+        if (post != null && !post.getComments().contains(this)) {
+            post.getComments().add(this);
+        }
+    }
+    public void addUser(User user) {
+        this.user = user;
+        //user.getCom
+    }
+    /*
     public void softDelete(){
         this.deletedAt= LocalDateTime.now();
     }
-
-     */
-    }
+    */
 }

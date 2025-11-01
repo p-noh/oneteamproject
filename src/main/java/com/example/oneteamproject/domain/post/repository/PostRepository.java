@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PostRepository extends JpaRepository<Post,Long>, PostRepositoryCustom {
@@ -55,6 +56,7 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     //Page<PostMainDto> searchPosts(PostSearchCondition condition, Pageable pageable);
 	// 활성 게시글 목록
     Page<Post> findByDeletedAtIsNull(Pageable pageable);
+    Optional<Post> findByIdAndDeletedAtIsNull(Long id);
 
     // 삭제된 게시글 목록
     Page<Post> findByDeletedAtIsNotNull(Pageable pageable);

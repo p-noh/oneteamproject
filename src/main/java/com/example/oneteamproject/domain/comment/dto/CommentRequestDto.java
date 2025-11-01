@@ -16,8 +16,8 @@ public class CommentRequestDto {
     @NotNull
     private Long postId;
 
-    @NotNull
-    private Long userId; //nickName 대신 userId 써야한다고 계속뜸
+    //@NotNull
+    //private Long userId; //nickName 대신 userId 써야한다고 계속뜸
 
     @NotBlank
     private String commentContent;
