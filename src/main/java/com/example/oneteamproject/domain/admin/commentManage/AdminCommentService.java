@@ -61,9 +61,13 @@ public class AdminCommentService {
     }
 
     // 게시판 + 삭제여부 기반 목록 조회
-    public Page<AdminCommentSummaryDTO> list(boolean onlyDeleted, Long boardId, Pageable pageable) {
+    public Page<AdminCommentSummaryDTO> list(Boolean onlyDeleted, Long boardId, Pageable pageable) {
         Page<Comment> page;
-        if (onlyDeleted) {
+        if(onlyDeleted == null){
+            page = (boardId != null)
+                    ? commentRepository.findByPost_Board_Id(boardId, pageable)
+                    : commentRepository.findAll(pageable);
+        } else if (onlyDeleted) {
             page = (boardId != null)
                     ? commentRepository.findByPost_Board_IdAndDeletedAtIsNotNull(boardId, pageable)
                     : commentRepository.findByDeletedAtIsNotNull(pageable);

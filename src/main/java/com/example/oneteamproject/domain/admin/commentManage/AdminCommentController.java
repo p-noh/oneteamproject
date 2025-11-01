@@ -19,21 +19,22 @@ public class AdminCommentController {
 
     private final AdminCommentService adminCommentService;
 
-    @GetMapping("/{id}")
+   /* @GetMapping("/{id}")
     public ApiResponse<AdminCommentSummaryDTO> getOne(@PathVariable Long id) {
         return ApiResponse.ok(adminCommentService.getOne(id));
     }
 
+    // 단건 삭제
     @DeleteMapping("/{id}")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         adminCommentService.softDelete(id);
         return ApiResponse.ok();
-    }
+    }*/
 
-    // (1) 게시판 + 삭제여부 + 페이징 조회 (기존 list 대체)
+    // (1) 게시판 + 삭제여부 + 페이징 조회
     @GetMapping
     public ApiResponse<PagePayload<AdminCommentSummaryDTO>> list(
-            @RequestParam(defaultValue = "false") boolean onlyDeleted,
+            @RequestParam(required = false) Boolean onlyDeleted,
             @RequestParam(required = false) Long boardId,   // 게시판 필터 추가
             Pageable pageable
     ) {

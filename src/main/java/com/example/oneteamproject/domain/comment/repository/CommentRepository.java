@@ -93,4 +93,5 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
                                        @Param("onlyDeleted") boolean onlyDeleted,
                                        Pageable pageable);
 
+    Page<Comment> findByPost_Board_Id(Long boardId, Pageable pageable);
 }
