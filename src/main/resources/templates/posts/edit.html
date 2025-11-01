@@ -38,11 +38,11 @@
 <h6>Edit the post content</h6>
 
 <div class="write-form-container">
-    <form th:action="@{/posts/{id}/edit(id=${post.id})}"
+    <form id="editForm" th:action="@{/posts/{id}/edit(id=${post.id})}"
           th:object="${post}"
           method="post"
-          enctype="multipart/form-data"
-          onsubmit="return confirm('정말 수정하시겠습니까?');">
+          enctype="multipart/form-data">
+
         <input type="hidden" name="_method" value="put"/>
 
         <label for="title">제목</label>
@@ -73,7 +73,8 @@
         </div>
 
         <div class="submit-btn-container">
-            <button type="submit" class="submit-btn">수정하기</button>
+            <button type="button" class="submit-btn"
+                    onclick="validateAndSubmit('editForm', '정말 수정하시겠습니까?')">수정하기</button>
         </div>
 
     </form> </div> <script>

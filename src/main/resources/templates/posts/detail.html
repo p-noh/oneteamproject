@@ -124,7 +124,7 @@
     <!-- 수정/삭제 -->
     <div class="post-actions" th:if="${#authentication.name == post.user.email}">
         <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
-        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+        <form id="deletePostForm" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
               onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
             <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
         </form>
@@ -191,41 +191,61 @@
 `;
     }
 
-    function addComment(event) {
+    async function addComment(event) {
         event.preventDefault(); // 폼 기본 제출 방지
-        var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
+        const json = Object.fromEntries(new FormData(commentForm).entries());
 
-        fetch('/api/comments', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(json)
-        })
-            .then(response => response.json())
-            .then(data => {
-                console.log("댓글 등록 성공:", data);
-                loadComments();
-            })
-            .catch(error => console.error("댓글 등록 실패:", error));
+        if (!json.commentContent || json.commentContent.trim() === '') {
+            notify('warning', '댓글 내용을 입력하세요.'); // swal.html 함수
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/comments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(json)
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                notify('success', data.message || '댓글이 등록되었습니다.'); // swal.html 함수
+                commentTextarea.value = ''; // 텍스트 영역 비우기
+                loadComments(); // 목록 새로고침
+            } else {
+                notify('danger', data.message || '댓글 등록 실패'); // swal.html 함수
+            }
+        } catch (error) {
+            console.error("댓글 등록 실패:", error);
+            notify('danger', '댓글 등록 중 오류 발생'); // swal.html 함수
+        }
     }
-    // 댓글 삭제
-    function removeComment(commentId) {
-        if (!confirm('정말 삭제하시겠습니까?')) return;
 
-        fetch(`/api/comments/${commentId}`, {
-            method: 'DELETE'
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.code === 200) {
+    // [✅ 수정] 댓글 삭제 (confirmAction/notify로 교체)
+    function removeComment(commentId) {
+        // swal.html의 confirmAction 함수 사용
+        confirmAction('정말 삭제하시겠습니까?', async () => {
+            try {
+                const response = await fetch(`/api/comments/${commentId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json(); // API 응답 파싱
+
+                if (response.ok) {
+                    // 200 OK (성공)
                     const el = document.getElementById(`comment-${commentId}`);
                     if (el) el.remove();
-                    console.log("댓글 삭제 성공");
+                    notify('success', data.message || '댓글이 삭제되었습니다.'); // swal.html 함수
                 } else {
-                    alert("삭제 실패");
-                    console.error(data);
+                    // 4xx, 5xx (실패) - RestExceptionHandler가 응답
+                    notify('danger', data.message || '삭제에 실패했습니다.'); // swal.html 함수
                 }
-            })
-            .catch(err => console.error("삭제 중 오류", err));
+            } catch (error) {
+                console.error("삭제 중 네트워크 오류:", error);
+                notify('danger', '삭제 중 오류가 발생했습니다.'); // swal.html 함수
+            }
+        });
     }
 
     window.onload = loadComments;

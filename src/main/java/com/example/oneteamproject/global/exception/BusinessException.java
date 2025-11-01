@@ -8,9 +8,17 @@ public class BusinessException extends RuntimeException {
     private final ErrorCode errorCode;
     private final Object[] messageArgs;
 
+
     public BusinessException(ErrorCode errorCode, Object... messageArgs) {
-        super(errorCode.getDefaultMessage());
+        // 💡 변경: messageArgs가 있으면 String.format을 실행
+        super( (messageArgs != null && messageArgs.length > 0)
+                ? String.format(errorCode.getDefaultMessage(), messageArgs)
+                : errorCode.getDefaultMessage() );
+
         this.errorCode = errorCode;
         this.messageArgs = messageArgs;
     }
+
+
+
 }
