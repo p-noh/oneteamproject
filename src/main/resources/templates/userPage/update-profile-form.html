@@ -64,7 +64,7 @@
                     <input type="file" name="profileImageFile" accept="image/*" class="form-control" id="profileImageFile">
                     <input type="hidden" th:field="*{profileImage}">
                     <small class="text-muted">
-                        이미지를 선택하면 미리보기가 갱신됩니다. 파일 업로드 미연동 상태에서는 기존 URL이 유지됩니다.
+                        이미지를 선택하면 미리보기가 갱신됩니다.
                     </small>
                 </div>
             </div>
@@ -74,8 +74,8 @@
                     <label class="form-label">성별</label>
                     <select class="form-select" th:field="*{gender}">
                         <option th:value="${null}">선택안함</option>
-                        <option value="MALE">남성</option>
-                        <option value="FEMALE">여성</option>
+                        <option value="MALE">남성(MALE)</option>
+                        <option value="FEMALE">여성(FEMALE)</option>
                     </select>
                     <div class="text-danger small" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
                 </div>
@@ -96,7 +96,7 @@
 
             <div class="d-flex gap-2">
                 <button type="button" class="btn btn-main"
-                        onclick="confirmForm('profileForm','프로필을 저장하시겠습니까?')">저장</button>
+                        onclick="validateProfileChanges()">저장</button>
                 <a th:href="@{/user/me}" class="btn btn-outline-secondary">취소</a>
             </div>
         </form>
@@ -104,24 +104,86 @@
 </div>
 <script th:inline="javascript">
     /*<![CDATA[*/
+
+    // --- 1. 변경 사항 감지 로직 ---
+
+    // 페이지 로드 시점의 원본 값을 저장할 객체
+    const initialData = {};
+
+    // 페이지가 완전히 로드되면 원본 값을 저장
+    document.addEventListener('DOMContentLoaded', function() {
+        initialData.nickName = document.getElementById('nickName').value;
+        initialData.gender = document.getElementById('gender').value;
+        initialData.skinType = document.getElementById('skinType').value;
+    });
+
+    // '저장' 버튼 클릭 시 실행될 함수
+    function validateProfileChanges() {
+        const form = document.getElementById('profileForm');
+
+        // 현재 시점의 값
+        const currentNickName = document.getElementById('nickName').value;
+        const currentGender = document.getElementById('gender').value;
+        const currentSkinType = document.getElementById('skinType').value;
+        const fileInput = document.getElementById('profileImageFile');
+        const fileIsSelected = fileInput.files && fileInput.files.length > 0;
+
+        // 원본 값과 비교
+        const isChanged = (
+            currentNickName !== initialData.nickName ||
+            currentGender !== initialData.gender ||
+            currentSkinType !== initialData.skinType ||
+            fileIsSelected
+        );
+
+        if (isChanged) {
+            // 변경 사항이 있으면: 확인창 띄우기
+            confirmForm('profileForm', '프로필을 저장하시겠습니까?');
+        } else {
+            // 변경 사항이 없으면: 확인창 없이 바로 제출
+            form.submit();
+        }
+    }
+
+
+    // --- 2. 이미지 미리보기 로직 ---
+
+    // (즉시 실행 함수로 스코프 격리)
     (function() {
+        // 필요한 HTML 요소(파일 인풋, 프리뷰 이미지)를 가져옵니다.
         const fileInput = document.getElementById('profileImageFile');
         const preview   = document.getElementById('profilePreview');
 
+        // 두 요소가 모두 존재하는지 확인
         if (fileInput && preview) {
+
+            // 파일 인풋에 'change' 이벤트 리스너를 추가합니다.
             fileInput.addEventListener('change', function (e) {
+
+                // 사용자가 선택한 파일 (첫 번째 파일)을 가져옵니다.
                 const file = e.target.files && e.target.files[0];
+
+                // 파일이 선택되지 않았으면 (예: '취소' 클릭) 함수를 종료합니다.
                 if (!file) return;
+
+                // FileReader 객체를 생성해 파일을 읽습니다.
                 const reader = new FileReader();
+
+                // 파일 읽기가 완료되면 실행될 콜백 함수를 정의합니다.
                 reader.onload = function (evt) {
+                    // 읽어온 파일 데이터를 (Base64 URL) 이미지 태그의 src 속성에 할당합니다.
                     if (evt && evt.target && typeof evt.target.result === 'string') {
                         preview.src = evt.target.result;
                     }
                 };
+
+                // 파일을 Data URL (Base64 인코딩된 문자열)로 읽기 시작합니다.
                 reader.readAsDataURL(file);
             });
         }
     })();
+
+    /*]]>*/
 </script>
 <div th:replace="~{common/swal :: hooks}"></div>
 

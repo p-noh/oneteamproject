@@ -36,4 +36,6 @@ public interface UserService {
     );
 
     void processLoginSuccess(String email);
+
+    boolean matchesCurrentPassword(Long userId, String rawPassword);
 }

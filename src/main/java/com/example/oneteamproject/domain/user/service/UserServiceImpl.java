@@ -12,6 +12,7 @@ import com.example.oneteamproject.domain.user.dto.UserProfileUpdateRequest;
 import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.mapper.UserMapper;
 import com.example.oneteamproject.domain.user.repository.UserRepository;
+import com.example.oneteamproject.global.config.FileService;
 import com.example.oneteamproject.global.exception.BusinessException;
 import com.example.oneteamproject.global.exception.ErrorCode;
 import com.example.oneteamproject.global.security.CustomUserDetails;
@@ -24,16 +25,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.util.UUID;
-
-import net.coobird.thumbnailator.Thumbnails;
-import java.io.FileOutputStream;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j  // SLF4J를 사용한 로깅
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -41,11 +38,10 @@ public class UserServiceImpl implements UserService {
     private final CommentRepository commentRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final FileService fileService;
 
-    private final String uploadDir = "C:/Users/박진현/java_pra/ideaProjects/uploads/";
-    private static final int THUMBNAIL_WIDTH = 40;
-    private static final int THUMBNAIL_HEIGHT = 40;
-    private static final String THUMBNAIL_PREFIX = "thumb_";
+
+
 
     private User findUserFromUserDetails(CustomUserDetails userDetails) {
         log.info("Attempting to find user with ID: {}", userDetails.getUserId());
@@ -55,6 +51,14 @@ public class UserServiceImpl implements UserService {
                     return new BusinessException(ErrorCode.NOT_FOUND);
                 });
     }
+    //비밀번호 확인용 ajax
+    @Override
+    @Transactional(readOnly = true)
+    public boolean matchesCurrentPassword(Long userId, String rawPassword) {
+        User me = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        return passwordEncoder.matches(rawPassword, me.getPassword());
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -63,6 +67,10 @@ public class UserServiceImpl implements UserService {
         User user = findUserFromUserDetails(userDetails);
         return userMapper.toUserProfileResponse(user);
     }
+
+
+
+
 
     @Override
     @Transactional
@@ -85,89 +93,30 @@ public class UserServiceImpl implements UserService {
 
             String oldImageWebPath = user.getProfileImage();
 
-            String newImageWebPath = saveFile(profileImageFile);
+            try {
+                Map<String, String> fileInfo = fileService.saveFile(profileImageFile, FileService.UploadTarget.PROFILE);
 
-            user.changeProfileImage(newImageWebPath);
-            log.info("Updated profile image for user {} to {}", userDetails.getUserId(), newImageWebPath);
+                String newImageWebPath = fileInfo.get("filePath");
+                String newThumbWebPath = fileInfo.get("thumbPath");
 
-            deleteFile(oldImageWebPath);
+                user.changeProfileImage(newImageWebPath, newThumbWebPath);
+
+                log.info("Updated profile image for user {} to {}", userDetails.getUserId(), newImageWebPath);
+
+                fileService.deleteFile(oldImageWebPath);
+
+            } catch (IOException e) {
+                log.error("프로필 이미지 저장 실패", e);
+                throw new BusinessException(ErrorCode.FILE_OPERATION_FAILED);
+            }
         }
 
         user.changeSkinType(request.getSkinType());
         user.changeGender(request.getGender());
     }
 
-    private String saveFile(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
 
-        createUploadDirectoryIfNotExists();
 
-        String originalFilename = file.getOriginalFilename();
-        String fileExtension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            fileExtension = originalFilename.substring(originalFilename.lastIndexOf(".")); // .jpg, .png 등
-        }
-        String storedFilename = UUID.randomUUID().toString() + fileExtension;
-
-        String fullPath = uploadDir + storedFilename;
-        String thumbPath = uploadDir + THUMBNAIL_PREFIX + storedFilename;
-        try {
-            File originalFile = new File(fullPath);
-            file.transferTo(originalFile);
-        } catch (IOException e) {
-            log.error("Failed to store file: {}", fullPath, e);
-
-            throw new BusinessException(ErrorCode.FILE_OPERATION_FAILED);
-        }
-
-        return storedFilename;
-    }
-
-    private void deleteFile(String webPath) {
-        if (webPath == null || webPath.isBlank() || !webPath.startsWith("/uploads/")) {
-            return; // 관리 대상 파일이 아님
-        }
-
-        try {
-            String originalFilename = webPath.substring("/uploads/".length());
-            String originalFullPath = uploadDir + originalFilename;
-            deleteFileByPath(originalFullPath, "original");
-
-            String thumbFilename = THUMBNAIL_PREFIX + originalFilename;
-            String thumbFullPath = uploadDir + thumbFilename;
-            deleteFileByPath(thumbFullPath, "thumbnail");
-
-        } catch (Exception e) {
-            log.error("Error deleting old files for webPath: {}", webPath, e);
-        }
-    }
-
-    private void deleteFileByPath(String fullPath, String fileType) {
-        File file = new File(fullPath);
-        if (file.exists()) {
-            if (file.delete()) {
-                log.info("Deleted old {} image: {}", fileType, fullPath);
-            } else {
-                log.warn("Could not delete old {} image: {}", fileType, fullPath);
-            }
-        }
-    }
-
-    private void createUploadDirectoryIfNotExists() {
-        try {
-            File dir = new File(uploadDir);
-            if (!dir.exists()) {
-                dir.mkdirs();
-                log.info("Created upload directory: {}", uploadDir);
-            }
-        } catch (Exception e) {
-            log.error("Could not create upload directory: {}", uploadDir, e);
-
-            throw new BusinessException(ErrorCode.FILE_OPERATION_FAILED);
-        }
-    }
 
 
     @Override
@@ -246,7 +195,7 @@ public class UserServiceImpl implements UserService {
                 userDetails.getUserId(), searchType, keyword);
 
         Long uid = userDetails.getUserId();
-        Page<Comment> page; // [수정] Comment 엔티티로 변경
+        Page<Comment> page;
         boolean hasKeyword = (keyword != null && !keyword.isBlank());
 
         if ("content".equalsIgnoreCase(searchType) && hasKeyword) {
