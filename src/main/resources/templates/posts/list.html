@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>화장품 리뷰 목록</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
     <style>
         /* Reset */
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,7 +55,7 @@
         /* Board selector & search */
         .board-selector, .search-bar, .write-bar {
             max-width: 1000px;
-            margin: 0 auto 10px;
+            margin: 20px auto 10px;
             display: flex;
             align-items: center;
         }
@@ -131,22 +132,7 @@
     </style>
 </head>
 <body>
-<header>
-    <div class="header-container">
-        <a th:href="@{/posts}" class="brand-logo">Brand</a>
-        <div class="auth-buttons">
-            <span th:if="${loggedInUser != null}">
-                <a th:href="@{/user/me}">마이페이지</a>
-                <a th:href="@{/logout}">로그아웃</a>
-            </span>
-            <span th:unless="${loggedInUser != null}">
-                <a th:href="@{/login}">로그인</a>
-            </span>
-        </div>
-    </div>
-    <div class="top-bar-separator"></div>
-</header>
-
+<div th:replace="~{common/header :: commonHeader}"></div>
 <div class="board-selector">
     <form th:action="@{/posts}" method="get">
         <select name="boardId">
@@ -160,11 +146,7 @@
         <button type="submit">게시판 선택</button>
     </form>
 </div>
-@@@@@@@@@@@@@@@@2
-<div th:text="${param.sort != null and param.sort[0] == 'rating'}">aaa</div>
 
-</div>
-#######3########3
 <div class="search-bar">
     <form th:action="@{/posts}" method="get">
         <!--/*
@@ -194,7 +176,7 @@
             <option value="2" th:selected="${rating == 2}">2점</option>
             <option value="1" th:selected="${rating == 1}">1점</option>
         </select>
-        <button type="submit">🔍</button>
+        <button type="submit">검색</button>
     </form>
 </div>
 
@@ -233,7 +215,8 @@
         <a th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
            th:href="@{/posts(page=${pageNum})}"
            th:text="${pageNum}"
-           th:classappend="${pageNum == currentPage} ? 'active' : ''"></a>
+           th:classappend="${pageNum == currentPage ? 'active' : ''}"></a>
+
         <a th:if="${currentPage < totalPages}" th:href="@{/posts(page=${currentPage+1})}">&gt;</a>
     </div>
 </div>
