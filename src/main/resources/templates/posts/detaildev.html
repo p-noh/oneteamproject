@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${post.title}">게시글 상세보기</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fafafa;
+        }
+
+        /* 상단 네비게이션 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            padding: 10px 40px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .brand-logo {
+            font-weight: bold;
+            font-size: 30px;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .logout-link {
+            color: #555;
+            text-decoration: none;
+        }
+
+        /* 게시글 본문 영역 */
+        .post-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .post-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .post-meta {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .post-content {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #444;
+            margin-bottom: 30px;
+            white-space: pre-line;
+        }
+
+        /* 수정 / 삭제 텍스트 */
+        .post-actions {
+            text-align: right;
+        }
+
+        .post-actions a {
+            color: #007bff;
+            font-size: 14px;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+
+        .post-actions a:hover {
+            text-decoration: underline;
+        }
+
+        /* 댓글 영역 */
+        .comment-section {
+            margin-top: 50px;
+        }
+
+        .comment-section h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px;
+            resize: none;
+            font-size: 15px;
+        }
+
+        .comment-form button {
+            float: right;
+            margin-top: 8px;
+            padding: 6px 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .comment {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+
+        .comment-meta {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .comment-content {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .comment-actions {
+            float: right;
+        }
+
+        .comment-actions a {
+            margin-left: 10px;
+            font-size: 13px;
+            color: #007bff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .comment-actions a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<header>
+
+</header>
+<body>
+<div class="top-bar">
+    <a th:href="@{/posts}" class="brand-logo">Brand</a>
+    <a th:href="@{/logout}" class="logout-link">Logout</a>
+</div>
+
+<div class="post-container">
+    <h1 class="post-title" th:text="${post.title}">게시글 제목</h1>
+    <!-- 작성자일 경우 수정/삭제 -->
+    <!--/*<div class="post-actions" th:if="${#authentication.principal?.userId == post.nickName}">
+        <a th:href="@{'/posts/edit/' + ${post.id}}" class="edit-btn">수정</a>
+        <a th:href="@{'/posts/delete/' + ${post.id}}" onclick="return confirm('정말 삭제하시겠습니까?')" class="delete-btn">삭제</a>
+    </div>   이부분이 인증된사람이 삭제 수정 가능하게 밑에는 그냥 기본 postId로
+    */-->
+    <div class="post-actions">
+        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
+        <div class="post-actions">
+            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+                  onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
+                <button type="submit" class="delete-btn">삭제</button>
+            </form>
+        </div>
+    </div>
+    <div class="post-meta">
+        <span th:text="${post.nickName}">작성자</span> ·
+        <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span> ·
+        <span th:text="'⭐ ' + ${post.rating}">별점</span>
+    </div>
+
+    <div th:each="img : ${post.images}">
+        <img class="post-image" th:src="${img.filePath}" alt="게시글 이미지">
+    </div>
+
+    <div class="post-content" th:text="${post.content}">
+        게시글 내용입니다.
+    </div>
+    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
+        <!-- 수정 -->
+        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
+
+        <!-- 삭제 (글씨처럼 보이게) -->
+        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+              onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
+            <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
+        </form>
+    </div>
+
+    <!-- 작성자일 경우 수정/삭제 -->
+    @@@@@@@@@<div sec:authentication="principal.username"></div>@@@@@@@@@@2222222222@@@@
+    @@@@@@@@@<div th:text="${#authentication.name}"></div>@@@@@@@@@@2222222222@@@@
+    @@@@@@@@@<div th:text="${post.user.email}"></div>@@@@@@@@@@2222222222@@@@
+    @@@@@@@@@<div th:text="${#authentication.name == post.user.email}"></div>@@@@@@@@@@2222222222@@@@
+    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
+        <a th:href="@{'/posts/edit/' + ${post.id}}">수정</a>
+        <a th:href="@{'/posts/delete/' + ${post.id}}" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+    </div>
+
+    <!-- 댓글 영역 -->
+    <div class="comment-section">
+        <input id="comment_writer" type="text" placeholder="작성자">
+        <input id="comment_pno" type="hidden" th:value="${post.id}">
+        <textarea id="comment_content" placeholder="댓글 내용"></textarea>
+        <button id="comment_submit">제출</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>댓글 내용</th>
+                <th>삭제</th>
+            </tr>
+            </thead>
+            <tbody id="commentList">
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="list">
+    <p>잠시만 기다려 주세요...</p>
+</div>
+
+<script>
+    var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
+    fetch('/api/comments', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json' },
+        body: JSON.stringify(json)
+    })                               // 서버에 데이터 요청 시작
+            .then(response => response.json())             // JSON 본문을 JS 객체/배열로 변환 (Promise 반환)
+            .then(users => {
+                const html = users.map(template).join(""); // 데이터 → HTML 문자열로 변환
+                list.innerHTML = html;                     // 화면 갱신 (렌더링)
+            })
+            .catch(error => {                              // 네트워크 오류, HTTP 오류, JSON 파싱 실패 등 모든 에러 처리
+                list.innerHTML = '데이터 로드에 실패. 서버 확인!!!';
+            });
+    }
+
+    function template(comment) {
+        // 백틱(`)을 사용해 HTML 구조를 만들고, ${} 안에 데이터를 넣음
+        return `<div>
+                    <strong>작성자: ${comment.writer}</strong>, 내용: ${comment.content}
+                </div>`;
+    }
+
+    // 페이지가 로드되면 자동 실행
+    window.onload = () => loadAndRender("api/comments?postId=[[${post.id}]]");
+</script>
+
+<script src="/js/comment.js"></script>
+</body>
+</html>

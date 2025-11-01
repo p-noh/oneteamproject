@@ -1,8 +1,6 @@
 package com.example.oneteamproject.domain.post.service;
 
 import com.example.oneteamproject.domain.board.entity.Board;
-import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
-import com.example.oneteamproject.domain.comment.entity.Comment;
 import com.example.oneteamproject.domain.comment.mapper.CommentMapper;
 import com.example.oneteamproject.domain.comment.repository.CommentRepository;
 import com.example.oneteamproject.domain.post.dto.PostDetailDto;
@@ -17,7 +15,6 @@ import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.post.repository.PostUserRepository;
 
 import com.example.oneteamproject.domain.user.entity.User;
-import com.example.oneteamproject.domain.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -59,8 +56,13 @@ public class PostService {
      */
     //단일 게시글 상세 보기(기본)
     public PostDetailDto getPostDetail(Long postId, /*Pageable pageable,*/ String currentUserNickName) {
-        Post post = postRepository.findById(postId)
+        Post post = postRepository.findByIdAndDeletedAtIsNull(postId)
                 .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
+/*
+        if(post.getDeletedAt() != null) {
+            throw new IllegalArgumentException("삭제 된 글입니다.");
+        }
+*/
 
         /*
         Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
@@ -75,6 +77,8 @@ public class PostService {
         // 윗줄에 있는 노가다 작업을 자동화 해주는 mapstruct를 사용(아랫줄)하여 @Entity -> DTO 로 변환
         PostDetailDto dto = postMapper.postToPostDetailDto(post);
         //dto.setComments(commentDtos);
+
+
         return dto;
     }
     //별점순 게시글
@@ -172,20 +176,36 @@ public class PostService {
         return storedFilePaths;
     }
 
-    @Transactional(readOnly = true)
-    public Post updatePost(Long id ,PostRequestDto dto, Long userId) {
-        Post post = postRepository.findById(id)
+    @Transactional
+    public Post updatePost(Long id , PostRequestDto dto, List<MultipartFile> images, Long userId) {
+        Post post = postRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
 
         if (!post.getUser().getId().equals(userId)) {
             throw new RuntimeException("본인 게시글만 수정 가능합니다.");
         }
-
         post.setTitle(dto.getTitle());
         post.setContent(dto.getContent());
         //post.setProductName(dto.getProductName());
         //post.setProductBrand(dto.getProductBrand());
         post.setRating(dto.getRating());
+
+        //post.update(dto.getTitle(), dto.getContent(), dto.getRating());//내가 추가
+
+        if (images != null && !images.isEmpty()) {  //내가 추가
+            try {
+                List<Map<String, String>> imgUrls = saveFiles(images);
+                //post.clearImages(); // 기존 이미지 제거
+                for (Map<String, String> imgUrl : imgUrls) {
+                    PostImage postImage = new PostImage();
+                    postImage.setFileName(imgUrl.get("fileName"));
+                    postImage.setFilePath(imgUrl.get("filePath"));
+                    post.addImage(postImage);
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("이미지 저장 중 오류 발생", e);
+            }
+        }
 
         //이미지 업데이트 처리
         //post.getImages().clear();
@@ -197,10 +217,11 @@ public class PostService {
         //        post.addImage(image);
         //    });
         //}
+
         return postRepository.save(post);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public void deletePost(Long postId, Long userId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));

@@ -59,8 +59,8 @@ public class CommentController {
 
     /** 생성 */
     @PostMapping
-    public ResponseEntity<ApiResponse<CommentResponseDto>> createComment(@Valid @RequestBody CommentRequestDto dto) {
-        CommentResponseDto created = commentService.createComment(dto);
+    public ResponseEntity<ApiResponse<CommentResponseDto>> createComment(@Valid @RequestBody CommentRequestDto dto, @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        CommentResponseDto created = commentService.createComment(dto, customUserDetails.getUser());
         return ResponseEntity.ok(ApiResponse.ok(created));
         // created 위치 헤더까지 원하면 .created(URI.create("/api/comments/" + created.getId())) 로 변경
     }

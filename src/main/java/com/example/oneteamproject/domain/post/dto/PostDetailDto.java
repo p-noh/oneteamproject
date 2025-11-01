@@ -4,6 +4,7 @@ package com.example.oneteamproject.domain.post.dto;
 import com.example.oneteamproject.domain.comment.dto.CommentResponseDto;
 import com.example.oneteamproject.domain.post.entity.PostImage;
 import com.example.oneteamproject.domain.user.SkinType;
+import com.example.oneteamproject.domain.user.entity.User;
 import lombok.*;
 import org.springframework.data.domain.Page;
 
@@ -17,6 +18,7 @@ import java.util.List;
 public class PostDetailDto {
 
     private Long id;
+    private User user;
     private String nickName;
     private String title;
     private String content;
