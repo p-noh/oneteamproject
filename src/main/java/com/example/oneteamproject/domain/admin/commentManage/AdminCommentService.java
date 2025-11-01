@@ -1,7 +1,6 @@
 // src/main/java/com/example/oneteamproject/domain/admin/service/AdminCommentService.java
-package com.example.oneteamproject.domain.admin.service;
+package com.example.oneteamproject.domain.admin.commentManage;
 
-import com.example.oneteamproject.domain.admin.dto.AdminCommentSummaryDTO;
 import com.example.oneteamproject.domain.comment.entity.Comment;
 import com.example.oneteamproject.domain.comment.repository.CommentRepository;
 import lombok.RequiredArgsConstructor;

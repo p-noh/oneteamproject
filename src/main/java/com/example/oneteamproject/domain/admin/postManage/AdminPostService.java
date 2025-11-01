@@ -1,7 +1,5 @@
-package com.example.oneteamproject.domain.admin.service;
+package com.example.oneteamproject.domain.admin.postManage;
 
-import com.example.oneteamproject.domain.admin.dto.AdminPostDetailDTO;
-import com.example.oneteamproject.domain.admin.dto.AdminPostSummaryDTO;
 import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.entity.PostImage;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
