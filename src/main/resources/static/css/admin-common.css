@@ -1,423 +1,94 @@
-/* ===== 공통 변수 ===== */
+/* ===========================
+   관리자 공통 스타일 시트
+   =========================== */
 :root {
-    --brand: #2b67f6;
-    --border: #d1d5db;
-    --muted: #6b7280;
+    --brand: #2563eb;
     --bg: #f9fafb;
+    --border: #d1d5db;
     --text: #111827;
-    --table-header: #f3f4f6;
+    --muted: #6b7280;
     --panel: #ffffff;
+    --green: #16a34a;
+    --brown: #92400e;
+    --red: #dc2626;
+    --gray: #e5e7eb;
+}
+*{
+    box-sizing:border-box
 }
 
-/* ===== 기본 설정 ===== */
-* {
-    box-sizing: border-box;
+html,body{
+    height:100%
 }
 
-html, body {
-    height: 100%;
+body{
+    margin:0;
+    font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:var(--bg)
 }
 
-body {
-    margin: 0;
-    font: 14px/1.4 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-    color: var(--text);
-    background: var(--bg);
+a{
+    color:inherit;text-decoration:none
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
+/* 레이아웃 */
+.admin-shell{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    min-height:100vh
 }
 
-/* ===== 관리자 레이아웃 ===== */
-.admin-shell {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    min-height: 100vh;
+.sidebar{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:20px 12px
 }
 
-.sidebar {
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    padding: 20px 12px;
+.brand{
+    font-weight:700;
+    margin-bottom:16px
 }
 
-.brand {
-    font-weight: 700;
-    margin-bottom: 16px;
+.menu .item{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:10px 12px;
+    border-radius:10px;
+    color:var(--muted)
 }
+.menu .item .icon{width:20px;text-align:center}
+.menu .item:hover{background:#f3f4f6;color:var(--text)}
+.menu .item.active{background:#111827;color:#fff}
 
-.menu .item {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 10px 12px;
-    border-radius: 10px;
-    color: var(--muted);
+.content{display:flex;flex-direction:column}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:10}
+.topbar .title{font-weight:600}
+.topbar .ghost{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.topbar .ghost:hover{background:#f9fafb}
+
+.page{padding:24px}
+
+/* 카드 */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.stat-head{font-size:12px;color:var(--muted)}
+.stat-value{font-size:24px;font-weight:700;margin-top:6px}
+
+.placeholder{border:2px dashed var(--border);border-radius:16px;padding:24px;color:var(--muted);text-align:center}
+
+/* 사이드바 접기 */
+.admin-shell.sidebar-collapsed{grid-template-columns:72px 1fr}
+.admin-shell.sidebar-collapsed .menu .item span:last-child{display:none}
+
+/* 반응형 */
+@media (max-width: 1024px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.menu .item .icon { width: 20px; text-align: center; }
-.menu .item:hover { background: #f3f4f6; color: var(--text); }
-.menu .item.active { background: #111827; color: #fff; }
-
-.content { display: flex; flex-direction: column; }
-
-.topbar {
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-
-.topbar .title { font-weight: 600; }
-
-.topbar .ghost {
-    border: 1px solid var(--border);
-    background: #fff;
-    border-radius: 8px;
-    padding: 6px 10px;
-    cursor: pointer;
-}
-.topbar .ghost:hover { background: #f9fafb; }
-
-.page { padding: 24px; }
-
-/* ===== 카드 ===== */
-.cards {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-.stat-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-}
-
-.stat-head { font-size: 12px; color: var(--muted); }
-.stat-value { font-size: 24px; font-weight: 700; margin-top: 6px; }
-
-.placeholder {
-    border: 2px dashed var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    color: var(--muted);
-    text-align: center;
-}
-
-/* ===== 사이드바 접기 ===== */
-.admin-shell.sidebar-collapsed { grid-template-columns: 72px 1fr; }
-.admin-shell.sidebar-collapsed .menu .item span:last-child { display: none; }
-
-/* ===== 반응형 카드 ===== */
-@media (max-width: 1024px) {
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 640px) {
-    .cards { grid-template-columns: 1fr; }
-}
-
-/* ===== 페이지 공통 ===== */
-.admin-container {
-    background: #fff;
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-    max-width: 1100px;
-    margin: 0 auto;
-}
-
-.page-title {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 16px;
-}
-
-/* ===== 필터 바 ===== */
-.filter-bar {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-}
-
-.filter-bar select,
-.filter-bar input,
-.filter-bar button {
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 14px;
-    background-color: #fff;
-}
-
-.filter-bar button {
-    background-color: var(--brand);
-    color: white;
-    cursor: pointer;
-}
-.filter-bar button:hover { background-color: #1f56d6; }
-
-.bulk-action {
-    margin-left: auto;
-    display: flex;
-    gap: 8px;
-}
-
-/* ===== 테이블 ===== */
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: #fff;
-}
-
-.admin-table th,
-.admin-table td {
-    border-bottom: 1px solid #e5e7eb;
-    text-align: center;
-    padding: 10px;
-    font-size: 14px;
-}
-
-.admin-table thead {
-    background: var(--table-header);
-    font-weight: 600;
-}
-
-.admin-table tr:hover { background-color: #f9fafb; }
-
-.clickable {
-    color: #2563eb;
-    cursor: pointer;
-    text-decoration: underline;
-}
-
-.empty {
-    text-align: center;
-    color: #6b7280;
-    padding: 20px;
-}
-
-/* ===== 상태 표시 ===== */
-.status.active { color: #16a34a; font-weight: 600; }
-.status.suspended { color: #ca8a04; font-weight: 600; }
-.status.withdrawn { color: #b91c1c; font-weight: 600; }
-
-/* ===== 페이징 ===== */
-.pagination {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-}
-
-.pagination button {
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 13px;
-}
-
-.pagination button.active {
-    background-color: var(--brand);
-    color: white;
-    border-color: var(--brand);
-}
-
-.pagination button:disabled {
-    background-color: #f3f4f6;
-    cursor: default;
-    color: #9ca3af;
-}
-
-/* ===== 반응형 테이블 ===== */
-@media (max-width: 768px) {
-    .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    .bulk-action {
-        margin-left: 0;
-        justify-content: flex-end;
-        width: 100%;
-    }
-    .admin-table th,
-    .admin-table td {
-        font-size: 13px;
-        padding: 8px;
-    }
-}
-
-/* ===== 회원 상세 페이지 ===== */
-
-/* 상단 탭 (프로필 / 활동) */
-.tabs {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-    border-bottom: 2px solid #e5e7eb;
-}
-.tab-btn {
-    padding: 10px 18px;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: #6b7280;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.tab-btn:hover {
-    color: #111827;
-    border-color: #d1d5db;
-}
-
-.tab-btn.active {
-    color: var(--brand);
-    border-color: var(--brand);
-    font-weight: 600;
-}
-
-/* ===== 프로필 / 활동 탭 내용 구분 ===== */
-.tab-content {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 24px;
-    margin-top: 8px;
-}
-
-/* 프로필 영역 */
-.profile-box {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 20px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.profile-box img {
-    border-radius: 50%;
-    border: 1px solid #e5e7eb;
-    background: #f9fafb;
-}
-
-.profile-info p {
-    margin: 4px 0;
-    color: var(--text);
-}
-
-/* 상태 변경 영역 */
-.action-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 16px;
-    padding: 12px 16px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-.action-bar label {
-    font-weight: 500;
-    color: var(--text);
-}
-
-/* 2차 탭 (게시글 / 댓글) */
-.sub-tabs {
-    display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #e5e7eb;
-    margin-bottom: 16px;
-}
-
-.sub-tab-btn {
-    padding: 8px 14px;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: #6b7280;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.sub-tab-btn:hover {
-    color: #111827;
-    border-color: #d1d5db;
-}
-
-.sub-tab-btn.active {
-    color: var(--brand);
-    font-weight: 600;
-    border-color: var(--brand);
-}
-
-/* ===== 콘텐츠 카드 ===== */
-.sub-tab-content {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 20px;
-    margin-top: 8px;
-}
-
-/* ===== 선택 삭제 바 ===== */
-.bulk-bar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 10px;
+@media (max-width: 640px){
+    .cards{grid-template-columns:1fr}
 }
 
 
-/* 테이블 공통 */
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-    border-radius: 8px;
-    overflow: hidden;
-}
 
-.admin-table thead {
-    background: var(--table-header);
-}
-
-.admin-table th,
-.admin-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    font-size: 14px;
-}
-
-.admin-table th {
-    color: var(--muted);
-    font-weight: 600;
-}
-
-/* 페이지네이션 */
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    margin-top: 16px;
-}
