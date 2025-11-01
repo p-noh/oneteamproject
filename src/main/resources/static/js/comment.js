@@ -1,3 +1,4 @@
+/*
 // 댓글 로드
 function loadComments(postId, page = 0) {
     $.ajax({
@@ -83,4 +84,4 @@ $(document).ready(function() {
     const postId = $("#comment_pno").val();
     console.log("postId:", postId);
     loadComments(postId);
-});
+});*/

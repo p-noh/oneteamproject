@@ -39,6 +39,10 @@ public class Comment extends BaseTimeEntity {
     //@NotNull(message = "게시글명을 작성해주세요.")
     private Post post;
 
+    public String getNickName() {
+        return user != null ? user.getNickName() : null;
+    }
+
     public void addPost(Post post) {
         this.post = post;
         if (post != null && !post.getComments().contains(this)) {

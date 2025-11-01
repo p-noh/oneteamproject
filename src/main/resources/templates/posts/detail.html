@@ -6,7 +6,6 @@
     <style>
         * { box-sizing: border-box; margin:0; padding:0; }
         body { font-family: 'Noto Sans KR', sans-serif; background-color: #f5f5f5; color:#333; }
-
         a { text-decoration: none; color: inherit; }
 
         /* Header */
@@ -17,8 +16,6 @@
             display: flex;
             justify-content: space-between;
         }
-
-        /* Header 내부 컨테이너: 게시글과 같은 너비로 맞춤 */
         .header-container {
             max-width: 900px;
             width: 100%;
@@ -28,7 +25,6 @@
             justify-content: space-between;
             align-items: center;
         }
-
         .brand-logo {
             font-size: 40px;
             font-weight: 900;
@@ -68,9 +64,7 @@
             color: #007bff;
             margin-left: 12px;
         }
-        .post-actions a:hover {
-            text-decoration: underline;
-        }
+        .post-actions a:hover { text-decoration: underline; }
 
         .post-meta { font-size:14px; color:#888; margin-bottom:20px; }
         .post-image { width:100%; max-height:450px; object-fit:cover; border-radius:10px; margin-bottom:25px; }
@@ -79,13 +73,79 @@
         /* Comment Section */
         .comment-section { border-top:1px solid #eee; padding-top:25px; }
         .comment-section h3 { font-size:20px; margin-bottom:15px; }
-        .comment-form { display:flex; flex-direction:column; gap:10px; margin-bottom:25px; }
-        .comment-form input[type="text"], .comment-form textarea { width:100%; border:1px solid #ccc; border-radius:6px; padding:10px; font-size:14px; resize:none; }
-        .comment-form button { align-self:flex-end; background-color:#28a745; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:14px; transition: background 0.2s; }
-        .comment-form button:hover { background-color:#1e7e34; }
-        .comment-list { display:flex; flex-direction:column; gap:15px; }
 
-        footer { text-align:center; padding:20px 0; color:#aaa; font-size:13px; margin-top:50px; }
+        .comment-form {
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            margin-bottom:25px;
+        }
+        .comment-form input[type="text"], .comment-form textarea {
+            width:100%;
+            border:1px solid #ccc;
+            border-radius:6px;
+            padding:10px;
+            font-size:14px;
+            resize:none;
+        }
+        .comment-form button {
+            align-self:flex-end;
+            background-color:#28a745;
+            color:#fff;
+            border:none;
+            padding:6px 14px;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:14px;
+            transition: background 0.2s;
+        }
+        .comment-form button:hover { background-color:#1e7e34; }
+
+        /* Comment List */
+        .comment-list { display:flex; flex-direction:column; gap:10px; }
+
+        .comment-item {
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            border-bottom:1px solid #eee;
+            padding:10px 0;
+            font-size:15px;
+        }
+        .comment-id {
+            width:40px;
+            color:#888;
+            text-align:left;
+            flex-shrink:0;
+        }
+        .comment-content {
+            flex:1;
+            padding:0 10px;
+            color:#333;
+            line-height:1.6;
+        }
+        .comment-date {
+            display:block;
+            font-size:13px;
+            color:#999;
+            margin-top:4px;
+        }
+        .comment-delete {
+            color:#007bff;
+            cursor:pointer;
+            flex-shrink:0;
+            text-align:right;
+            font-weight:500;
+        }
+        .comment-delete:hover { text-decoration:underline; }
+
+        footer {
+            text-align:center;
+            padding:20px 0;
+            color:#aaa;
+            font-size:13px;
+            margin-top:50px;
+        }
     </style>
 </head>
 <body>
@@ -97,7 +157,7 @@
 </header>
 
 <div class="container">
-    <!-- 제목 + 글씨 클릭 수정/삭제 -->
+    <!-- 수정/삭제 -->
     <div class="post-actions" th:if="${#authentication.name == post.user.email}">
         <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
         <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
@@ -118,75 +178,93 @@
 
     <div class="post-content" th:text="${post.content}">게시글 내용입니다.</div>
 
-    <!-- 댓글 섹션 -->
+    <!-- 댓글 -->
     <form name="commentFrm">
-        <input type="text" name="postId" th:value="${post.id}">
+        <input type="hidden" name="postId" th:value="${post.id}">
         <div class="comment-section">
             <h3>댓글</h3>
             <div class="comment-form">
                 <input id="comment_writer" type="text" placeholder="작성자">
                 <input id="comment_pno" type="hidden" th:value="${post.id}">
                 <textarea name="commentContent" placeholder="댓글 내용"></textarea>
-                <button id="comment_submit" onclick="addComment()">등록</button>
+                <button id="comment_submit" onclick="addComment(event)">등록</button>
             </div>
             <div class="comment-list" id="commentList">
-                <!-- 댓글 JS에서 렌더링 -->
+                <!-- 댓글 JS 렌더링 -->
             </div>
         </div>
     </form>
 </div>
+
 <footer>
     &copy; 2025 BRAND Project. All rights reserved.
 </footer>
 
 <script>
-function loadComments(){
-    let list = document.getElementById("commentList");
-    fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)                                      // 서버에 데이터 요청 시작
-        .then(response => response.json())             // JSON 본문을 JS 객체/배열로 변환 (Promise 반환)
-        .then(comments => {
-            const html = comments.data.content.map(template).join(""); // 데이터 → HTML 문자열로 변환
-            list.innerHTML = html;                     // 화면 갱신 (렌더링)
+    function loadComments(){
+        let list = document.getElementById("commentList");
+        fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)
+            .then(response => response.json())
+            .then(comments => {
+                const html = comments.data.content.map(template).join("");
+                list.innerHTML = html;
+            })
+            .catch(error => {
+                list.innerHTML = '댓글을 불러오는 중 오류가 발생했습니다.';
+            });
+    }
+
+    function template(comment) {
+        return `
+    <div class="comment-item" id="comment-${comment.id}">
+        <div class="comment-id">${comment.nickName}</div>
+        <div class="comment-content">
+            ${comment.commentContent}
+            <span class="comment-date">${comment.createdAt ? comment.createdAt.split('T')[0] : ''}</span>
+        </div>
+        <div class="comment-delete" onclick="removeComment(${comment.id})">삭제</div>
+    </div>
+`;
+    }
+
+    function addComment(event) {
+        event.preventDefault(); // 폼 기본 제출 방지
+        var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
+
+        fetch('/api/comments', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(json)
         })
-        .catch(error => {                              // 네트워크 오류, HTTP 오류, JSON 파싱 실패 등 모든 에러 처리
-            list.innerHTML = '데이터 로드에 실패. 서버 확인!!!';
-        });
-}
-function template(comment) {
-    // 백틱(`)을 사용해 HTML 구조를 만들고, ${} 안에 데이터를 넣음
-    return `<tr>
-                <td>${comment.id}</td>
-                <td>${comment.commentContent}</td>
-                <td>${comment.createdAt}</td>
-                <td>${comment.nickName}</td>
-                <td>${comment.isOwner}</td>
-                <td><button onclick="removeComment(${comment.postId}, ${comment.id})">삭제</button></td>
-            </tr>`;
-}
+            .then(response => response.json())
+            .then(data => {
+                console.log("댓글 등록 성공:", data);
+                loadComments();
+            })
+            .catch(error => console.error("댓글 등록 실패:", error));
+    }
+    // 댓글 삭제
+    function removeComment(commentId) {
+        if (!confirm('정말 삭제하시겠습니까?')) return;
 
-function addComment() {
-    var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
-
-    fetch('/api/comments', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(json)
-    })
-        .then(response => response.json())   // 서버 응답 JSON 확인
-        .then(data => {
-            console.log("댓글 등록 성공:", data);
-
-            console.log("document ready 실행됨");
-            const postId = document.getElementById("comment_pno").value;
-            console.log("postId:", postId);
-            loadComments(postId);
+        fetch(`/api/comments/${commentId}`, {
+            method: 'DELETE'
         })
-        .catch(error => console.error("댓글 등록 실패:", error));
-}
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    const el = document.getElementById(`comment-${commentId}`);
+                    if (el) el.remove();
+                    console.log("댓글 삭제 성공");
+                } else {
+                    alert("삭제 실패");
+                    console.error(data);
+                }
+            })
+            .catch(err => console.error("삭제 중 오류", err));
+    }
 
-window.onload = function(){
-    loadComments();
-}
+    window.onload = loadComments;
 </script>
 </body>
 </html>

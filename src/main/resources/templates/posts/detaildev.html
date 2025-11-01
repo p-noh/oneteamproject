@@ -1,182 +1,171 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title th:text="${post.title}">게시글 상세보기</title>
     <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #fafafa;
-        }
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f5f5f5; color:#333; }
+        a { text-decoration: none; color: inherit; }
 
-        /* 상단 네비게이션 */
-        .top-bar {
+        /* Header */
+        header {
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .header-container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: white;
-            padding: 10px 40px;
-            border-bottom: 1px solid #ddd;
         }
-
         .brand-logo {
-            font-weight: bold;
-            font-size: 30px;
-            color: #333;
-            text-decoration: none;
+            font-size: 40px;
+            font-weight: 900;
+            color: #007bff;
         }
-
         .logout-link {
+            font-size: 16px;
             color: #555;
-            text-decoration: none;
+            transition: color 0.2s;
         }
+        .logout-link:hover { color: #007bff; }
 
-        /* 게시글 본문 영역 */
-        .post-container {
-            max-width: 800px;
+        /* Container */
+        .container {
+            max-width: 900px;
             margin: 40px auto;
-            background: white;
-            border-radius: 10px;
-            padding: 30px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
 
+        /* Post */
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
         .post-title {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .post-meta {
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
-        .post-image {
-            width: 100%;
-            max-height: 400px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .post-content {
-            font-size: 17px;
-            line-height: 1.7;
-            color: #444;
-            margin-bottom: 30px;
-            white-space: pre-line;
-        }
-
-        /* 수정 / 삭제 텍스트 */
-        .post-actions {
-            text-align: right;
+            font-size: 32px;
+            font-weight: 700;
         }
 
         .post-actions a {
-            color: #007bff;
             font-size: 14px;
-            text-decoration: none;
-            margin-left: 10px;
-        }
-
-        .post-actions a:hover {
-            text-decoration: underline;
-        }
-
-        /* 댓글 영역 */
-        .comment-section {
-            margin-top: 50px;
-        }
-
-        .comment-section h3 {
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
-
-        .comment-form textarea {
-            width: 100%;
-            height: 80px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            padding: 10px;
-            resize: none;
-            font-size: 15px;
-        }
-
-        .comment-form button {
-            float: right;
-            margin-top: 8px;
-            padding: 6px 14px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .comment {
-            border-bottom: 1px solid #eee;
-            padding: 12px 0;
-        }
-
-        .comment-meta {
-            font-size: 13px;
-            color: #888;
-            margin-bottom: 4px;
-        }
-
-        .comment-content {
-            font-size: 15px;
-            color: #333;
-        }
-
-        .comment-actions {
-            float: right;
-        }
-
-        .comment-actions a {
-            margin-left: 10px;
-            font-size: 13px;
             color: #007bff;
-            text-decoration: none;
-            cursor: pointer;
+            margin-left: 12px;
         }
+        .post-actions a:hover { text-decoration: underline; }
 
-        .comment-actions a:hover {
-            text-decoration: underline;
+        .post-meta { font-size:14px; color:#888; margin-bottom:20px; }
+        .post-image { width:100%; max-height:450px; object-fit:cover; border-radius:10px; margin-bottom:25px; }
+        .post-content { font-size:17px; line-height:1.8; white-space: pre-line; margin-bottom:30px; }
+
+        /* Comment Section */
+        .comment-section { border-top:1px solid #eee; padding-top:25px; }
+        .comment-section h3 { font-size:20px; margin-bottom:15px; }
+
+        .comment-form {
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            margin-bottom:25px;
+        }
+        .comment-form input[type="text"], .comment-form textarea {
+            width:100%;
+            border:1px solid #ccc;
+            border-radius:6px;
+            padding:10px;
+            font-size:14px;
+            resize:none;
+        }
+        .comment-form button {
+            align-self:flex-end;
+            background-color:#28a745;
+            color:#fff;
+            border:none;
+            padding:6px 14px;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:14px;
+            transition: background 0.2s;
+        }
+        .comment-form button:hover { background-color:#1e7e34; }
+
+        /* Comment List */
+        .comment-list { display:flex; flex-direction:column; gap:10px; }
+
+        .comment-item {
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            border-bottom:1px solid #eee;
+            padding:10px 0;
+            font-size:15px;
+        }
+        .comment-id {
+            width:40px;
+            color:#888;
+            text-align:left;
+            flex-shrink:0;
+        }
+        .comment-content {
+            flex:1;
+            padding:0 10px;
+            color:#333;
+            line-height:1.6;
+        }
+        .comment-date {
+            display:block;
+            font-size:13px;
+            color:#999;
+            margin-top:4px;
+        }
+        .comment-delete {
+            color:#007bff;
+            cursor:pointer;
+            flex-shrink:0;
+            text-align:right;
+            font-weight:500;
+        }
+        .comment-delete:hover { text-decoration:underline; }
+
+        footer {
+            text-align:center;
+            padding:20px 0;
+            color:#aaa;
+            font-size:13px;
+            margin-top:50px;
         }
     </style>
 </head>
-<header>
-
-</header>
 <body>
-<div class="top-bar">
-    <a th:href="@{/posts}" class="brand-logo">Brand</a>
-    <a th:href="@{/logout}" class="logout-link">Logout</a>
-</div>
-
-<div class="post-container">
-    <h1 class="post-title" th:text="${post.title}">게시글 제목</h1>
-    <!-- 작성자일 경우 수정/삭제 -->
-    <!--/*<div class="post-actions" th:if="${#authentication.principal?.userId == post.nickName}">
-        <a th:href="@{'/posts/edit/' + ${post.id}}" class="edit-btn">수정</a>
-        <a th:href="@{'/posts/delete/' + ${post.id}}" onclick="return confirm('정말 삭제하시겠습니까?')" class="delete-btn">삭제</a>
-    </div>   이부분이 인증된사람이 삭제 수정 가능하게 밑에는 그냥 기본 postId로
-    */-->
-    <div class="post-actions">
-        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
-        <div class="post-actions">
-            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
-                  onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
-                <button type="submit" class="delete-btn">삭제</button>
-            </form>
-        </div>
+<header>
+    <div class="header-container">
+        <a th:href="@{/posts}" class="brand-logo">BRAND</a>
+        <a th:href="@{/logout}" class="logout-link">Logout</a>
     </div>
+</header>
+
+<div class="container">
+    <!-- 수정/삭제 -->
+    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
+        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
+        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+              onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
+            <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
+        </form>
+    </div>
+
     <div class="post-meta">
         <span th:text="${post.nickName}">작성자</span> ·
         <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span> ·
@@ -187,82 +176,93 @@
         <img class="post-image" th:src="${img.filePath}" alt="게시글 이미지">
     </div>
 
-    <div class="post-content" th:text="${post.content}">
-        게시글 내용입니다.
-    </div>
-    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
-        <!-- 수정 -->
-        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
+    <div class="post-content" th:text="${post.content}">게시글 내용입니다.</div>
 
-        <!-- 삭제 (글씨처럼 보이게) -->
-        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
-              onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
-            <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
-        </form>
-    </div>
-
-    <!-- 작성자일 경우 수정/삭제 -->
-    @@@@@@@@@<div sec:authentication="principal.username"></div>@@@@@@@@@@2222222222@@@@
-    @@@@@@@@@<div th:text="${#authentication.name}"></div>@@@@@@@@@@2222222222@@@@
-    @@@@@@@@@<div th:text="${post.user.email}"></div>@@@@@@@@@@2222222222@@@@
-    @@@@@@@@@<div th:text="${#authentication.name == post.user.email}"></div>@@@@@@@@@@2222222222@@@@
-    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
-        <a th:href="@{'/posts/edit/' + ${post.id}}">수정</a>
-        <a th:href="@{'/posts/delete/' + ${post.id}}" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
-    </div>
-
-    <!-- 댓글 영역 -->
-    <div class="comment-section">
-        <input id="comment_writer" type="text" placeholder="작성자">
-        <input id="comment_pno" type="hidden" th:value="${post.id}">
-        <textarea id="comment_content" placeholder="댓글 내용"></textarea>
-        <button id="comment_submit">제출</button>
-
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>댓글 내용</th>
-                <th>삭제</th>
-            </tr>
-            </thead>
-            <tbody id="commentList">
-            </tbody>
-        </table>
-    </div>
+    <!-- 댓글 -->
+    <form name="commentFrm">
+        <input type="hidden" name="postId" th:value="${post.id}">
+        <div class="comment-section">
+            <h3>댓글</h3>
+            <div class="comment-form">
+                <input id="comment_writer" type="text" placeholder="작성자">
+                <input id="comment_pno" type="hidden" th:value="${post.id}">
+                <textarea name="commentContent" placeholder="댓글 내용"></textarea>
+                <button id="comment_submit" onclick="addComment(event)">등록</button>
+            </div>
+            <div class="comment-list" id="commentList">
+                <!-- 댓글 JS 렌더링 -->
+            </div>
+        </div>
+    </form>
 </div>
-<div id="list">
-    <p>잠시만 기다려 주세요...</p>
-</div>
+
+<footer>
+    &copy; 2025 BRAND Project. All rights reserved.
+</footer>
 
 <script>
-    var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
-    fetch('/api/comments', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify(json)
-    })                               // 서버에 데이터 요청 시작
-            .then(response => response.json())             // JSON 본문을 JS 객체/배열로 변환 (Promise 반환)
-            .then(users => {
-                const html = users.map(template).join(""); // 데이터 → HTML 문자열로 변환
-                list.innerHTML = html;                     // 화면 갱신 (렌더링)
+    function loadComments(){
+        let list = document.getElementById("commentList");
+        fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)
+            .then(response => response.json())
+            .then(comments => {
+                const html = comments.data.content.map(template).join("");
+                list.innerHTML = html;
             })
-            .catch(error => {                              // 네트워크 오류, HTTP 오류, JSON 파싱 실패 등 모든 에러 처리
-                list.innerHTML = '데이터 로드에 실패. 서버 확인!!!';
+            .catch(error => {
+                list.innerHTML = '댓글을 불러오는 중 오류가 발생했습니다.';
             });
     }
 
     function template(comment) {
-        // 백틱(`)을 사용해 HTML 구조를 만들고, ${} 안에 데이터를 넣음
-        return `<div>
-                    <strong>작성자: ${comment.writer}</strong>, 내용: ${comment.content}
-                </div>`;
+        return `
+        <div class="comment-item">
+            <div class="comment-id">${comment.nickName}</div>
+            <div class="comment-content">
+                ${comment.commentContent}
+                <span class="comment-date">${comment.createdAt ? comment.createdAt.split('T')[0] : ''}</span>
+            </div>
+            <div class="comment-delete" onclick="removeComment(event, ${comment.id})">삭제</div>
+        </div>
+    `;
     }
 
-    // 페이지가 로드되면 자동 실행
-    window.onload = () => loadAndRender("api/comments?postId=[[${post.id}]]");
-</script>
+    function addComment(event) {
+        event.preventDefault(); // 폼 기본 제출 방지
+        var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
 
-<script src="/js/comment.js"></script>
+        fetch('/api/comments', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(json)
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log("댓글 등록 성공:", data);
+                loadComments();
+            })
+            .catch(error => console.error("댓글 등록 실패:", error));
+    }
+
+    window.onload = function(){
+        loadComments();
+    };
+    function removeComment(commentId) {
+        if (!confirm('정말 삭제하시겠습니까?')) return;
+
+        fetch(`/api/comments/${commentId}`, {
+            method: 'DELETE'
+        })
+            .then(response => {
+                if (response.ok) {
+                    console.log("댓글 삭제 성공");
+                    loadComments(); // 삭제 후 댓글 새로고침
+                } else {
+                    console.error("댓글 삭제 실패");
+                }
+            })
+            .catch(error => console.error("댓글 삭제 중 오류:", error));
+    }
+</script>
 </body>
 </html>
