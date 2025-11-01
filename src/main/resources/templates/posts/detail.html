@@ -3,41 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${post.title}">게시글 상세보기</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
     <style>
         * { box-sizing: border-box; margin:0; padding:0; }
-        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f5f5f5; color:#333; }
         a { text-decoration: none; color: inherit; }
 
-        /* Header */
-        header {
-            background-color: #fff;
-            border-bottom: 1px solid #e0e0e0;
-            padding: 15px 0;
-            display: flex;
-            justify-content: space-between;
-        }
-        .header-container {
-            max-width: 900px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 0 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .brand-logo {
-            font-size: 40px;
-            font-weight: 900;
-            color: #007bff;
-        }
-        .logout-link {
-            font-size: 16px;
-            color: #555;
-            transition: color 0.2s;
-        }
-        .logout-link:hover { color: #007bff; }
-
-        /* Container */
         .container {
             max-width: 900px;
             margin: 40px auto;
@@ -147,20 +117,15 @@
             margin-top:50px;
         }
     </style>
+    <script th:src="@{/js/comment.js}"></script>
 </head>
 <body>
-<header>
-    <div class="header-container">
-        <a th:href="@{/posts}" class="brand-logo">BRAND</a>
-        <a th:href="@{/logout}" class="logout-link">Logout</a>
-    </div>
-</header>
-
+<div th:replace="~{common/header :: commonHeader}"></div>
 <div class="container">
     <!-- 수정/삭제 -->
     <div class="post-actions" th:if="${#authentication.name == post.user.email}">
         <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
-        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+        <form id="deletePostForm" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
               onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
             <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
         </form>
@@ -195,76 +160,10 @@
         </div>
     </form>
 </div>
-
+<input type="hidden" id="userId" th:value="${#authentication.name}"><!--히든으로 해야함-->
 <footer>
     &copy; 2025 BRAND Project. All rights reserved.
 </footer>
-
-<script>
-    function loadComments(){
-        let list = document.getElementById("commentList");
-        fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)
-            .then(response => response.json())
-            .then(comments => {
-                const html = comments.data.content.map(template).join("");
-                list.innerHTML = html;
-            })
-            .catch(error => {
-                list.innerHTML = '댓글을 불러오는 중 오류가 발생했습니다.';
-            });
-    }
-
-    function template(comment) {
-        return `
-    <div class="comment-item" id="comment-${comment.id}">
-        <div class="comment-id">${comment.nickName}</div>
-        <div class="comment-content">
-            ${comment.commentContent}
-            <span class="comment-date">${comment.createdAt ? comment.createdAt.split('T')[0] : ''}</span>
-        </div>
-        <div class="comment-delete" onclick="removeComment(${comment.id})">삭제</div>
-    </div>
-`;
-    }
-
-    function addComment(event) {
-        event.preventDefault(); // 폼 기본 제출 방지
-        var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
-
-        fetch('/api/comments', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(json)
-        })
-            .then(response => response.json())
-            .then(data => {
-                console.log("댓글 등록 성공:", data);
-                loadComments();
-            })
-            .catch(error => console.error("댓글 등록 실패:", error));
-    }
-    // 댓글 삭제
-    function removeComment(commentId) {
-        if (!confirm('정말 삭제하시겠습니까?')) return;
-
-        fetch(`/api/comments/${commentId}`, {
-            method: 'DELETE'
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.code === 200) {
-                    const el = document.getElementById(`comment-${commentId}`);
-                    if (el) el.remove();
-                    console.log("댓글 삭제 성공");
-                } else {
-                    alert("삭제 실패");
-                    console.error(data);
-                }
-            })
-            .catch(err => console.error("삭제 중 오류", err));
-    }
-
-    window.onload = loadComments;
-</script>
+<div th:replace="~{common/swal :: hooks}"></div>
 </body>
 </html>

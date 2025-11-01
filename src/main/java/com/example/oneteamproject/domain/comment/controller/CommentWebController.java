@@ -28,8 +28,7 @@ public class CommentWebController {
             @AuthenticationPrincipal CustomUserDetails userDetails, // 로그인 유저 정보
             Model model
     ) {
-        String currentUserNickName = userDetails.getNickName(); // 현재 로그인한 유저 닉네임
-        Page<CommentResponseDto> comments = commentService.getCommentsByPost(postId, pageable, currentUserNickName);
+        Page<CommentResponseDto> comments = commentService.getCommentsByPost(postId, pageable);
 
         model.addAttribute("comments", comments);
         return "comments/postComments"; // Thymeleaf 템플릿
@@ -93,7 +92,7 @@ public class CommentWebController {
     // 댓글 삭제
     @PostMapping("/delete/{id}")
     public String deleteComment(@PathVariable Long id, @RequestParam Long postId) {
-        commentService.deleteComment(id);
+        commentService.deleteComment(id, postId);
         return "redirect:/comments/post/" + postId; // 삭제 후 게시글 댓글 목록으로
     }
 }

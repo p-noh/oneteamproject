@@ -86,6 +86,7 @@ public class PostWebController {
             } else {
             log.debug("### No user logged in.");
         }
+        model.addAttribute("condition", condition);
         model.addAttribute("posts", p);
         model.addAttribute("currentPage", p.getNumber() + 1); // getNumber()는 0부터 시작하므로 +1
         model.addAttribute("totalPages", p.getTotalPages());
@@ -103,10 +104,8 @@ public class PostWebController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model
     ) {
-        String currentUserNickName = userDetails.getNickName();
-
-        PostDetailDto post = postService.getPostDetail(id, currentUserNickName);
-        Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable, currentUserNickName);
+        PostDetailDto post = postService.getPostDetail(id);
+        Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable);
 
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
@@ -131,14 +130,14 @@ public class PostWebController {
         if (bindingResult.hasErrors()) {
             log.debug("### DTO 내용: {}", dto);
             log.debug("### Errors: {}", bindingResult.getAllErrors());
-            redirectAttributes.addFlashAttribute("error", "입력값을 확인해주세요.");
+            redirectAttributes.addFlashAttribute("errorMessage", "입력값을 확인해주세요.");
             redirectAttributes.addFlashAttribute("postRequestDto", dto);
             return "redirect:/posts/new";
         }
         User loginUser = customUserDetails.getUser();
         // 2. 서비스 호출 시 User 객체 전달
         postService.createPost(dto, images, loginUser);
-        redirectAttributes.addFlashAttribute("message", "게시글이 등록되었습니다.");
+        redirectAttributes.addFlashAttribute("successMessage", "게시글이 등록되었습니다.");
 
         return "redirect:/posts";
     }
@@ -158,7 +157,7 @@ public class PostWebController {
                              RedirectAttributes redirectAttributes) {
         Long userId = customUserDetails.getUserId();
         postService.updatePost(id, dto, images,userId);
-        redirectAttributes.addFlashAttribute("message", "게시글이 수정되었습니다.");
+        redirectAttributes.addFlashAttribute("successMessage", "게시글이 수정되었습니다.");
         return "redirect:/posts";
     }
     @PostMapping("/{id}/delete")
@@ -167,7 +166,7 @@ public class PostWebController {
                              RedirectAttributes redirectAttributes) {
         Long userId = customUserDetails.getUserId();
         postService.deletePost(id, userId);
-        redirectAttributes.addFlashAttribute("message", "게시글이 삭제되었습니다.");
+        redirectAttributes.addFlashAttribute("successMessage", "게시글이 삭제되었습니다.");
         return "redirect:/posts";
     }
 }

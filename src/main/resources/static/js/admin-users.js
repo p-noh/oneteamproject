@@ -123,16 +123,25 @@ async function applyBulkStatus() {
         return;
     }
 
-    const res = await fetch(`${apiBase}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userIds: selectedIds, status: newStatus })
-    });
+    try{
+        const res = await fetch(`${apiBase}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userIds: selectedIds, status: newStatus })
+        });
 
-    if (res.ok) {
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+            alert(data.message || "상태 변경 중 오류가 발생했습니다.");
+            return;
+        }
+
         alert("상태 변경이 완료되었습니다.");
         loadUsers();
-    } else {
-        alert("상태 변경 중 오류가 발생했습니다.");
+
+    } catch (err) {
+        alert(err.message || "서버 통신 오류가 발생했습니다.");
     }
+
 }

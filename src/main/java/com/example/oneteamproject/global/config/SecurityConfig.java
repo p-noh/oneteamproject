@@ -3,6 +3,7 @@ package com.example.oneteamproject.global.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod; // ⭐️ 1. HttpMethod 임포트 추가
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -40,6 +41,7 @@ public class SecurityConfig {
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        // [1] 기존 permitAll() 규칙 (모든 HttpMethod 허용)
                         .requestMatchers(
                                 "/", "/login", "/logout",
                                 "/auth/**",
@@ -47,7 +49,15 @@ public class SecurityConfig {
                                 "/static/**", "/css/**", "/js/**", "/images/**",
                                 "/api/auth/**"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/posts"   // 게시글 목록 페이지
+                        ).permitAll()
+
+                        // [3] 관리자 규칙
                         .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -56,7 +66,6 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/posts")
-                        // [수정] failureHandler를 failureUrl로 복원
                         .failureUrl("/auth/login?error")
                 )
                 .logout(logout -> logout

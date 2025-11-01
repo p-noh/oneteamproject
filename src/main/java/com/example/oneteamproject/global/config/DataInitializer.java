@@ -153,7 +153,7 @@ public class DataInitializer implements CommandLineRunner {
         Comment comment = new Comment();
         comment.setUser(writer);
         comment.setPost(post);
-        comment.setNickName(writer.getNickName());
+//        comment.setNickName(writer.getNickName());
         comment.setCommentContent(text);
         commentRepository.save(comment);
     }

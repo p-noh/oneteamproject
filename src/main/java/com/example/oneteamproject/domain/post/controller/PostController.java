@@ -69,8 +69,7 @@ public class PostController {
             @PathVariable Long id,
             /*Pageable pageable,*/ // 댓글 5개씩 페이징
             @AuthenticationPrincipal CustomUserDetails customUserDetails) {
-        String currentUserNickName = customUserDetails.getNickName();
-        PostDetailDto dto = postService.getPostDetail(id, /*pageable,*/ currentUserNickName);
+        PostDetailDto dto = postService.getPostDetail(id/*pageable,*/ );
         return ApiResponse.ok(dto);
     }
 

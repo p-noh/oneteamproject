@@ -3,15 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>게시글 수정</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+
     <style>
         /* 작성 페이지와 동일한 스타일 재사용 */
-        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f9fafb; margin: 0; padding: 0; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 15px; padding: 10px 0; }
-        .logo a { font-size: 40px; font-weight: bold; color: #333; text-decoration: none; }
-        .logo a:hover { color: #6a6a6a; }
-        .auth-buttons a.link-button { margin-left: 15px; color: #818385; text-decoration: none; font-weight: 500; cursor: pointer; }
-        .auth-buttons a.link-button:hover { text-decoration: underline; }
-        .top-bar-separator { width: 100%; height: 2px; background-color: #e8e8e8; margin-bottom: 20px; }
+
         h1 { text-align: center; margin: 20px 0; color: #333; }
         h6 { text-align: center; font-weight: 300; color: #333; margin-top: -20px; }
         .write-form-container { max-width: 800px; margin: 0 auto 30px; background-color: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
@@ -37,45 +33,24 @@
 </head>
 <body>
 
-<!-- 상단 로고 + 로그인/마이페이지/로그아웃 -->
-<div class="top-bar">
-    <div class="logo">
-        <a th:href="@{/posts}">Brand</a>
-    </div>
-    <div class="auth-buttons">
-        <th:block th:if="${#authentication.principal != null}">
-            <a th:href="@{/mypage}" class="link-button">마이페이지</a>
-            <a th:href="@{/logout}" class="link-button">로그아웃</a>
-        </th:block>
-        <th:block th:unless="${#authentication.principal != null}">
-            <a th:href="@{/login}" class="link-button">로그인</a>
-        </th:block>
-    </div>
-</div>
-
-<div class="top-bar-separator"></div>
-
+<div th:replace="~{common/header :: commonHeader}"></div>
 <h1>게시글 수정</h1>
 <h6>Edit the post content</h6>
 
-<!-- 게시글 수정 폼 -->
 <div class="write-form-container">
-    <form th:action="@{/posts/{id}/edit(id=${post.id})}"
+    <form id="editForm" th:action="@{/posts/{id}/edit(id=${post.id})}"
           th:object="${post}"
           method="post"
-          enctype="multipart/form-data"
-          onsubmit="return confirm('정말 수정하시겠습니까?');">
+          enctype="multipart/form-data">
+
         <input type="hidden" name="_method" value="put"/>
 
-        <!-- 제목 -->
         <label for="title">제목</label>
         <input type="text" id="title" th:field="*{title}" required/>
 
-        <!-- 내용 -->
         <label for="content">내용</label>
         <textarea id="content" th:field="*{content}" required></textarea>
 
-        <!-- 별점 -->
         <div class="star-rating">
             <input type="radio" id="star5" th:field="*{rating}" value="5"><label for="star5">&#9733;</label>
             <input type="radio" id="star4" th:field="*{rating}" value="4"><label for="star4">&#9733;</label>
@@ -84,48 +59,26 @@
             <input type="radio" id="star1" th:field="*{rating}" value="1"><label for="star1">&#9733;</label>
         </div>
 
-        <!-- 사진 첨부 -->
         <div class="image-upload-container">
-            <!-- 기존 이미지 혹은 미리보기 -->
-            <img id="previewImage" class="image-box"
-                 th:if="${post.images.size() > 0}"
-                 th:src="${post.images[0].filePath}"
-                 alt="기존 이미지"/>
-            <img id="previewImage" class="image-box"
-                 th:if="${post.images.size() == 0}"
-                 th:src="@{/images/no-image.jpg}"
-                 alt="미리보기"/>
 
-            <!-- 숨긴 파일 input -->
+            <img id="previewImage" class="image-box"
+                 th:src="${post.images != null && post.images.size() > 0} ? ${post.images[0].filePath} : @{/images/no-image.jpg}"
+                 alt="이미지 미리보기"/>
+
             <input id="fileInput" type="file" name="images" accept="image/*" style="display:none;">
 
-            <!-- 이미지 선택 버튼 -->
             <button type="button" onclick="document.getElementById('fileInput').click();">
                 이미지 선택
             </button>
         </div>
-        <script>
-            const fileInput = document.getElementById('fileInput');
-            const previewImage = document.getElementById('previewImage');
 
-            fileInput.addEventListener('change', () => {
-                const file = fileInput.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = e => {
-                        previewImage.src = e.target.result; // 기존 이미지 교체
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        </script>
-
-        <!-- 제출 버튼 -->
         <div class="submit-btn-container">
-            <button type="submit" class="submit-btn">수정하기</button>
+            <button type="button" class="submit-btn"
+                    onclick="validateAndSubmit('editForm', '정말 수정하시겠습니까?')">수정하기</button>
         </div>
-</div>
 
+    </form>
+</div>
 <script>
     const fileInput = document.getElementById('fileInput');
     const previewImage = document.getElementById('previewImage');
@@ -137,10 +90,14 @@
             reader.onload = (e) => previewImage.src = e.target.result;
             reader.readAsDataURL(file);
         } else {
-            previewImage.src = '/images/no-image.jpg';
+            // 새 파일을 선택했다가 취소하면 기존 이미지로 돌아가야 함
+            // 만약 기본 'no-image' 상태였다면 no-image 유지
+            // 이 부분은 요구사항에 따라 달라질 수 있으나,
+            // 여기서는 원본 파일의 no-image 경로를 다시 넣어줍니다.
+            previewImage.src = '[[${post.images != null && post.images.size() > 0} ? ${post.images[0].filePath} : @{/images/no-image.jpg}]]';
         }
     });
 </script>
-
+<div th:replace="~{common/swal :: hooks}"></div>
 </body>
 </html>
