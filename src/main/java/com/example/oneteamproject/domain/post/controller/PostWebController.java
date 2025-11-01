@@ -4,6 +4,8 @@ import com.example.oneteamproject.domain.post.dto.*;
 import com.example.oneteamproject.domain.user.entity.User;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import com.example.oneteamproject.domain.board.service.UserBoardService;
 import com.example.oneteamproject.domain.comment.dto.CommentRequestDto;
@@ -80,10 +82,10 @@ public class PostWebController {
         log.debug("### pageable: {}", pageable);
         Page<PostMainDto> p = postService.getAllPosts(condition, pageable);
         log.debug("### Page<PostMainDto>: {}", p);
-            if (customUserDetails != null) {
+        if (customUserDetails != null) {
             model.addAttribute("loggedInUser", customUserDetails);
             log.debug("### Logged in user: {}", customUserDetails.getUsername());
-            } else {
+        } else {
             log.debug("### No user logged in.");
         }
         model.addAttribute("condition", condition);

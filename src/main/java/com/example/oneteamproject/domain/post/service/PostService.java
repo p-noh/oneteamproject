@@ -59,7 +59,7 @@ public class PostService {
 
      */
     //단일 게시글 상세 보기(기본)
-    public PostDetailDto getPostDetail(Long postId/*Pageable pageable,*/) {
+    public PostDetailDto getPostDetail(Long postId/*Pageable pageable*/) {
         Post post = postRepository.findByIdAndDeletedAtIsNull(postId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
 /*
