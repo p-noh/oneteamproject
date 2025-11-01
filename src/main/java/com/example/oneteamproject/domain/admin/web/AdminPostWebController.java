@@ -1,9 +1,9 @@
 /*
 package com.example.oneteamproject.domain.admin.web;
 
-import com.example.oneteamproject.domain.admin.dto.AdminPostDetailDTO;
-import com.example.oneteamproject.domain.admin.dto.AdminPostSummaryDTO;
-import com.example.oneteamproject.domain.admin.service.AdminPostService;
+import com.example.oneteamproject.domain.admin.postManage.AdminPostDetailDTO;
+import com.example.oneteamproject.domain.admin.postManage.AdminPostSummaryDTO;
+import com.example.oneteamproject.domain.admin.postManage.AdminPostService;
 import com.example.oneteamproject.global.common.PagePayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

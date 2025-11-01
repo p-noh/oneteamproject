@@ -1,9 +1,5 @@
-package com.example.oneteamproject.domain.admin.controller;
+package com.example.oneteamproject.domain.admin.postManage;
 
-import com.example.oneteamproject.domain.admin.dto.AdminPostDetailDTO;
-import com.example.oneteamproject.domain.admin.dto.AdminPostSummaryDTO;
-import com.example.oneteamproject.domain.admin.service.AdminPostService;
-import com.example.oneteamproject.domain.board.dto.BoardResponseDTO;
 import com.example.oneteamproject.global.common.ApiResponse;
 import com.example.oneteamproject.global.common.PagePayload;
 import lombok.RequiredArgsConstructor;

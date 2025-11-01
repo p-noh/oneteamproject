@@ -1,4 +1,4 @@
-package com.example.oneteamproject.domain.admin.dto;
+package com.example.oneteamproject.domain.admin.commentManage;
 
 
 import lombok.Builder;

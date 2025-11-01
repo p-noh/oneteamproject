@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/_layout :: layout(~{::content}, '회원 관리', '회원 관리')}">
+
+<th:block th:fragment="content">
+    <!-- 여기로 옮김 -->
+    <link th:href="@{/css/admin-users.css(v=${#dates.createNow().time})}"
+          href="/css/admin-users.css"/>
+
+    <div class="admin-container">
+        <h2 class="page-title">회원 관리</h2>
+
+        <!-- 필터 / 검색 바 -->
+        <div class="filter-bar">
+            <select id="userFilter">
+                <option value="">전체회원</option>
+                <option value="true">탈퇴제외</option>
+                <option value="false">탈퇴회원</option>
+            </select>
+
+            <select id="searchType">
+                <option value="email">이메일</option>
+                <option value="userName">이름</option>
+                <option value="nickName">닉네임</option>
+            </select>
+
+            <input type="text" id="keyword" placeholder="검색어를 입력하세요">
+            <button id="searchBtn">검색</button>
+
+            <div class="bulk-action">
+                <select id="statusSelect">
+                    <option value="">상태 변경</option>
+                    <option value="ACTIVE">활성</option>
+                    <option value="SUSPENDED">정지</option>
+                    <option value="WITHDRAWN">탈퇴</option>
+                </select>
+                <button id="applyStatusBtn">적용</button>
+            </div>
+        </div>
+
+        <!-- 회원 목록 -->
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th><input type="checkbox" id="selectAll"></th>
+                <th>이메일</th>
+                <th>이름</th>
+                <th>닉네임</th>
+                <th>상태</th>
+                <th>가입일</th>
+                <th>최근 로그인</th>
+            </tr>
+            </thead>
+            <tbody id="userTableBody">
+            <tr><td colspan="7" class="empty">회원이 없습니다.</td></tr>
+            </tbody>
+        </table>
+
+        <!-- 페이징 -->
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script th:src="@{/js/admin-users.js(v=${#dates.createNow().time})}"
+            src="/js/admin-users.js"></script>
+</th:block>
+</html>

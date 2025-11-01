@@ -75,4 +75,6 @@ public interface PostRepository extends JpaRepository<Post,Long>, PostRepository
     Page<Post> findByUser_NickNameContainingIgnoreCase(String keyword, Pageable pageable);
     Page<Post> findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNull(String keyword, Pageable pageable);
     Page<Post> findByUser_NickNameContainingIgnoreCaseAndDeletedAtIsNotNull(String keyword, Pageable pageable);
+
+    Page<Post> findByUser_Id(Long userId, Pageable pageable);
 }

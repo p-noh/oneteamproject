@@ -1,8 +1,6 @@
 // src/main/java/com/example/oneteamproject/domain/admin/controller/AdminCommentController.java
-package com.example.oneteamproject.domain.admin.controller;
+package com.example.oneteamproject.domain.admin.commentManage;
 
-import com.example.oneteamproject.domain.admin.dto.AdminCommentSummaryDTO;
-import com.example.oneteamproject.domain.admin.service.AdminCommentService;
 import com.example.oneteamproject.global.common.ApiResponse;
 import com.example.oneteamproject.global.common.PagePayload;
 import lombok.RequiredArgsConstructor;
