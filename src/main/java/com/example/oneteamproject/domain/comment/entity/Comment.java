@@ -16,7 +16,7 @@ import org.hibernate.annotations.SQLRestriction;
 @Table(name ="comments")
 @Getter @Setter
 @NoArgsConstructor
-@SQLRestriction("deleted_at IS NULL")
+//@SQLRestriction("deleted_at IS NULL")
 public class Comment extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,7 +24,7 @@ public class Comment extends BaseTimeEntity {
 
     @NotBlank(message = "댓글을 작성해 주세요.")
     @Lob
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(nullable = false, columnDefinition = "TEXT")  //columnDefinition = "TEXT"와 @Lob 중복이지만 동작에는 영향 없음. 선택적 정리 가능.
     private String commentContent;
 
     //private String nickName;
@@ -53,9 +53,4 @@ public class Comment extends BaseTimeEntity {
         this.user = user;
         //user.getCom
     }
-    /*
-    public void softDelete(){
-        this.deletedAt= LocalDateTime.now();
-    }
-    */
 }

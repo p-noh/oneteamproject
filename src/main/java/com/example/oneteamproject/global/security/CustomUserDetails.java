@@ -84,4 +84,9 @@ public class CustomUserDetails implements UserDetails {
         return this.user.getEmail();
     }
 
+    public String getProfileThumbUrl() {
+        // 실제 User 객체가 가진 썸네일 URL을 반환합니다.
+        // (필드명이 다르면 user.getProfileImageUrl() 등으로 변경하세요)
+        return this.user.getProfileThumbUrl();
+    }
 }

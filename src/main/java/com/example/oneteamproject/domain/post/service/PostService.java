@@ -15,6 +15,9 @@ import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.post.repository.PostUserRepository;
 
 import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.config.FileService;
+import com.example.oneteamproject.global.exception.BusinessException;
+import com.example.oneteamproject.global.exception.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +48,7 @@ public class PostService {
     private final PostUserRepository postuserRepository;
     private final CommentMapper commentMapper;
     private final CommentRepository commentRepository;
+    private final FileService fileService;
     /*
     //최신순 전체 게시글
     @Transactional(readOnly = true)// 이거 안해줘서 오류 날수도 있음
@@ -55,9 +59,9 @@ public class PostService {
 
      */
     //단일 게시글 상세 보기(기본)
-    public PostDetailDto getPostDetail(Long postId, /*Pageable pageable,*/ String currentUserNickName) {
+    public PostDetailDto getPostDetail(Long postId/*Pageable pageable,*/) {
         Post post = postRepository.findByIdAndDeletedAtIsNull(postId)
-                .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
 /*
         if(post.getDeletedAt() != null) {
             throw new IllegalArgumentException("삭제 된 글입니다.");
@@ -102,7 +106,7 @@ public class PostService {
         // 게시판 조회 (선택 안 된 경우 전체 게시판으로)
         Board board = postBoardRepository.findById(dto.getBoardId())
                 .orElseGet(() -> postBoardRepository.findByBoardName("전체")
-                        .orElseThrow(() -> new IllegalArgumentException("게시판이 없습니다.")));
+                        .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시판이 없습니다.")));
 
         // DTO → Entity 변환
         Post post = postMapper.postRequestToPost(dto);
@@ -111,11 +115,12 @@ public class PostService {
         // File save
         List<Map<String, String>> imgUrls = null;
         try {
-            imgUrls = saveFiles(images);//fileStorageService.upload(images);
+            // [!!] FileService를 사용하여 POST 타입으로 파일 저장
+            imgUrls = fileService.saveFiles(images, FileService.UploadTarget.POST);
 
         } catch (IOException e) {
-
-            throw new RuntimeException(e);
+            // FileService에서 BusinessException을 던지지만, 기존 로직을 유지
+            throw new BusinessException(ErrorCode.FILE_OPERATION_FAILED, "이미지 저장 중 오류 발생");
         }
 
 
@@ -137,52 +142,52 @@ public class PostService {
         return savedPost;
     }
 
-    // TODO: 공통 클래스로 이동하기
-    public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
-        List<Map<String, String>> storedFilePaths = new ArrayList<>();
-        /*private final*/ Path rootLocation = Paths.get("C:/Users/정이권/Desktop/6기/uploads/postImage/");
-
-        if(files == null || files.isEmpty()){
-            return storedFilePaths;
-        }
-
-        //try{
-            if(!Files.exists(rootLocation)){
-                Files.createDirectories(rootLocation);
-            }
-
-            Map<String, String> t = null;
-            for(MultipartFile file : files) {
-                if(file.isEmpty()) continue;
-
-                // 고유한 파일명 생성																			   +"."+ extension
-				String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); // 확장자 이름을 가져온다 안보이던걸 보여준다
-                String filename = UUID.randomUUID().toString() +"."+ extension;// +"_"+ file.getOriginalFilename()
-                Path targetPath = rootLocation.resolve(filename);
-
-                // 파일 저장
-                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-
-                // 상대 경로 or 절대 경로 저장 (선택)
-                t = new HashMap<>();
-                t.put("fileName", file.getOriginalFilename()); // 파일명
-                t.put("filePath", "/uploads/postImage/"+ filename);      // 웹 접근용 경로
-                storedFilePaths.add(t);
-            }
-        //}catch (IOException e){
-        //    throw  new RuntimeException("파일 저장 중 오류 발생", e);
-        //}
-
-        return storedFilePaths;
-    }
+//    // TODO: 공통 클래스로 이동하기
+//    public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
+//        List<Map<String, String>> storedFilePaths = new ArrayList<>();
+//        /*private final*/ Path rootLocation = Paths.get("C:/Users/정이권/Desktop/6기/uploads/postImage/");
+//
+//        if(files == null || files.isEmpty()){
+//            return storedFilePaths;
+//        }
+//
+//        //try{
+//            if(!Files.exists(rootLocation)){
+//                Files.createDirectories(rootLocation);
+//            }
+//
+//            Map<String, String> t = null;
+//            for(MultipartFile file : files) {
+//                if(file.isEmpty()) continue;
+//
+//                // 고유한 파일명 생성																			   +"."+ extension
+//				String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); // 확장자 이름을 가져온다 안보이던걸 보여준다
+//                String filename = UUID.randomUUID().toString() +"."+ extension;// +"_"+ file.getOriginalFilename()
+//                Path targetPath = rootLocation.resolve(filename);
+//
+//                // 파일 저장
+//                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//                // 상대 경로 or 절대 경로 저장 (선택)
+//                t = new HashMap<>();
+//                t.put("fileName", file.getOriginalFilename()); // 파일명
+//                t.put("filePath", "/uploads/postImage/"+ filename);      // 웹 접근용 경로
+//                storedFilePaths.add(t);
+//            }
+//        //}catch (IOException e){
+//        //    throw  new RuntimeException("파일 저장 중 오류 발생", e);
+//        //}
+//
+//        return storedFilePaths;
+//    }
 
     @Transactional
     public Post updatePost(Long id , PostRequestDto dto, List<MultipartFile> images, Long userId) {
         Post post = postRepository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
 
         if (!post.getUser().getId().equals(userId)) {
-            throw new RuntimeException("본인 게시글만 수정 가능합니다.");
+            throw new BusinessException(ErrorCode.ACCESS_DENIED, "본인 게시글만 수정 가능합니다.");
         }
         post.setTitle(dto.getTitle());
         post.setContent(dto.getContent());
@@ -194,7 +199,11 @@ public class PostService {
 
         if (images != null && !images.isEmpty()) {  //내가 추가
             try {
-                List<Map<String, String>> imgUrls = saveFiles(images);
+                // [!!] FileService를 사용하여 POST 타입으로 파일 저장
+                List<Map<String, String>> imgUrls = fileService.saveFiles(images, FileService.UploadTarget.POST);
+
+                // (참고: 현재 로직은 기존 이미지를 삭제하지 않고 새 이미지를 '추가'합니다.)
+                // (기존 이미지 삭제 로직이 필요하다면 FileService.deleteFile()을 호출해야 합니다.)
                 //post.clearImages(); // 기존 이미지 제거
                 for (Map<String, String> imgUrl : imgUrls) {
                     PostImage postImage = new PostImage();
@@ -203,7 +212,7 @@ public class PostService {
                     post.addImage(postImage);
                 }
             } catch (IOException e) {
-                throw new RuntimeException("이미지 저장 중 오류 발생", e);
+                throw new BusinessException(ErrorCode.FILE_OPERATION_FAILED, "이미지 저장 중 오류 발생");
             }
         }
 
@@ -228,7 +237,7 @@ public class PostService {
 
         // 작성자 확인
         if (!post.getUser().getId().equals(userId)) {
-            throw new RuntimeException("본인 게시글만 삭제 가능합니다.");
+            throw new BusinessException(ErrorCode.ACCESS_DENIED, "본인 게시글만 삭제 가능합니다.");
         }
         // 논리 삭제
         post.delete();
@@ -256,7 +265,7 @@ public class PostService {
     @Transactional(readOnly = true)
     public PostDetailDto getPostForEdit(Long postId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
         return postMapper.postToPostDetailDto(post);
     }
     /*

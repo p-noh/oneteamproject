@@ -9,6 +9,8 @@ import com.example.oneteamproject.domain.post.entity.Post;
 import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.user.entity.User;
 import com.example.oneteamproject.domain.user.repository.UserRepository;
+import com.example.oneteamproject.global.exception.BusinessException;
+import com.example.oneteamproject.global.exception.ErrorCode;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,12 +27,12 @@ public class CommentService {
     private final CommentMapper commentMapper;
 
     //게시글별 댓글조회랑 페이징 적용?
-    public Page<CommentResponseDto> getCommentsByPost(Long postId, Pageable pageable, String currentUserNickName) {
-        Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
+    public Page<CommentResponseDto> getCommentsByPost(Long postId, Pageable pageable) {
+        //Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
+        Page<Comment> commentPage = commentRepository.findByPostIdAndDeletedAtIsNullOrderByPostId(postId, pageable);
 
-        return commentPage.map(comment ->
-                commentMapper.toDto(comment, comment.getUser().getNickName().equals(currentUserNickName))
-        );
+
+        return commentPage.map(commentMapper::toDto);
     }
     //유저별 댓글조회 관리자용
     public Page<CommentResponseDto> getCommentsByUser(Long userId, Pageable pageable) {
@@ -46,7 +48,7 @@ public class CommentService {
     //get 기본 단일조회
     public CommentResponseDto getCommentById(Long id){
         Comment comment =commentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
         return commentMapper.toResponseDto(comment);
     }
     //등록
@@ -55,13 +57,13 @@ public class CommentService {
         Comment comment = commentMapper.toEntity(dto);
 
         Post post = postRepository.findById(dto.getPostId())
-                .orElseThrow(() -> new RuntimeException("게시글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
         comment.addPost(post);
         //comment.setPost(post);
         //post.getComments().add(comment);
 
         User user = userRepository.findById(u.getId())
-                .orElseThrow(() -> new RuntimeException("작성자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "작성자를 찾을 수 없습니다."));
         comment.addUser(user);
         //comment.setUser(u);
 
@@ -76,18 +78,24 @@ public class CommentService {
     @Transactional
     public CommentResponseDto updateComment(Long id, CommentRequestDto dto){  //작성자 권한 체크 다른사람 이 수정할수없게 다른부분도 체크하기 하나하나 적지말고 공통 로직으로 만들자 어드민파트도
         Comment comment = commentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
 
         comment.setCommentContent(dto.getCommentContent());
         Comment updated = commentRepository.save(comment);
         return commentMapper.toResponseDto(updated);
     }
 
-    @Transactional(readOnly = true)
-    public void deleteComment(Long id) {
+    @Transactional
+    public void deleteComment(Long id, Long userId) {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));
+
+        if(!comment.getUser().getId().equals(userId)) {
+            throw new RuntimeException("본인 게시글만 삭제 가능합니다.");
+        }
+
         comment.delete();
-        commentRepository.save(comment);
+        //Comment savedComment =commentRepository.save(comment);
+        //log.debug("@@@@@@{}@@@@@@@@@@@", savedComment.getDeletedAt());
     }
 }

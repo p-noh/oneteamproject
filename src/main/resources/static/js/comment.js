@@ -85,3 +85,72 @@ $(document).ready(function() {
     console.log("postId:", postId);
     loadComments(postId);
 });*/
+
+function loadComments(){
+    let list = document.getElementById("commentList");
+    fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)
+    .then(response => response.json())
+    .then(comments => {
+    const html = comments.data.content.map(template).join("");
+    list.innerHTML = html;
+})
+    .catch(error => {
+    list.innerHTML = '댓글을 불러오는 중 오류가 발생했습니다.';
+});
+}
+
+function template(comment) {
+    return `
+    <div class="comment-item" id="comment-${comment.id}">
+        <div class="comment-id">${comment.nickName}</div>
+        <div class="comment-content">
+            ${comment.commentContent}
+            <span class="comment-date">${comment.createdAt ? comment.createdAt.split('T')[0] : ''}</span>
+        </div>
+        ${comment.email == document.getElementById("userId").value
+        ? '<div class="comment-delete" onclick="removeComment(' + comment.id + ')">삭제</div>'
+        : ''}
+    </div>
+`;
+}
+
+function addComment(event) {
+    event.preventDefault(); // 폼 기본 제출 방지
+    var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
+
+    fetch('/api/comments', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(json)
+})
+    .then(response => response.json())
+    .then(data => {
+    console.log("댓글 등록 성공:", data);
+    loadComments();
+})
+    .catch(error => console.error("댓글 등록 실패:", error));
+}
+    // 댓글 삭제
+function removeComment(commentId) {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
+
+    fetch(`/api/comments/${commentId}`, {
+        method: 'DELETE'
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("####data#######", data);
+        if (data.code === "OK") {
+            const el = document.getElementById(`comment-${commentId}`);
+            if (el) el.remove();
+            console.log("댓글 삭제 성공");
+        } else {
+            alert("삭제 실패");
+            console.error(data);
+        }
+    })
+    .catch(err => console.error("삭제 중 오류", err));
+}
+
+window.onload = loadComments;
+

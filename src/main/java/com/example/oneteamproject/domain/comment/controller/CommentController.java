@@ -30,8 +30,7 @@ public class CommentController {
             Pageable pageable,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        String currentUserNickName = userDetails != null ? userDetails.getNickName() : null;
-        Page<CommentResponseDto> page = commentService.getCommentsByPost(postId, pageable, currentUserNickName);
+        Page<CommentResponseDto> page = commentService.getCommentsByPost(postId, pageable);
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
@@ -81,12 +80,14 @@ public class CommentController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteComment(
             @PathVariable Long id,
-            @AuthenticationPrincipal CustomUserDetails userDetails // 로그인 사용자 정보
+            @AuthenticationPrincipal CustomUserDetails customUserDetails // 로그인 사용자 정보
     ) {
-        Long userId = userDetails != null ? userDetails.getUser().getId() : null;
+        Long userId = customUserDetails.getUserId();
+        //Long userId = userDetails != null ? userDetails.getUser().getId() : null;
+        //log.debug("삭제 요청 받은 댓글 ID: {}, 요청 사용자 ID: {}, 댓글 작성자 본인/관리자: {}", id, userId, );
         log.debug("삭제 요청 받은 댓글 ID: {}, 요청 사용자 ID: {}", id, userId);
 
-        commentService.deleteComment(id); // 실제 삭제 로직
+        commentService.deleteComment(id, userId); // 실제 삭제 로직
         return ResponseEntity.ok(ApiResponse.ok());
     }
 }

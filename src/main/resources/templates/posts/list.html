@@ -160,19 +160,32 @@
         <button type="submit">게시판 선택</button>
     </form>
 </div>
+@@@@@@@@@@@@@@@@2
+<div th:text="${param.sort != null and param.sort[0] == 'rating'}">aaa</div>
 
+</div>
+#######3########3
 <div class="search-bar">
     <form th:action="@{/posts}" method="get">
+        <!--/*
         <select id="sortSelect" name="sort">
-            <option value="id" th:selected="${sort == 'id'}">최신순</option>
-            <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
+            <option value="id" th:selected="${param.sort != null and param.sort[0] == 'id'}">최신순</option>
+            <option value="rating" th:selected="${param.sort != null and param.sort[0] == 'rating'}">별점순</option>
         </select>
+        */-->
+        <select id="sortSelect" name="sort">
+            <option value="id" th:selected="${condition.sort !=null and condition.sort == 'id'}">최신순</option>
+            <option value="rating" th:selected="${condition.sort !=null and condition.sort == 'rating'}">별점순</option>
+        </select>
+
         <select id="searchType" name="searchType">
-            <option value="title" th:selected="${searchType == 'title'}">제목 검색</option>
-            <option value="nickName" th:selected="${searchType == 'nickName'}">닉네임 검색</option>
-            <option value="rating" th:selected="${searchType == 'rating'}">별점 검색</option>
+            <option value="title" th:selected="${param.searchType != null and param.searchType[0] == 'title'}">제목 검색</option>
+            <option value="nickName" th:selected="${param.searchType != null and param.searchType[0] == 'nickName'}">닉네임 검색</option>
+            <option value="rating" th:selected="${param.searchType != null and param.searchType[0] == 'rating'}">별점 검색</option>
         </select>
-        <input type="text" id="boardKeyword" name="keyword" th:value="${keyword}" placeholder="검색어">
+
+        <input type="text" id="boardKeyword" name="keyword" th:value="${param.keyword}" placeholder="검색어">
+
         <select id="ratingSelect" name="rating" style="display:none;">
             <option value="">별점 선택</option>
             <option value="5" th:selected="${rating == 5}">5점</option>

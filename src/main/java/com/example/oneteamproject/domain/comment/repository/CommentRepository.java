@@ -30,7 +30,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     Page<Comment> findByPostIdOrderByCreatedAtDesc(Long postId,Pageable pageable);
 
-    Page<Comment> findByPostIdAndDeletedAtIsNull(Long postId,Pageable pageable);
+    Page<Comment> findByPostIdAndDeletedAtIsNullOrderByPostId(Long postId,Pageable pageable);
 
     // 활성(삭제 안 됨)
     Page<Comment> findByDeletedAtIsNull(Pageable pageable);
