@@ -15,6 +15,7 @@ import com.example.oneteamproject.domain.post.repository.PostRepository;
 import com.example.oneteamproject.domain.post.repository.PostUserRepository;
 
 import com.example.oneteamproject.domain.user.entity.User;
+import com.example.oneteamproject.global.config.FileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,7 @@ public class PostService {
     private final PostUserRepository postuserRepository;
     private final CommentMapper commentMapper;
     private final CommentRepository commentRepository;
+    private final FileService fileService;
     /*
     //최신순 전체 게시글
     @Transactional(readOnly = true)// 이거 안해줘서 오류 날수도 있음
@@ -111,11 +113,12 @@ public class PostService {
         // File save
         List<Map<String, String>> imgUrls = null;
         try {
-            imgUrls = saveFiles(images);//fileStorageService.upload(images);
+            // [!!] FileService를 사용하여 POST 타입으로 파일 저장
+            imgUrls = fileService.saveFiles(images, FileService.UploadTarget.POST);
 
         } catch (IOException e) {
-
-            throw new RuntimeException(e);
+            // FileService에서 BusinessException을 던지지만, 기존 로직을 유지
+            throw new RuntimeException("이미지 저장 중 오류 발생", e);
         }
 
 
@@ -137,44 +140,44 @@ public class PostService {
         return savedPost;
     }
 
-    // TODO: 공통 클래스로 이동하기
-    public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
-        List<Map<String, String>> storedFilePaths = new ArrayList<>();
-        /*private final*/ Path rootLocation = Paths.get("C:/Users/정이권/Desktop/6기/uploads/postImage/");
-
-        if(files == null || files.isEmpty()){
-            return storedFilePaths;
-        }
-
-        //try{
-            if(!Files.exists(rootLocation)){
-                Files.createDirectories(rootLocation);
-            }
-
-            Map<String, String> t = null;
-            for(MultipartFile file : files) {
-                if(file.isEmpty()) continue;
-
-                // 고유한 파일명 생성																			   +"."+ extension
-				String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); // 확장자 이름을 가져온다 안보이던걸 보여준다
-                String filename = UUID.randomUUID().toString() +"."+ extension;// +"_"+ file.getOriginalFilename()
-                Path targetPath = rootLocation.resolve(filename);
-
-                // 파일 저장
-                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-
-                // 상대 경로 or 절대 경로 저장 (선택)
-                t = new HashMap<>();
-                t.put("fileName", file.getOriginalFilename()); // 파일명
-                t.put("filePath", "/uploads/postImage/"+ filename);      // 웹 접근용 경로
-                storedFilePaths.add(t);
-            }
-        //}catch (IOException e){
-        //    throw  new RuntimeException("파일 저장 중 오류 발생", e);
-        //}
-
-        return storedFilePaths;
-    }
+//    // TODO: 공통 클래스로 이동하기
+//    public List<Map<String, String>> saveFiles(List<MultipartFile> files) throws IOException {
+//        List<Map<String, String>> storedFilePaths = new ArrayList<>();
+//        /*private final*/ Path rootLocation = Paths.get("C:/Users/정이권/Desktop/6기/uploads/postImage/");
+//
+//        if(files == null || files.isEmpty()){
+//            return storedFilePaths;
+//        }
+//
+//        //try{
+//            if(!Files.exists(rootLocation)){
+//                Files.createDirectories(rootLocation);
+//            }
+//
+//            Map<String, String> t = null;
+//            for(MultipartFile file : files) {
+//                if(file.isEmpty()) continue;
+//
+//                // 고유한 파일명 생성																			   +"."+ extension
+//				String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); // 확장자 이름을 가져온다 안보이던걸 보여준다
+//                String filename = UUID.randomUUID().toString() +"."+ extension;// +"_"+ file.getOriginalFilename()
+//                Path targetPath = rootLocation.resolve(filename);
+//
+//                // 파일 저장
+//                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//                // 상대 경로 or 절대 경로 저장 (선택)
+//                t = new HashMap<>();
+//                t.put("fileName", file.getOriginalFilename()); // 파일명
+//                t.put("filePath", "/uploads/postImage/"+ filename);      // 웹 접근용 경로
+//                storedFilePaths.add(t);
+//            }
+//        //}catch (IOException e){
+//        //    throw  new RuntimeException("파일 저장 중 오류 발생", e);
+//        //}
+//
+//        return storedFilePaths;
+//    }
 
     @Transactional
     public Post updatePost(Long id , PostRequestDto dto, List<MultipartFile> images, Long userId) {
@@ -194,7 +197,11 @@ public class PostService {
 
         if (images != null && !images.isEmpty()) {  //내가 추가
             try {
-                List<Map<String, String>> imgUrls = saveFiles(images);
+                // [!!] FileService를 사용하여 POST 타입으로 파일 저장
+                List<Map<String, String>> imgUrls = fileService.saveFiles(images, FileService.UploadTarget.POST);
+
+                // (참고: 현재 로직은 기존 이미지를 삭제하지 않고 새 이미지를 '추가'합니다.)
+                // (기존 이미지 삭제 로직이 필요하다면 FileService.deleteFile()을 호출해야 합니다.)
                 //post.clearImages(); // 기존 이미지 제거
                 for (Map<String, String> imgUrl : imgUrls) {
                     PostImage postImage = new PostImage();
