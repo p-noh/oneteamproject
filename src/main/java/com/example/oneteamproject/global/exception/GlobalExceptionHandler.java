@@ -4,6 +4,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,7 +15,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
-@ControllerAdvice
+@ControllerAdvice(annotations = Controller.class)
+@Order(2)
 public class GlobalExceptionHandler {
 
     private String back(HttpServletRequest req) {

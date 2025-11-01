@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 
 @Controller
 @PreAuthorize("hasRole('ADMIN')")
+
 public class AdminWebController {
 
     @GetMapping("/admin")

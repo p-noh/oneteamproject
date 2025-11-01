@@ -37,6 +37,7 @@ public class AdminPostController {
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
+
     /** 단건 조회: 삭제된 글 포함 */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AdminPostDetailDTO>> getOne(@PathVariable Long id) {
@@ -51,14 +52,12 @@ public class AdminPostController {
         return ResponseEntity.ok(ApiResponse.ok());
     }
 
-    // TODO : 벌크 삭제
+    // 벌크삭제
     @DeleteMapping("/bulk")
     public ResponseEntity<ApiResponse<Void>> deleteMultiple(@RequestBody List<Long> ids) {
         adminPostService.deletePosts(ids);
         return ResponseEntity.ok(ApiResponse.ok());
     }
-
-
 
     // 검색 추가
     @GetMapping("/search")
@@ -72,6 +71,4 @@ public class AdminPostController {
         Page<AdminPostSummaryDTO> page = adminPostService.searchPosts(keyword, type, onlyDeleted, boardId, pageable);
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
-
-
 }

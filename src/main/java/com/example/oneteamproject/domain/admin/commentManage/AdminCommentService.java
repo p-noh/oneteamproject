@@ -1,4 +1,3 @@
-// src/main/java/com/example/oneteamproject/domain/admin/service/AdminCommentService.java
 package com.example.oneteamproject.domain.admin.commentManage;
 
 import com.example.oneteamproject.domain.comment.entity.Comment;
@@ -60,7 +59,7 @@ public class AdminCommentService {
         }
     }
 
-    // ✅ 게시판 + 삭제여부 기반 목록 조회
+    // 게시판 + 삭제여부 기반 목록 조회
     public Page<AdminCommentSummaryDTO> list(boolean onlyDeleted, Long boardId, Pageable pageable) {
         Page<Comment> page;
         if (onlyDeleted) {
@@ -75,7 +74,7 @@ public class AdminCommentService {
         return page.map(this::toSummary);
     }
 
-    // ✅ 검색 기능
+    // 검색 기능
     public Page<AdminCommentSummaryDTO> search(String type, String keyword, boolean onlyDeleted, Long boardId, Pageable pageable) {
         Page<Comment> page;
         switch (type) {
@@ -87,7 +86,7 @@ public class AdminCommentService {
         return page.map(this::toSummary);
     }
 
-    // ✅ 벌크 삭제
+    // 벌크 삭제
     @Transactional
     public void softDeleteBulk(List<Long> ids) {
         commentRepository.softDeleteByIds(ids);

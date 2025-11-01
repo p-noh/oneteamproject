@@ -1,12 +1,16 @@
 package com.example.oneteamproject.global.exception;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.stream.Collectors;
 
 @Slf4j
 @ControllerAdvice(annotations = Controller.class)
@@ -17,44 +21,62 @@ public class MvcExceptionHandler {
         return (ref == null || ref.isBlank()) ? "/" : ref;
     }
 
+    // 1. BusinessException (서비스 예외)
     @ExceptionHandler(BusinessException.class)
     public String handleBusiness(BusinessException e, HttpServletRequest req, RedirectAttributes ra) {
-        log.warn("[Business] {}", e.getMessage());
+        ErrorCode code = e.getErrorCode();
+        log.warn("[BusinessException] {} - {}", code.name(), code.getDefaultMessage(), e);
 
-        // 비즈니스 예외 상세 로그 출력
-        log.error("BusinessException: ", e);
-
-        ra.addFlashAttribute("errorMessage", e.getMessage());
+        ra.addFlashAttribute("warnMessage", code.getDefaultMessage()); // 👈 'warnMessage'로 변경
         return "redirect:" + back(req);
     }
 
+    // 2. @Valid 실패 시 (@ModelAttribute)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public String handleBind(MethodArgumentNotValidException e, HttpServletRequest req, RedirectAttributes ra) {
+    public String handleValidation(MethodArgumentNotValidException e, HttpServletRequest req, RedirectAttributes ra) {
         String msg = e.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
-                .reduce((a, b) -> a + ", " + b).orElse("입력값을 확인해주세요.");
+                .collect(Collectors.joining(", "));
 
-        log.error("MethodArgumentNotValidException: ", e);
-
-        ra.addFlashAttribute("errorMessage", msg);
+        log.warn("[ValidationException] {}", msg, e);
+        ra.addFlashAttribute("errorMessage", msg); // 👈 'errorMessage'로 변경
         return "redirect:" + back(req);
     }
 
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public String handleConstraint(ConstraintViolationException e, HttpServletRequest req, RedirectAttributes ra) {
+        log.warn("[ValidationException] {}", e.getMessage(), e);
+
+        ra.addFlashAttribute("errorMessage", e.getMessage()); // 👈 'errorMessage'로 변경
+        return "redirect:" + back(req);
+    }
+
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public String handleEntityNotFound(EntityNotFoundException e, HttpServletRequest req, RedirectAttributes ra) {
+        log.warn("[EntityNotFoundException] {}", e.getMessage(), e);
+
+        ra.addFlashAttribute("errorMessage", e.getMessage()); // 👈 'errorMessage'로 변경
+        return "redirect:" + back(req);
+    }
+
+    // 5. IllegalArgumentException
+    // 💡 변경: 'alert' 대신 'errorMessage' 사용
     @ExceptionHandler(IllegalArgumentException.class)
-    public String handleIllegal(IllegalArgumentException e, HttpServletRequest req, RedirectAttributes ra) {
-        log.error("IllegalArgumentException: ", e);
+    public String handleIllegalArgument(IllegalArgumentException e, HttpServletRequest req, RedirectAttributes ra) {
+        log.warn("[IllegalArgumentException] {}", e.getMessage(), e);
 
-        ra.addFlashAttribute("errorMessage", e.getMessage());
+        ra.addFlashAttribute("errorMessage", e.getMessage()); // 👈 'errorMessage'로 변경
         return "redirect:" + back(req);
     }
 
+    // 6. 처리하지 못한 모든 예외
     @ExceptionHandler(Exception.class)
-    public String handleEtc(Exception e, HttpServletRequest req, RedirectAttributes ra) {
-        log.error("[Unhandled]", e);
+    public String handleGeneric(Exception e, RedirectAttributes ra) {
+        log.error("[Unhandled Exception]", e);
 
-        log.error("Unhandled Exception: ", e);
-
-        ra.addFlashAttribute("errorMessage", "처리 중 오류가 발생했습니다.");
-        return "redirect:" + back(req);
+        ra.addFlashAttribute("errorMessage", "처리 중 오류가 발생했습니다."); // 👈 'errorMessage'로 변경
+        return "redirect:/error";
     }
 }

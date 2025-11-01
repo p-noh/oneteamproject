@@ -50,6 +50,7 @@ public class AdminPostService {
 
         return page.map(this::toSummary);
     }
+
     // 단건 조회 (삭제 포함)
     @Transactional(readOnly = true)
     public AdminPostDetailDTO findPostById(Long id) {
@@ -67,7 +68,7 @@ public class AdminPostService {
         }
     }
 
-    // TODO : 벌크 삭제
+    // 벌크 삭제
     public void deletePosts(List<Long> ids) {
         List<Post> posts = postRepository.findAllById(ids);
         posts.forEach(p -> {

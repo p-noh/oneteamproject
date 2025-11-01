@@ -13,4 +13,17 @@ public class BusinessException extends RuntimeException {
         this.errorCode = errorCode;
         this.messageArgs = messageArgs;
     }
+
+    public BusinessException(ErrorCode errorCode, String message) {
+        super(message != null ? message : errorCode.getDefaultMessage());
+        this.errorCode = errorCode;
+        this.messageArgs = null;
+    }
+
+    public BusinessException(ErrorCode errorCode) {
+        super(errorCode.getDefaultMessage());
+        this.errorCode = errorCode;
+        this.messageArgs = null;
+    }
+
 }

@@ -81,37 +81,7 @@ public class AdminUserService {
                 .orElseThrow(() -> new EntityNotFoundException("회원을 찾을 수 없습니다."));
         return toDetailDTO(user);
     }
-/*
 
-    // 회원 상태 변경 (활성 / 정지 / 탈퇴)
-    public AdminUserDetailDTO updateUser(Long id, AdminUserRequestDTO dto) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("회원을 찾을 수 없습니다."));
-        UserStatus curr = user.getUserStatus();
-        UserStatus newStatus = dto.getUserStatus();
-        if(curr == UserStatus.WITHDRAWN){
-            throw new BusinessException(ErrorCode.CONFLICT, "탈퇴한 회원의 상태는 변경할 수 없습니다.");
-        }
-        if(curr == newStatus) {
-            throw new IllegalStateException("이미 "+newStatus+"상태 입니다.");
-        }
-        user.changeUserStatus(dto.getUserStatus());
-        if (dto.getUserStatus() == UserStatus.WITHDRAWN) {
-            user.delete(); // soft delete 시점은 "탈퇴로 바뀔 때"
-        }
-        return toDetailDTO(user);
-    }
-
-*/
-/*
-
-    // 삭제(탈퇴)
-    public void deleteUser(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("회원을 찾을 수 없습니다."));
-        user.delete();
-    }
-*/
     // 회원 작성 글 조회
     @Transactional(readOnly = true)
     public Page<AdminUserPostDTO> getUserPosts(Long userId, Pageable pageable) {
@@ -120,7 +90,6 @@ public class AdminUserService {
         Page<Post> page = postRepository.findByUser_Id(userId, pageable);
         return page.map(this::toPostDTO);
     }
-
 
     // 회원 작성 댓글 조회
     @Transactional(readOnly = true)
@@ -156,12 +125,20 @@ public class AdminUserService {
             throw new EntityNotFoundException("해당 ID의 회원을 찾을 수 없습니다.");
         }
 
+        boolean hasError = false;
+
         for (User user : users) {
-            try{
+//            applyStatusChange(user, newStatus);
+            try {
                 applyStatusChange(user, request.getStatus());
-            } catch (Exception e){
+            } catch (BusinessException e) {
                 log.warn("사용자 상태 변경 실패: id:{}, email:{}", user.getId(), user.getEmail(), e);
+                hasError = true;
             }
+        }
+
+        if (hasError) {
+            throw new BusinessException(ErrorCode.CONFLICT, "일부 회원의 상태를 변경할 수 없습니다.");
         }
     }
 
@@ -181,7 +158,6 @@ public class AdminUserService {
             user.changeUserStatus(newStatus);
         }
     }
-
 
     // DTO 변환 메서드들
     private AdminUserSummaryDTO toSummaryDTO(User user) {
@@ -235,5 +211,4 @@ public class AdminUserService {
     private LocalDate safeDate(LocalDateTime dateTime) {
         return dateTime != null ? dateTime.toLocalDate() : null;
     }
-
 }

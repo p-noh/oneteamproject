@@ -3,6 +3,7 @@ package com.example.oneteamproject.domain.admin.web;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -10,47 +11,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/admin/comments")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminCommentWebController {
-/*
-    private final AdminCommentService adminCommentService;
-
     @GetMapping
-    public String manage(
-            @RequestParam(defaultValue = "false") boolean onlyDeleted,
-            @RequestParam(required = false) Long postId,
-            @RequestParam(required = false) Long userId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "id,desc") String sort,
-            Model model
-    ) {
-        Sort sortSpec;
-        try {
-            String[] parts = sort.split(",", 2);
-            sortSpec = Sort.by("asc".equalsIgnoreCase(parts[1]) ? Sort.Direction.ASC : Sort.Direction.DESC, parts[0]);
-        } catch (Exception e) {
-            sortSpec = Sort.by(Sort.Direction.DESC, "id");
-        }
-        Pageable pageable = PageRequest.of(page, size, sortSpec);
-        Page<AdminCommentSummaryDTO> result = adminCommentService.list(onlyDeleted, postId, userId, pageable);
-
-        model.addAttribute("page", result);
-        model.addAttribute("onlyDeleted", onlyDeleted);
-        model.addAttribute("postId", postId);
-        model.addAttribute("userId", userId);
-        model.addAttribute("sort", sort);
-        model.addAttribute("size", size);
-
-        return "admin/commentManage";
-    }
-
-    @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model) {
-        AdminCommentSummaryDTO dto = adminCommentService.getOne(id);
-        model.addAttribute("comment", dto);
-        return "admin/commentDetail";
-    }*/
-    @GetMapping
-    public String commentManage(){
+    public String commentManage(Model model) {
+        model.addAttribute("headerTitle", "댓글 관리");
         return "admin/comments";
     }
 }

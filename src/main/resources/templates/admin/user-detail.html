@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/_layout :: layout(~{::content}, '회원 상세보기', '회원 상세보기')}">
+
+<!--
+<th:block th:fragment="content">
+-->
+<section class="page usesr-detail-page" th:fragment="content">
+
+    <div class="admin-container" th:data-user-id="${userId}">
+<!--
+        <h2 class="page-title">회원 상세보기</h2>
+-->
+
+        <!-- 1차 탭 -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="profileTab">프로필</button>
+            <button class="tab-btn" data-tab="activityTab">활동</button>
+        </div>
+
+        <!-- 프로필 -->
+        <div id="profileTab" class="tab-content active">
+            <div class="profile-box">
+                <img id="profileImage" src="/img/avatar-default.png" alt="프로필 이미지" width="120" height="120">
+                <div class="profile-info">
+                    <p><strong>이름:</strong> <span id="userName">-</span></p>
+                    <p><strong>닉네임:</strong> <span id="nickName">-</span></p>
+                    <p><strong>이메일:</strong> <span id="email">-</span></p>
+                    <p><strong>회원 상태:</strong> <span id="userStatus">-</span></p>
+                    <p><strong>생년월일:</strong> <span id="birthDate">-</span></p>
+                    <p><strong>가입일:</strong> <span id="joinedAt">-</span></p>
+                    <p><strong>최근 방문:</strong> <span id="lastLoginAt">-</span></p>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <label>상태 변경:</label>
+                <select id="statusSelect">
+                    <option value="ACTIVE">활동중</option>
+                    <option value="SUSPENDED">정지</option>
+                    <option value="WITHDRAWN">탈퇴</option>
+                </select>
+                <button id="applyStatusBtn" class="btn">적용</button>
+            </div>
+        </div>
+
+        <!-- 활동 -->
+        <div id="activityTab" class="tab-content" style="display:none;">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" data-subtab="postTab">게시글</button>
+                <button class="sub-tab-btn" data-subtab="commentTab">댓글</button>
+            </div>
+
+            <!-- 게시글 목록 -->
+            <div id="postTab" class="sub-tab-content active">
+                <div class="bulk-bar">
+                    <button id="deletePostsBtn" class="btn small danger">선택 삭제</button>
+                </div>
+                <table class="admin-table" id="postTable">
+                    <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAllPosts"></th>
+                        <th>ID</th>
+                        <th>제목</th>
+                        <th>상태</th>
+                        <th>등록일</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="pagination" id="postPagination"></div>
+            </div>
+
+            <!-- 댓글 목록 -->
+            <div id="commentTab" class="sub-tab-content" style="display:none;">
+                <div class="bulk-bar">
+                    <button id="deleteCommentsBtn" class="btn small danger">선택 삭제</button>
+                </div>
+                <table class="admin-table" id="commentTable">
+                    <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAllComments"></th>
+                        <th>ID</th>
+                        <th>내용</th>
+                        <th>상태</th>
+                        <th>등록일</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="pagination" id="commentPagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/admin-user-detail.js(v=${#dates.createNow().time})}"></script>
+<!--
+</th:block>
+-->
+</section>
+</html>
