@@ -73,7 +73,7 @@ async function loadPosts(page = 1) {
         renderPagination();
     } catch (err) {
         console.error('게시글 로드 실패:', err);
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#dc2626;">데이터 로드 실패</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="error-text">데이터 로드 실패</td></tr>`;
     }
 }
 
@@ -81,30 +81,30 @@ async function loadPosts(page = 1) {
 function renderPosts(list) {
     tableBody.innerHTML = '';
     if (!list || list.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="padding:12px; text-align:center; color:var(--muted);">게시글이 없습니다.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="empty-text">게시글이 없습니다.</td></tr>`;
         return;
     }
 
     list.forEach(post => {
         const tr = document.createElement('tr');
+        const deletedClass = post.deletedAt ? 'deleted-text' : '';
+
         tr.innerHTML = `
-          <td style="padding:8px; text-align:center;">
-              <input type="checkbox" class="rowCheck" value="${post.postId}">
-          </td>
-          <td style="padding:8px;">${post.boardName}</td>
-          <td style="padding:8px; color:#111827; cursor:pointer; text-decoration:underline;">${post.title}</td>
-          <td style="padding:8px; color:#2563eb; cursor:pointer; text-decoration:underline;">${post.nickName}</td>
-          <td style="padding:8px;">${formatDate(post.createdAt)}</td>
-          <td style="padding:8px; color:${post.deletedAt ? '#dc2626' : 'var(--muted)'};">${formatDate(post.deletedAt)}</td>
+          <td><input type="checkbox" class="rowCheck" value="${post.postId}"></td>
+          <td>${post.boardName}</td>
+          <td class="clickable-title">${post.title}</td>
+          <td class="clickable-author">${post.nickName}</td>
+          <td>${formatDate(post.createdAt)}</td>
+          <td class="${deletedClass}">${formatDate(post.deletedAt)}</td>
         `;
 
         // 제목 클릭 → 게시글 상세로
-        tr.children[2].addEventListener('click', () => {
+        tr.querySelector('.clickable-title').addEventListener('click', () => {
             window.location.href = `/posts/${post.postId}`;
         });
 
         // 작성자 클릭 → 유저 상세로
-        tr.children[3].addEventListener('click', () => {
+        tr.querySelector('.clickable-author').addEventListener('click', () => {
             window.location.href = `/admin/user-detail/${post.userId}`;
         });
 
@@ -135,22 +135,15 @@ function renderPagination() {
         btn.textContent = label;
         btn.disabled = !enabled;
         btn.onclick = onClick;
-        btn.style.cssText = `
-            min-width:32px;
-            height:32px;
-            border:1px solid #d1d5db;
-            border-radius:6px;
-            background:${active ? '#111827' : '#fff'};
-            color:${active ? '#fff' : '#374151'};
-            cursor:${enabled ? 'pointer' : 'not-allowed'};
-        `;
+        if (active) btn.classList.add('active');
+        btn.classList.add('page-btn');
         return btn;
     };
 
     const addEllipsis = () => {
         const span = document.createElement('span');
         span.textContent = '...';
-        span.style.cssText = 'padding:6px 8px; color:#9ca3af;';
+        span.classList.add('ellipsis');
         pagination.appendChild(span);
     };
 
@@ -193,7 +186,7 @@ searchBtn.addEventListener('click', async () => {
     }
 });
 
-// 엔터키로 검색
+// --- 엔터키로 검색
 searchKeyword.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
         e.preventDefault();

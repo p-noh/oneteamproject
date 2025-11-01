@@ -261,372 +261,163 @@ a {
 }
 
 /* ===== 회원 상세 페이지 ===== */
-/*
 
-!* 탭 공통 *!
+/* 상단 탭 (프로필 / 활동) */
 .tabs {
     display: flex;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
+    gap: 12px;
     margin-bottom: 20px;
+    border-bottom: 2px solid #e5e7eb;
 }
-
 .tab-btn {
-    background: none;
-    border: none;
     padding: 10px 18px;
-    font-size: 15px;
-    color: var(--muted);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: color 0.2s, border-color 0.2s;
-}
-.tab-btn:hover { color: var(--text); }
-.tab-btn.is-active {
-    color: var(--brand);
-    font-weight: 600;
-    border-color: var(--brand);
-}
-
-.tab-panel {
-    display: none;
-}
-.tab-panel.is-active {
-    display: block;
-}
-
-!* ===== 프로필 카드 ===== *!
-.profile-card {
-    display: flex;
-    gap: 24px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-.avatar {
-    flex-shrink: 0;
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: #f3f4f6;
-}
-.avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 20px;
-    width: 100%;
-}
-
-.field {
-    display: flex;
-    flex-direction: column;
-    font-size: 14px;
-}
-
-.field .label {
-    color: var(--muted);
-    margin-bottom: 4px;
-    font-size: 13px;
-}
-.field .value {
-    color: var(--text);
-    font-weight: 500;
-}
-
-!* 상태 뱃지 *!
-.badge {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    text-align: center;
-}
-.badge.ACTIVE { background: #dcfce7; color: #15803d; }
-.badge.SUSPENDED { background: #fef9c3; color: #ca8a04; }
-.badge.WITHDRAWN { background: #fee2e2; color: #b91c1c; }
-
-!* 상태 변경 박스 *!
-.status-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.status-label {
-    font-size: 14px;
-    color: var(--muted);
-}
-.status-box select {
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 14px;
-    background: white;
-}
-.btn.primary {
-    background-color: var(--brand);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 14px;
-    cursor: pointer;
-    font-size: 14px;
-}
-.btn.primary:hover { background-color: #1f56d6; }
-
-.btn.danger {
-    background: #dc2626;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 14px;
-    cursor: pointer;
-}
-.btn.danger:disabled {
-    background: #f3f4f6;
-    color: #9ca3af;
-    cursor: default;
-}
-
-!* ===== 활동 탭 ===== *!
-.subtabs {
-    display: flex;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
-}
-.subtab-btn {
-    background: none;
-    border: none;
-    padding: 8px 14px;
-    color: var(--muted);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-}
-.subtab-btn.is-active {
-    color: var(--brand);
-    font-weight: 600;
-    border-color: var(--brand);
-}
-
-.list-panel { display: none; }
-.list-panel.is-active { display: block; }
-
-.table-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 10px;
-}
-
-.list-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-}
-.list-table th {
-    background: var(--table-header);
-    font-weight: 600;
-    padding: 10px;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-}
-.list-table td {
-    padding: 10px;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-}
-.list-table tr:hover { background: #f9fafb; }
-
-.list-table input[type="checkbox"] {
-    transform: scale(1.1);
-}
-
-!* ===== 페이징 ===== *!
-.pagination {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin-top: 14px;
-}
-.pagination button {
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: #fff;
-    cursor: pointer;
-}
-.pagination button.is-active {
-    background: var(--brand);
-    color: #fff;
-    border-color: var(--brand);
-}
-
-!* ===== 반응형 ===== *!
-@media (max-width: 768px) {
-    .profile-card {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-    .profile-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-*/
-/* ===== 유저 상세 ===== */
-.tabs {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
-}
-
-.tab-btn {
-    padding: 10px 20px;
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
+    color: #6b7280;
     font-weight: 500;
     cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+    color: #111827;
+    border-color: #d1d5db;
 }
 
 .tab-btn.active {
-    border-bottom-color: var(--brand);
     color: var(--brand);
+    border-color: var(--brand);
+    font-weight: 600;
 }
 
-.profile-card {
-    display: flex;
-    gap: 24px;
-    border: 1px solid var(--border);
+/* ===== 프로필 / 활동 탭 내용 구분 ===== */
+.tab-content {
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 24px;
-    background: var(--panel);
+    margin-top: 8px;
 }
 
-.profile-left {
-    flex: 0 0 200px;
+/* 프로필 영역 */
+.profile-box {
     display: flex;
-    justify-content: center;
     align-items: center;
-}
-
-.profile-img {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    object-fit: cover;
+    gap: 24px;
+    padding: 20px;
+    background: #fff;
     border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.profile-table th {
-    text-align: left;
-    width: 120px;
-    color: var(--muted);
-    font-weight: 500;
-}
-.profile-table td {
-    padding-right: 16px;
+.profile-box img {
+    border-radius: 50%;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
 }
 
-.status-section {
-    margin-top: 16px;
+.profile-info p {
+    margin: 4px 0;
+    color: var(--text);
+}
+
+/* 상태 변경 영역 */
+.action-bar {
     display: flex;
-    gap: 8px;
     align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
 }
 
-.btn-primary {
-    background-color: var(--brand);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 12px;
-    cursor: pointer;
+.action-bar label {
+    font-weight: 500;
+    color: var(--text);
 }
-.btn-primary:hover {
-    background-color: #1e55d6;
-}
-.tab-content { display: none; }
-.tab-content.active, .tab-content[style*="block"] { display: block; }
 
+/* 2차 탭 (게시글 / 댓글) */
 .sub-tabs {
     display: flex;
     gap: 8px;
-    margin-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 16px;
 }
 
 .sub-tab-btn {
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    padding: 8px 14px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #6b7280;
+    font-size: 14px;
     cursor: pointer;
-    background: #fff;
+    transition: all 0.2s ease;
 }
+
+.sub-tab-btn:hover {
+    color: #111827;
+    border-color: #d1d5db;
+}
+
 .sub-tab-btn.active {
-    background: var(--brand);
-    color: white;
+    color: var(--brand);
+    font-weight: 600;
     border-color: var(--brand);
 }
-.sub-tab-content { display: none; }
-.sub-tab-content.active { display: block; }
 
+/* ===== 콘텐츠 카드 ===== */
+.sub-tab-content {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 8px;
+}
+
+/* ===== 선택 삭제 바 ===== */
 .bulk-bar {
     display: flex;
     justify-content: flex-end;
     margin-bottom: 10px;
 }
 
-.btn.small {
-    font-size: 13px;
-    padding: 4px 8px;
+
+/* 테이블 공통 */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
 }
 
-.btn.danger {
-    background: #dc2626;
-    color: white;
-    border: 1px solid #b91c1c;
+.admin-table thead {
+    background: var(--table-header);
 }
-.btn.danger:hover {
-    background: #b91c1c;
+
+.admin-table th,
+.admin-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 14px;
 }
-.status.active {
-    color: #16a34a;
+
+.admin-table th {
+    color: var(--muted);
     font-weight: 600;
 }
-.status.withdrawn {
-    color: #b91c1c;
-    font-weight: 600;
-}
+
+/* 페이지네이션 */
 .pagination {
-    margin-top: 10px;
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 6px;
+    margin-top: 16px;
 }
-.pagination button {
-    padding: 4px 8px;
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 4px;
-    cursor: pointer;
-}
-.pagination button.active {
-    background: var(--brand);
-    color: white;
-    border-color: var(--brand);
-}
-
