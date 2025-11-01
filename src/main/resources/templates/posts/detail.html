@@ -125,7 +125,7 @@
     <!-- 수정/삭제 -->
     <div class="post-actions" th:if="${#authentication.name == post.user.email}">
         <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
-        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+        <form id="deletePostForm" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
               onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
             <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
         </form>

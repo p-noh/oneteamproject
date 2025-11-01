@@ -212,6 +212,7 @@
 <div style="max-width:1000px; margin:10px auto; display:flex; justify-content:flex-end;">
     <div class="pagination" th:if="${totalPages > 1}">
         <a th:if="${currentPage > 1}" th:href="@{/posts(page=${currentPage-1})}">&lt;</a>
+
         <a th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
            th:href="@{/posts(page=${pageNum})}"
            th:text="${pageNum}"
@@ -238,5 +239,6 @@
     searchType.addEventListener('change', updateSearchInputs);
     document.addEventListener('DOMContentLoaded', updateSearchInputs);
 </script>
+<div th:replace="~{common/swal :: hooks}"></div>
 </body>
 </html>

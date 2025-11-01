@@ -88,12 +88,7 @@ public class CommentService {
     @Transactional
     public void deleteComment(Long id, Long userId) {
         Comment comment = commentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("댓글을 찾을 수 없습니다."));
-
-        if(!comment.getUser().getId().equals(userId)) {
-            throw new RuntimeException("본인 게시글만 삭제 가능합니다.");
-        }
-
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
         comment.delete();
         //Comment savedComment =commentRepository.save(comment);
         //log.debug("@@@@@@{}@@@@@@@@@@@", savedComment.getDeletedAt());

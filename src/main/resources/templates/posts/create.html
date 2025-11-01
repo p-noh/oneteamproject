@@ -225,15 +225,7 @@
 </div>
 
 <script>
-    function validateAndSubmit(formId, message) {
-        const form = document.getElementById(formId);
-        if (form.checkValidity()) {
-            // HTML5 유효성 검사 통과 시 (2번 사진)
-            confirmForm(formId, message);
-        } else {
-            form.reportValidity();
-        }
-    }
+
 
     const fileInput = document.getElementById('fileInput');
     const previewImage = document.getElementById('previewImage');
