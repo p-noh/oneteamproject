@@ -39,7 +39,7 @@ async function loadBoards() {
 // --- 댓글 목록 로드
 async function loadComments(page = 1) {
     try {
-        let url = `${apiBase}?page=${page - 1}`;
+        let url = `${apiBase}?page=${page}`;
         const params = [];
         const onlyDeleted = document.getElementById('deletedFilter').value;
         const boardId = document.getElementById('boardFilter').value;
