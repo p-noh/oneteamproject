@@ -1,13 +1,12 @@
 package com.example.oneteamproject.domain.admin.userManage;
 
-import com.example.oneteamproject.domain.user.repository.UserRepository;
 import com.example.oneteamproject.global.common.ApiResponse;
 import com.example.oneteamproject.global.common.PagePayload;
+import com.example.oneteamproject.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -56,7 +55,6 @@ public class AdminUserController {
         return ResponseEntity.ok(ApiResponse.ok(PagePayload.from(page)));
     }
 
-
     // 회원 상태 변경(활성/정지/탈퇴 등)
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<AdminUserDetailDTO>> updateUserStatus(
@@ -72,8 +70,13 @@ public class AdminUserController {
     public ResponseEntity<ApiResponse<Void>> updateUserStatusBulk(
             @RequestBody AdminUserBulkUpdateRequest request
     ) {
-        adminUserService.updateUserStatusBulk(request);
-        return ResponseEntity.ok(ApiResponse.ok());
+        try{
+            adminUserService.updateUserStatusBulk(request);
+            return ResponseEntity.ok(ApiResponse.ok());
+        } catch(BusinessException e){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(e.getErrorCode().toString(), e.getMessage()));
+        }
     }
 
 }

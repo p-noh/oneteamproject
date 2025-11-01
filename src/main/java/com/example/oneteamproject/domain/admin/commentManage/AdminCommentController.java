@@ -19,17 +19,6 @@ public class AdminCommentController {
 
     private final AdminCommentService adminCommentService;
 
-    /*@GetMapping
-    public ApiResponse<PagePayload<AdminCommentSummaryDTO>> list(
-            @RequestParam(defaultValue = "false") boolean onlyDeleted,
-            @RequestParam(required = false) Long postId,
-            @RequestParam(required = false) Long userId,
-            Pageable pageable
-    ) {
-        Page<AdminCommentSummaryDTO> page = adminCommentService.list(onlyDeleted, postId, userId, pageable);
-        return ApiResponse.ok(PagePayload.from(page));
-    }*/
-
     @GetMapping("/{id}")
     public ApiResponse<AdminCommentSummaryDTO> getOne(@PathVariable Long id) {
         return ApiResponse.ok(adminCommentService.getOne(id));
@@ -45,7 +34,7 @@ public class AdminCommentController {
     @GetMapping
     public ApiResponse<PagePayload<AdminCommentSummaryDTO>> list(
             @RequestParam(defaultValue = "false") boolean onlyDeleted,
-            @RequestParam(required = false) Long boardId,   // ✅ 게시판 필터 추가
+            @RequestParam(required = false) Long boardId,   // 게시판 필터 추가
             Pageable pageable
     ) {
         Page<AdminCommentSummaryDTO> page = adminCommentService.list(onlyDeleted, boardId, pageable);

@@ -1,8 +1,8 @@
 package com.example.oneteamproject.domain.admin.web;
 
-import com.example.oneteamproject.domain.board.service.AdminBoardService;
 import com.example.oneteamproject.domain.board.dto.BoardRequestDTO;
 import com.example.oneteamproject.domain.board.dto.BoardResponseDTO;
+import com.example.oneteamproject.domain.board.service.AdminBoardService;
 import com.example.oneteamproject.global.common.PagePayload;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class AdminBoardWebController {
 
     private final AdminBoardService adminBoardService;
 
-    /** 목록 화면: onlyDeleted=true면 삭제목록 탭 */
+    /** 게시판 목록 */
     @GetMapping
     public String list(@RequestParam(defaultValue = "false") boolean onlyDeleted,
                        Pageable pageable,
@@ -30,18 +30,17 @@ public class AdminBoardWebController {
                        @ModelAttribute("message") String flashMessage) {
 
         PagePayload<BoardResponseDTO> payload =
-                // 서비스는 Page<DTO>를 반환 -> PagePayload로 변환한 wrapper 버전이 있으면 사용하고,
-                // 없다면 컨트롤러에서 직접 PagePayload.from(page)로 감싸도 됨.
                 PagePayload.from(adminBoardService.findBoards(onlyDeleted, pageable));
 
         model.addAttribute("page", payload);
         model.addAttribute("onlyDeleted", onlyDeleted);
         model.addAttribute("boardRequest", new BoardRequestDTO());
         model.addAttribute("message", flashMessage);
+        model.addAttribute("headerTitle", "게시판 관리");
         return "admin/boards";
     }
 
-    /** 생성 */
+    /** 게시판 생성 */
     @PostMapping
     public String create(@Valid @ModelAttribute("boardRequest") BoardRequestDTO dto,
                          BindingResult bindingResult,
@@ -56,7 +55,7 @@ public class AdminBoardWebController {
         return "redirect:/admin/boards?onlyDeleted=" + onlyDeleted;
     }
 
-    /** 수정 */
+    /** 게시판 수정 */
     @PostMapping("/{id}/edit")
     public String update(@PathVariable Long id,
                          @Valid @ModelAttribute("boardRequest") BoardRequestDTO dto,
@@ -72,7 +71,7 @@ public class AdminBoardWebController {
         return "redirect:/admin/boards?onlyDeleted=" + onlyDeleted;
     }
 
-    /** 삭제(soft) */
+    /** 게시판 삭제 */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id,
                          RedirectAttributes ra,

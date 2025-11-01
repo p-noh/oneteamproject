@@ -2,11 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/_layout :: layout(~{::content}, '회원 관리', '회원 관리')}">
 
-<th:block th:fragment="content">
-    <!-- 여기로 옮김 -->
-    <link th:href="@{/css/admin-users.css(v=${#dates.createNow().time})}"
-          href="/css/admin-users.css"/>
-
+<section class="page user-page" th:fragment="content">
     <div class="admin-container">
         <h2 class="page-title">회원 관리</h2>
 
@@ -60,7 +56,9 @@
         <div class="pagination" id="pagination"></div>
     </div>
 
-    <script th:src="@{/js/admin-users.js(v=${#dates.createNow().time})}"
-            src="/js/admin-users.js"></script>
-</th:block>
+    <script th:src="@{/js/admin-users.js(v=${#dates.createNow().time})}"></script>
+<!--
+    <script src="/js/admin-users.js" defer></script>
+-->
+</section>
 </html>
