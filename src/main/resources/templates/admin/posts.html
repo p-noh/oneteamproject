@@ -4,36 +4,33 @@
 
 <section class="page post-page" th:fragment="content">
 
+    <h2 class="page-title">게시글 목록</h2>
+
     <!-- 상단 필터 / 검색 / 삭제 -->
-    <div class="post-toolbar">
-        <!-- 게시판 선택 -->
-        <select id="boardFilter" class="filter-select">
+    <div class="toolbar">
+        <select id="boardFilter" class="select">
             <option value="">모든 게시판</option>
         </select>
 
-        <!-- 활성/삭제 필터 -->
-        <select id="deletedFilter" class="filter-select">
+        <select id="deletedFilter" class="select">
             <option value="">전체 게시글</option>
             <option value="false">활성 게시글</option>
             <option value="true">삭제된 게시글</option>
         </select>
 
-        <!-- 검색 타입 -->
-        <select id="searchType" class="filter-select">
+        <select id="searchType" class="select">
             <option value="title">제목</option>
             <option value="author">작성자</option>
         </select>
 
-        <!-- 검색창 -->
-        <input id="searchKeyword" type="text" placeholder="검색어를 입력하세요" class="search-input">
-
-        <button id="searchBtn" class="btn search-btn">검색</button>
-        <button id="bulkDeleteBtn" class="btn danger-btn">선택 항목 삭제</button>
+        <input id="searchKeyword" type="text" class="input" placeholder="검색어를 입력하세요">
+        <button id="searchBtn" class="btn btn-blue">검색</button>
+        <button id="bulkDeleteBtn" class="btn btn-red">선택 항목 삭제</button>
     </div>
 
-    <!-- 게시글 목록 테이블 -->
-    <div class="post-list">
-        <table class="admin-table">
+    <!-- 게시글 목록 -->
+    <div class="card">
+        <table class="table">
             <thead>
             <tr>
                 <th><input type="checkbox" id="selectAll"></th>
@@ -45,18 +42,17 @@
             </tr>
             </thead>
             <tbody id="postTable">
-            <tr><td colspan="6" class="empty-row">데이터를 불러오는 중...</td></tr>
+            <tr><td colspan="6" class="text-muted center">데이터를 불러오는 중...</td></tr>
             </tbody>
         </table>
     </div>
 
-    <div class="pagination-container">
-        <div class="pagination-info">
-            <div id="page-info" class="page-info"></div>
-            <div id="pagination" class="pagination"></div>
-        </div>
+    <!-- 페이지네이션 -->
+    <div class="pagination-wrapper">
+        <div class="page-info" id="page-info"></div>
+        <div class="pagination" id="pagination"></div>
     </div>
 
-    <script src="/js/admin-posts.js"></script>
+    <script th:src="@{/js/admin-posts.js(v=${#dates.createNow().time})}"></script>
 </section>
 </html>

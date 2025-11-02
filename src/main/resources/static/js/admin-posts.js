@@ -92,7 +92,7 @@ function renderPosts(list) {
 
     list.forEach(post => {
         const tr = document.createElement('tr');
-        const deletedClass = post.deletedAt ? 'deleted-text' : '';
+        const deletedClass = post.deletedAt ? 'text-deleted' : '';
 
         tr.innerHTML = `
           <td><input type="checkbox" class="rowCheck" value="${post.postId}"></td>
@@ -104,14 +104,22 @@ function renderPosts(list) {
         `;
 
         // 제목 클릭 → 게시글 상세로
-        tr.querySelector('.clickable-title').addEventListener('click', () => {
-            window.location.href = `/posts/${post.postId}`;
-        });
+        const titleCell = tr.querySelector('.clickable-title');
+        if (titleCell) {
+            titleCell.style.cursor = 'pointer';
+            titleCell.addEventListener('click', () => {
+                window.location.href = `/posts/${post.postId}`;
+            });
+        }
 
         // 작성자 클릭 → 유저 상세로
-        tr.querySelector('.clickable-author').addEventListener('click', () => {
-            window.location.href = `/admin/user-detail/${post.userId}`;
-        });
+        const authorCell = tr.querySelector('.clickable-author');
+        if (authorCell) {
+            authorCell.style.cursor = 'pointer';
+            authorCell.addEventListener('click', () => {
+                window.location.href = `/admin/users/${post.userId}`;
+            });
+        }
 
         tableBody.appendChild(tr);
     });

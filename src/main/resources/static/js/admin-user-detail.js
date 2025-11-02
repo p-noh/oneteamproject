@@ -122,28 +122,41 @@ function renderTable(list, tbody, type) {
     list.forEach(item => {
         const tr = document.createElement('tr');
         const id = type === 'post' ? item.postId : item.commentId;
-        const title = type === 'post' ? item.title : item.commentContent;
+        const title = type === 'post' ? item.title : item.postTitle;
+        const content = type === 'comment' ? item.content : item.content;
         const board = item.boardName || '-';
         const created = formatDate(item.createdAt);
         const deleted = formatDate(item.deletedAt);
+        const deletedClass = item.deletedAt ? 'text-deleted' : 'alive';
 
         if (type === 'post') {
             tr.innerHTML = `
                 <td><input type="checkbox" class="rowCheck" value="${id}"></td>
                 <td>${board}</td>
-                <td>${title}</td>
+                <td class="clickable-title">${title}</td>
                 <td>${created}</td>
-                <td>${deleted}</td>
+                <td class="${deletedClass}">${deleted}</td>
             `;
         } else {
             tr.innerHTML = `
                 <td><input type="checkbox" class="rowCheck" value="${id}"></td>
-                <td>${item.postTitle || '-'}</td>
-                <td>${title}</td>
+                <td class="clickable-title">${title || '-'}</td>
+                <td class="clickable-title">${content}</td>
                 <td>${created}</td>
-                <td>${deleted}</td>
+                <td class="${deletedClass}">${deleted}</td>
             `;
         }
+
+        // 게시글 제목 클릭 → 게시글 상세로
+        tr.querySelector('.clickable-title')?.addEventListener('click', () => {
+            window.location.href = `/posts/${item.postId}`;
+        });
+
+// 댓글 내용 클릭 → 게시글 상세로
+        tr.querySelector('.clickable-content')?.addEventListener('click', () => {
+            window.location.href = `/posts/${item.postId}`;
+        });
+
         tbody.appendChild(tr);
     });
 }
@@ -214,7 +227,13 @@ function setupTabs() {
             document.querySelectorAll('.tab-content').forEach(c => (c.style.display = 'none'));
             document.getElementById(btn.dataset.tab).style.display = 'block';
 
-            if (btn.dataset.tab === 'activityTab') loadPosts();
+            if (btn.dataset.tab === 'activityTab') {
+                document.querySelectorAll('.sub-tab-btn').forEach(s => s.classList.remove('active'));
+                document.querySelector('[data-subtab="postTab"]').classList.add('active');
+                document.querySelectorAll('.sub-tab-content').forEach(c => (c.style.display = 'none'));
+                document.getElementById('postTab').style.display = 'block';
+                loadPosts(); // 게시글 기본 로드
+            }
         });
     });
 

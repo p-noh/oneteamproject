@@ -7,11 +7,18 @@ let totalPages = 1;
 let totalElements = 0;
 
 // --- 유틸
-function formatDate(str) {
+/*function formatDate(str) {
     if (!str) return '-';
     const d = new Date(str);
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}*/
+// --- 시간 자르는 함수
+function formatDate(str) {
+    if (!str) return '-';
+    // 문자열 그대로 사용 (시간 포함 방지)
+    return str.split('T')[0];
 }
+
 
 // --- 게시판 목록 로드
 async function loadBoards() {
@@ -74,20 +81,37 @@ function renderComments(list) {
     }
 
     list.forEach(c => {
+        const deletedClass = c.deletedAt ? 'text-deleted' : '';
+        const authorClass = 'text-author';
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="text-align:center;"><input type="checkbox" class="rowCheck" value="${c.id}"></td>
-            <td style="padding:8px; cursor:pointer; color:#111827; text-decoration:underline;">${c.postTitle}<div style="font-size:12px; color:#6b7280;">${c.boardName}</div></td>
-            <td style="padding:8px; cursor:pointer;">${c.commentContent}</td>
-            <td style="padding:8px; color:#2563eb; cursor:pointer;">${c.nickName}</td>
-            <td style="padding:8px;">${formatDate(c.createdAt)}</td>
-            <td style="padding:8px; color:${c.deletedAt ? '#dc2626':'#9ca3af'};">${formatDate(c.deletedAt)}</td>
+            <td><input type="checkbox" class="rowCheck" value="${c.id}"></td>
+            <td class="clickable-title">
+                ${c.postTitle || '-'}
+                <div class="comment-board">${c.boardName || '-'}</div>
+            </td>
+            <td class="clickable-content">${c.commentContent || '-'}</td>
+            <td class="clickable-author">${c.nickName || '-'}</td>
+            <td>${formatDate(c.createdAt)}</td>
+            <td class="${deletedClass}">${formatDate(c.deletedAt)}</td>
         `;
 
         // 클릭 이벤트
-        tr.children[1].addEventListener('click', () => window.location.href = `/posts/${c.postId}`);
-        tr.children[2].addEventListener('click', () => window.location.href = `/posts/${c.postId}`);
-        tr.children[3].addEventListener('click', () => window.location.href = `/admin/user-detail/${c.userId}`);
+        // 게시글 제목 클릭 → 게시글 상세 페이지
+        tr.querySelector('.clickable-title')?.addEventListener('click', () => {
+            window.location.href = `/posts/${c.postId}`;
+        });
+
+        // 댓글 내용 클릭 → 게시글 상세 페이지
+        tr.querySelector('.clickable-content')?.addEventListener('click', () => {
+            window.location.href = `/posts/${c.postId}`;
+        });
+
+        // 작성자 클릭 → 유저 상세 관리 페이지
+        tr.querySelector('.clickable-author')?.addEventListener('click', () => {
+            window.location.href = `/admin/users/${c.userId}`;
+        });
 
         tbody.appendChild(tr);
     });
@@ -116,13 +140,13 @@ function renderPagination() {
         btn.textContent = label;
         btn.disabled = !enabled;
         btn.onclick = onClick;
-        btn.style.cssText = `
+/*        btn.style.cssText = `
             min-width:32px; height:32px;
             border:1px solid #d1d5db; border-radius:6px;
             background:${active?'#111827':'#fff'};
             color:${active?'#fff':'#374151'};
             cursor:${enabled?'pointer':'not-allowed'};
-        `;
+        `;*/
         return btn;
     };
 

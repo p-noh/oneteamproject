@@ -55,21 +55,32 @@ function renderTable(users) {
 
     users.forEach(user => {
         const tr = document.createElement("tr");
+
+        // 상태 클래스 계산
+        const statusClass = {
+            ACTIVE: 'status-active',
+            SUSPENDED: 'status-suspended',
+            WITHDRAWN: 'status-withdrawn'
+        }[user.userStatus] || '';
+
         tr.innerHTML = `
             <td><input type="checkbox" class="row-check" data-id="${user.id}"></td>
             <td class="clickable">${user.email}</td>
             <td>${user.userName || "-"}</td>
             <td>${user.nickName || "-"}</td>
-            <td><span class="status ${user.userStatus.toLowerCase()}">${user.userStatus}</span></td>
+            <td><span class="${statusClass}">${user.userStatus}</span></td>
             <td>${user.joinedAt || "-"}</td>
             <td>${user.lastLoginAt || "-"}</td>
         `;
+
         tr.querySelector(".clickable").addEventListener("click", () => {
             window.location.href = `/admin/users/${user.id}`;
         });
+
         tbody.appendChild(tr);
     });
 }
+
 
 function renderPagination(pageNumber, totalPages) {
     const container = document.getElementById("pagination");

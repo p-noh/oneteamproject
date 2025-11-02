@@ -2,6 +2,9 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/_layout :: layout(~{::content}, '회원 상세보기', '회원 상세보기')}">
 <th:block th:fragment="content">
+
+    <h3 class="page-title">회원 상세 페이지</h3>
+
     <div class="admin-container" th:data-user-id="${userId}">
 
         <!-- 1차 탭 (프로필 / 활동) -->
@@ -26,60 +29,63 @@
             </div>
             <div class="action-bar">
                 <label>상태 변경 : </label>
-                <select id="statusSelect">
+                <select id="statusSelect" class="select">
                     <option value = "ACTIVE">활동중</option>
                     <option value = "SUSPENDED">정지</option>
                     <option value = "WITHDRAWN">탈퇴</option>
                 </select>
-                <button id = "applyStatusBtn" class="btn">적용</button>
+                <button id = "applyStatusBtn" class="applyBtn">적용</button>
             </div>
         </div>
 
         <!-- 활동탭 -->
         <div id="activityTab" class="tab-content" style="display: none">
-            <div class="sub-tabs">
-                <button class = "sub-tab-btn" data-subtab="postTab">게시글</button>
-                <button class = "sub-tab-btn" data-subtab="commentTab">댓글</button>
-            </div>
-
-            <!-- 게시글 목록 -->
-            <div id="postTab" class="sub-tab-content active">
-                <div class="bulk-bar">
-                    <button id="deletePostsBtn" class="btn small danger">선택 삭제</button>
+            <div class="activity-box">
+                <div class="sub-tabs">
+                    <button class = "sub-tab-btn active" data-subtab="postTab">게시글</button>
+                    <button class = "sub-tab-btn" data-subtab="commentTab">댓글</button>
                 </div>
-                <table class="admin-table" id="postTable">
-                    <thead>
-                    <tr>
-                        <th><input type="checkbox" id="selectAllPosts"></th>
-                        <th>게시판</th>
-                        <th>제목</th>
-                        <th>등록일</th>
-                        <th>삭제일</th>
-                    </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-                <div class="pagination" id="postPagination"></div>
-            </div>
 
-            <!-- 댓글 목록 -->
-            <div id="commentTab" class="sub-tab-content" style="display: none">
-                <div class="bulk-bar">
-                    <button id="deleteCommentsBtn" class="btn small danger">선택 삭제</button>
+                <!-- 게시글 목록 -->
+                <div id="postTab" class="sub-tab-content active">
+                    <div class="bulk-bar">
+                        <button id="deletePostsBtn" class="btn small danger">선택 삭제</button>
+                    </div>
+                    <table class="admin-table" id="postTable">
+                        <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllPosts"></th>
+                            <th>게시판</th>
+                            <th>제목</th>
+                            <th>등록일</th>
+                            <th>삭제일</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div class="pagination" id="postPagination"></div>
                 </div>
-                <table class="admin-table" id="commentTable">
-                    <thead>
-                    <tr>
-                        <th><input type="checkbox" id="selectAllComments"></th>
-                        <th>게시글 제목</th>
-                        <th>댓글 내용</th>
-                        <th>등록일</th>
-                        <th>삭제일</th>
-                    </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-                <div class="pagination" id="commentPagination"></div>
+
+
+                <!-- 댓글 목록 -->
+                <div id="commentTab" class="sub-tab-content" style="display: none">
+                    <div class="bulk-bar">
+                        <button id="deleteCommentsBtn" class="btn small danger">선택 삭제</button>
+                    </div>
+                    <table class="admin-table" id="commentTable">
+                        <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllComments"></th>
+                            <th>게시글 제목</th>
+                            <th>댓글 내용</th>
+                            <th>등록일</th>
+                            <th>삭제일</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div class="pagination" id="commentPagination"></div>
+                </div>
             </div>
         </div>
     </div>

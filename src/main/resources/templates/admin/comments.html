@@ -4,65 +4,56 @@
 
 <section class="page comment-page" th:fragment="content">
 
-    <!-- 필터 & 검색 -->
-    <div class="comment-toolbar" style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+    <h2 class="page-title">댓글 목록</h2>
 
-        <!-- 게시판 선택 -->
-        <select id="boardFilter" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
+    <!-- 필터 & 검색 -->
+    <div class="toolbar">
+        <select id="boardFilter" class="select">
             <option value="">모든 게시판</option>
         </select>
 
-        <!-- 삭제 여부 -->
-        <select id="deletedFilter" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
+        <select id="deletedFilter" class="select">
             <option value="">전체 댓글</option>
             <option value="false">활성 댓글</option>
             <option value="true">삭제된 댓글</option>
         </select>
 
-        <!-- 검색 조건 -->
-        <select id="searchType" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
+        <select id="searchType" class="select">
             <option value="title">게시글 제목</option>
             <option value="content">댓글 내용</option>
             <option value="author">작성자</option>
         </select>
 
-        <!-- 검색창 -->
-        <input id="searchKeyword" type="text" placeholder="검색어를 입력하세요"
-               style="flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
-        <button id="searchBtn"
-                style="padding:6px 12px; border:none; background:var(--brand); color:#fff; border-radius:8px; cursor:pointer;">검색</button>
-        <button id="bulkDeleteBtn"
-                style="padding:6px 12px; border:none; background:#dc2626; color:#fff; border-radius:8px; cursor:pointer;">선택 삭제</button>
+        <input id="searchKeyword" type="text" class="input" placeholder="검색어를 입력하세요">
+        <button id="searchBtn" class="btn btn-blue">검색</button>
+        <button id="bulkDeleteBtn" class="btn btn-red">선택 삭제</button>
     </div>
 
     <!-- 댓글 목록 -->
-    <div class="comment-list" style="background:var(--panel); border:1px solid var(--border); border-radius:12px;">
-        <table style="width:100%; border-collapse:collapse;">
-            <thead style="background:#f9fafb; border-bottom:1px solid var(--border);">
+    <div class="card">
+        <table class="table">
+            <thead>
             <tr>
-                <th style="padding:10px; width:40px;"><input type="checkbox" id="selectAll"></th>
-                <th style="padding:10px;">게시글 제목</th>
-                <th style="padding:10px;">댓글 내용</th>
-                <th style="padding:10px;">작성자</th>
-                <th style="padding:10px;">작성일</th>
-                <th style="padding:10px;">삭제일</th>
+                <th style="width:40px;"><input type="checkbox" id="selectAll"></th>
+                <th>게시글 제목</th>
+                <th>댓글 내용</th>
+                <th>작성자</th>
+                <th>작성일</th>
+                <th>삭제일</th>
             </tr>
             </thead>
             <tbody id="commentTable">
-            <tr><td colspan="6" style="padding:12px; text-align:center; color:var(--muted);">데이터를 불러오는 중...</td></tr>
+            <tr>
+                <td colspan="6" class="text-muted center">데이터를 불러오는 중...</td>
+            </tr>
             </tbody>
         </table>
-
-        <!-- 페이지네이션 -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:0 16px;">
-            <div id="page-info" style="font-size:14px; color:#6b7280;"></div>
-            <div id="pagination" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
-        </div>
+    </div>
+    <div class="pagination-wrapper">
+        <div class="page-info" id="page-info"></div>
+        <div class="pagination" id="pagination"></div>
     </div>
 
     <script th:src="@{/js/admin-comments.js(v=${#dates.createNow().time})}"></script>
-<!--
-    <script src="/js/admin-comments.js"></script>
--->
 </section>
 </html>

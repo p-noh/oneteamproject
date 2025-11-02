@@ -1,4 +1,3 @@
-// src/main/java/com/example/oneteamproject/domain/admin/service/AdminCommentService.java
 package com.example.oneteamproject.domain.admin.commentManage;
 
 import com.example.oneteamproject.domain.comment.entity.Comment;
@@ -9,6 +8,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -118,9 +119,13 @@ public class AdminCommentService {
                 .userId(c.getUser().getId())
                 .nickName(c.getUser().getNickName())
                 .commentContent(c.getCommentContent())
-                .createdAt(c.getCreatedAt())
-                .deletedAt(c.getDeletedAt())
+                .createdAt(safeDate(c.getCreatedAt()))
+                .deletedAt(safeDate(c.getDeletedAt()))
                 .build();
+    }
+
+    private LocalDate safeDate(LocalDateTime dateTime) {
+        return dateTime != null ? dateTime.toLocalDate() : null;
     }
 
 }
