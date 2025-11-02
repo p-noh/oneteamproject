@@ -267,7 +267,7 @@ public class UserController {
         boolean valid = userService.matchesCurrentPassword(user.getUserId(), currentPassword);
         return Map.of("valid", valid);
     }
-    }
+}
 
 
 

@@ -13,7 +13,6 @@
 
 <div class="container">
     <!-- ✅ 공통 Alert -->
-    <div th:replace="~{common/alert :: alert}"></div>
 
     <div class="mypage-nav text-center">
         <a th:href="@{/user/me}">프로필</a>
@@ -43,7 +42,6 @@
         </form>
     </div>
 </div>
-<div th:replace="~{common/swal :: hooks}"></div>
 <script th:inline="javascript">
     /*<![CDATA[*/
     const wForm  = document.getElementById('withdrawForm');

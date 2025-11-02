@@ -180,13 +180,13 @@
         <!-- 게시판 선택 -->
         <label for="board">게시판 선택</label>
         <select id="board" name="boardId" th:field="*{boardId}" required>
-        <option value="">게시판 선택</option>
-        <option th:each="board : ${boards}"
-                th:value="${board.boardId}"
-                th:text="${board.boardName}">
-        </option>
+            <option value="">게시판 선택</option>
+            <option th:each="board : ${boards}"
+                    th:value="${board.boardId}"
+                    th:text="${board.boardName}">
+            </option>
         </select>
-          <!-- 제목 -->
+        <!-- 제목 -->
         <label for="title">제목</label>
         <input type="text" id="title" th:field="*{title}" placeholder="게시글 제목을 입력하세요" required>
 
@@ -245,6 +245,5 @@
         }
     });
 </script>
-<div th:replace="~{common/swal :: hooks}"></div>
 </body>
 </html>

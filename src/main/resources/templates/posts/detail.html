@@ -1,169 +1,153 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title th:text="${post.title}">게시글 상세보기</title>
-    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
     <style>
-        * { box-sizing: border-box; margin:0; padding:0; }
-        a { text-decoration: none; color: inherit; }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            background-color: #fff;
-            border-radius: 12px;
-            padding: 30px 40px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-
-        /* Post */
-        .post-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .post-title {
-            font-size: 32px;
-            font-weight: 700;
-        }
-
-        .post-actions a {
-            font-size: 14px;
-            color: #007bff;
-            margin-left: 12px;
-        }
-        .post-actions a:hover { text-decoration: underline; }
-
-        .post-meta { font-size:14px; color:#888; margin-bottom:20px; }
-        .post-image { width:100%; max-height:450px; object-fit:cover; border-radius:10px; margin-bottom:25px; }
-        .post-content { font-size:17px; line-height:1.8; white-space: pre-line; margin-bottom:30px; }
-
-        /* Comment Section */
-        .comment-section { border-top:1px solid #eee; padding-top:25px; }
-        .comment-section h3 { font-size:20px; margin-bottom:15px; }
-
-        .comment-form {
-            display:flex;
-            flex-direction:column;
-            gap:10px;
-            margin-bottom:25px;
-        }
-        .comment-form input[type="text"], .comment-form textarea {
-            width:100%;
-            border:1px solid #ccc;
-            border-radius:6px;
-            padding:10px;
-            font-size:14px;
-            resize:none;
-        }
-        .comment-form button {
-            align-self:flex-end;
-            background-color:#28a745;
-            color:#fff;
-            border:none;
-            padding:6px 14px;
-            border-radius:6px;
-            cursor:pointer;
-            font-size:14px;
-            transition: background 0.2s;
-        }
-        .comment-form button:hover { background-color:#1e7e34; }
-
-        /* Comment List */
-        .comment-list { display:flex; flex-direction:column; gap:10px; }
-
-        .comment-item {
-            display:flex;
-            justify-content:space-between;
-            align-items:flex-start;
-            border-bottom:1px solid #eee;
-            padding:10px 0;
-            font-size:15px;
-        }
-        .comment-id {
-            width:40px;
-            color:#888;
-            text-align:left;
-            flex-shrink:0;
-        }
-        .comment-content {
-            flex:1;
-            padding:0 10px;
-            color:#333;
-            line-height:1.6;
-        }
-        .comment-date {
-            display:block;
-            font-size:13px;
-            color:#999;
-            margin-top:4px;
-        }
-        .comment-delete {
-            color:#007bff;
-            cursor:pointer;
-            flex-shrink:0;
-            text-align:right;
-            font-weight:500;
-        }
-        .comment-delete:hover { text-decoration:underline; }
-
-        footer {
-            text-align:center;
-            padding:20px 0;
-            color:#aaa;
-            font-size:13px;
-            margin-top:50px;
-        }
+        :root{--bg:#f6f7fb;--card:#fff;--text:#1b1f29;--muted:#667085;--line:#e5e7eb;--brand:#2563eb;--brand-weak:#e8f0ff;--success:#22c55e;--danger:#ef4444;--shadow:0 8px 24px rgba(17,24,39,.08);--radius-lg:16px;--radius-md:12px}
+        *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+        a{color:inherit;text-decoration:none}
+        .page{max-width:980px;margin:32px auto 64px;padding:0 20px}
+        .post-card{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+        .post-head{padding:28px 28px 8px;border-bottom:1px solid var(--line)}
+        .post-title{margin:0 0 8px;font-size:28px;line-height:1.3;letter-spacing:-.02em;font-weight:800;word-break:keep-all}
+        .post-sub{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+        .meta{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:14px;color:var(--muted)}
+        .meta .chip{display:inline-flex;align-items:center;gap:6px;background:#f2f4f7;color:#475467;border-radius:999px;padding:6px 10px;line-height:1}
+        .meta .avatar{width:28px;height:28px;border-radius:50%;background:#dbeafe;display:inline-block;flex-shrink:0}
+        .actions{display:flex;gap:8px}
+        .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 14px;font-size:14px;font-weight:600;border-radius:10px;cursor:pointer;transition:transform .04s,background .2s,border-color .2s}
+        .btn:hover{background:#fafafa}.btn:active{transform:translateY(1px)}
+        .btn--brand{background:var(--brand);color:#fff;border-color:var(--brand)}.btn--brand:hover{background:#1e4ed8}
+        .btn--danger{background:#fff5f5;color:var(--danger);border-color:#fecaca}.btn--danger:hover{background:#ffe9e9}
+        .post-body{padding:24px 28px 8px}
+        .gallery{display:grid;gap:12px;margin-bottom:18px}
+        .gallery img{width:100%;max-height:520px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--line)}
+        .content{font-size:17px;line-height:1.85;white-space:pre-line;color:#2b2f38}
+        .info-bar{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px 28px 24px;color:var(--muted);font-size:14px}
+        .badge{background:var(--brand-weak);color:var(--brand);padding:6px 10px;border-radius:999px;font-weight:700;letter-spacing:.02em}
+        .comment-card{margin-top:18px;background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+        .comment-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+        .comment-head h3{margin:0;font-size:18px;letter-spacing:-.01em}
+        .comment-form{padding:18px 22px 8px;display:grid;gap:10px}
+        .input,.textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff}
+        .textarea{resize:vertical;min-height:92px;line-height:1.6}
+        .comment-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 18px}
+        .btn--ok{background:var(--success);color:#fff;border-color:var(--success)}.btn--ok:hover{background:#16a34a}
+        .comment-list{display:flex;flex-direction:column}
+        .comment-item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:14px 22px;border-top:1px solid var(--line);align-items:start}
+        .comment-id{color:var(--muted);width:42px;text-align:left}.comment-content{color:#2b2f38;line-height:1.7}.comment-date{color:var(--muted);font-size:13px;margin-top:6px}
+        .comment-delete{color:var(--brand);font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px;transition:background .2s}.comment-delete:hover{background:#eef2ff}
+        @media (max-width:640px){.post-title{font-size:22px}.post-head,.post-body,.info-bar{padding-left:18px;padding-right:18px}}
+        .disabled-link{pointer-events:none;color:#9aa4b2;text-decoration:none;cursor:default}
     </style>
     <script th:src="@{/js/comment.js}"></script>
 </head>
 <body>
 <div th:replace="~{common/header :: commonHeader}"></div>
-<div class="container">
-    <!-- 수정/삭제 -->
-    <div class="post-actions" th:if="${#authentication.name == post.user.email}">
-        <a th:href="@{/posts/{postId}/edit(postId=${post.id})}" class="edit-btn">수정</a>
-        <form id="deletePostForm" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
-              onsubmit="return confirm('정말 삭제하시겠습니까?');" style="display:inline;">
-            <button type="submit" class="delete-btn" style="background:none; border:none; color:#007bff; cursor:pointer; padding:0;">삭제</button>
-        </form>
-    </div>
 
-    <div class="post-meta">
-        <span th:text="${post.nickName}">작성자</span> ·
-        <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span> ·
-        <span th:text="'⭐ ' + ${post.rating}">별점</span>
-    </div>
+<main class="page">
+    <article class="post-card">
+        <header class="post-head">
+            <h1 class="post-title" th:text="${post.title}">게시글 제목</h1>
 
-    <div th:each="img : ${post.images}">
-        <img class="post-image" th:src="${img.filePath}" alt="게시글 이미지">
-    </div>
+            <div class="post-sub">
+                <div class="meta">
+          <span class="chip">
+            <span class="avatar" aria-hidden="true"></span>
+              <!-- 🔽 게시글 작성자 표시 -->
+            <strong th:text="${post.user != null ? post.user.nickName : '탈퇴회원'}">작성자</strong>
+          </span>
 
-    <div class="post-content" th:text="${post.content}">게시글 내용입니다.</div>
+                    <span class="chip" th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">
+            2025.11.02 12:00
+          </span>
+
+                    <span class="chip" aria-label="평점">
+            <span>⭐</span>
+            <span th:text="${post.rating}">4</span>
+            <span style="margin-left:4px;color:#98a2b3;">/ 5</span>
+          </span>
+                </div>
+
+                <!-- 액션(수정/삭제) : 본인 글일 때만 -->
+                <div class="actions" th:if="${#authentication.name == post.user.email}">
+                    <a class="btn btn--brand" th:href="@{/posts/{postId}/edit(postId=${post.id})}">수정</a>
+                    <form id="deletePostForm"
+                          th:action="@{/posts/{id}/delete(id=${post.id})}"
+                          method="post">
+                        <button type="submit" class="btn btn--danger">삭제</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <section class="post-body">
+            <div class="gallery" th:if="${post.images != null and #lists.size(post.images) > 0}">
+                <div th:each="img : ${post.images}">
+                    <img th:src="${img.filePath}" alt="게시글 이미지" />
+                </div>
+            </div>
+            <div class="content" th:text="${post.content}">게시글 내용입니다.</div>
+        </section>
+
+        <section class="info-bar">
+            <span class="badge" th:if="${post.productBrand != null}" th:text="${post.productBrand}">Brand</span>
+            <span class="badge" th:if="${post.productName != null}" th:text="${post.productName}">Product</span>
+            <span class="badge" th:if="${post.skinType != null}" th:text="${post.skinType}">SkinType</span>
+        </section>
+    </article>
 
     <!-- 댓글 -->
-    <form name="commentFrm">
-        <input type="hidden" name="postId" th:value="${post.id}">
-        <div class="comment-section">
+    <section class="comment-card">
+        <div class="comment-head">
             <h3>댓글</h3>
-            <div class="comment-form">
-                <input id="comment_writer" type="text" placeholder="작성자">
-                <input id="comment_pno" type="hidden" th:value="${post.id}">
-                <textarea name="commentContent" placeholder="댓글 내용"></textarea>
-                <button id="comment_submit" onclick="addComment(event)">등록</button>
-            </div>
-            <div class="comment-list" id="commentList">
-                <!-- 댓글 JS 렌더링 -->
-            </div>
+            <div style="color:var(--muted);font-size:13px;">로그인 상태에서 작성 가능합니다</div>
         </div>
-    </form>
-</div>
-<input type="hidden" id="userId" th:value="${#authentication.name}"><!--히든으로 해야함-->
-<footer>
-    &copy; 2025 BRAND Project. All rights reserved.
-</footer>
-<div th:replace="~{common/swal :: hooks}"></div>
+
+        <form name="commentFrm">
+            <input type="hidden" name="postId" th:value="${post.id}" />
+            <div class="comment-form">
+                <input id="comment_writer" class="input" type="text"
+                       th:value="${#authentication.name != 'anonymousUser' ? #authentication.name : ''}"
+                       th:placeholder="${#authentication.name != 'anonymousUser' ? #authentication.name : '로그인 후 작성 가능'}"
+                       th:readonly="${#authentication.name != 'anonymousUser'}"
+                       th:disabled="${#authentication.name == 'anonymousUser'}" />
+                <input id="comment_pno" type="hidden" th:value="${post.id}" />
+                <textarea name="commentContent" class="textarea" placeholder="댓글 내용을 입력하세요"
+                          th:disabled="${#authentication.name == 'anonymousUser'}"></textarea>
+            </div>
+            <div class="comment-actions">
+                <button id="comment_submit" class="btn btn--ok" onclick="addComment(event)"
+                        th:disabled="${#authentication.name == 'anonymousUser'}">등록</button>
+            </div>
+        </form>
+
+        <div class="comment-list" id="commentList"></div>
+    </section>
+
+    <!-- 로그인 사용자 식별 (JS용) -->
+    <input type="hidden" id="userId"
+           th:value="${#authentication != null and #authentication.name != 'anonymousUser' ? #authentication.name : ''}" />
+</main>
+<script>
+    const delForm = document.getElementById('deletePostForm');
+    delForm.addEventListener('submit', function (e) {
+        e.preventDefault(); // 기본 제출 막기
+        Swal.fire({
+            title: '정말 삭제하시겠습니까?',
+            text: '삭제 후 되돌릴 수 없습니다.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '삭제',
+            cancelButtonText: '취소',
+            confirmButtonColor: '#ef4444'
+        }).then((res) => {
+            if (res.isConfirmed) delForm.submit(); // 실제 제출
+        });
+    });
+</script>
 </body>
+
 </html>

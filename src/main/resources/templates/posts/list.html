@@ -14,43 +14,7 @@
         }
 
         /* Header */
-        header {
-            background-color: #fff;
-            border-bottom: 1px solid #e0e0e0;
-        }
-        .header-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 15px 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .header-container a {
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-        .brand-logo {
-            font-size: 40px;
-            color: #007bff;
-            font-weight: bold;
-        }
-        .brand-logo:hover { color: #0056b3; }
-        .auth-buttons a {
-            margin-left: 15px;
-            font-size: 14px;
-            color: #555;
-        }
-        .auth-buttons a:hover { color: #007bff; }
 
-        /* Separator */
-        .top-bar-separator {
-            width: 100%;
-            height: 2px;
-            background-color: #e8e8e8;
-            margin-bottom: 15px;
-        }
 
         /* Board selector & search */
         .board-selector, .search-bar, .write-bar {
@@ -239,6 +203,5 @@
     searchType.addEventListener('change', updateSearchInputs);
     document.addEventListener('DOMContentLoaded', updateSearchInputs);
 </script>
-<div th:replace="~{common/swal :: hooks}"></div>
 </body>
 </html>

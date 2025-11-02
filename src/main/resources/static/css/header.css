@@ -1,56 +1,97 @@
-/* === Header 공통 === */
-.top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center; /* ✅ 세로 중앙 정렬 */
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 20px 20px; /* ✅ 위아래 여백 균등하게 */
-    height: 70px; /* ✅ 고정 높이로 안정적인 정렬 */
-    box-sizing: border-box;
-}
+/* === 공통 헤더 기본 === */
 header {
     background-color: #fff;
-    border-bottom: 1px solid #e0e0e0; /* 헤더 하단 경계선 */
+    border-bottom: 1px solid #e0e0e0;
 }
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    height: 70px;
+    box-sizing: border-box;
+}
+
+/* 좌측 로고 */
 .logo a {
-    font-size:40px; font-weight:bold; color:#333; text-decoration:none;
+    font-size: 40px;
+    font-weight: bold;
+    color: #333;
+    text-decoration: none;
 }
-.logo a:hover { color:#6a6a6a; }
+.logo a:hover { color: #6a6a6a; }
 
-.auth-buttons a.link-button {
-    margin-left:15px; color:#818385; text-decoration:none; font-weight:500; cursor:pointer;
-}
-.auth-buttons a.link-button:hover { text-decoration:underline; }
-
-.top-bar-separator {
-    width:100%; height:2px; background-color:#e8e8e8; margin-top:5px;
-}
-.auth-buttons img + a.link-button {
-    margin-left: 0;
-}
+/* 우측 로그인/마이페이지 */
 .auth-buttons {
     display: flex;
-    align-items: center;   /* ✅ 프로필과 텍스트를 수직 중앙 정렬 */
-    gap: 10px;             /* ✅ 프로필 ↔ 링크 간 간격 일정하게 */
+    align-items: center;
+    gap: 10px;
 }
-/* === 프로필 둥근 썸네일 === */
+.auth-buttons a.link-button {
+    margin-left: 10px;
+    color: #818385;
+    text-decoration: none;
+    font-weight: 500;
+}
+.auth-buttons a.link-button:hover { text-decoration: underline; }
+
+/* 프로필 썸네일 */
 .profile-thumb {
     width: 36px;
     height: 36px;
-    border-radius: 50%;        /* ✅ 둥근 모양 */
-    object-fit: cover;         /* ✅ 비율 유지하며 꽉 채우기 */
-    border: 1px solid #ddd;    /* ✅ 살짝 테두리 */
-    vertical-align: middle;    /* ✅ 텍스트 정렬 시 균형 */
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #ddd;
     transition: transform 0.2s ease;
 }
+.profile-thumb:hover { transform: scale(1.05); }
 
-.profile-thumb:hover {
-    transform: scale(1.05);    /* ✅ 살짝 확대 효과 */
+.top-bar-separator {
+    width: 100%;
+    height: 2px;
+    background-color: #e8e8e8;
 }
 
-/* === 사이트 전역 기본값(필요 시) === */
-body {
-    font-family:'Noto Sans KR', sans-serif;
-    background-color:#f9fafb; margin:0; padding:0;
+/* === 중앙 관리자 CTA === */
+.center-actions {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 관리자 버튼: 플랫 스타일 */
+.admin-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    background-color: #818385;    /* 평면 회색 */
+    color: #fff;
+    border: none;
+    box-shadow: none;             /* ✅ 입체감 제거 */
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-cta__icon { font-size: 16px; }
+
+.admin-cta:hover {
+    background-color: #6c6f72;    /* hover 시 살짝 진하게 */
+}
+
+@media (prefers-color-scheme: dark) {
+    .admin-cta {
+        background-color: #999b9d;
+    }
+    .admin-cta:hover {
+        background-color: #7f8285;
+    }
 }

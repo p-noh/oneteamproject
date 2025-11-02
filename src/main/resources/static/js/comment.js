@@ -132,25 +132,35 @@ function addComment(event) {
 }
     // 댓글 삭제
 function removeComment(commentId) {
-    if (!confirm('정말 삭제하시겠습니까?')) return;
 
-    fetch(`/api/comments/${commentId}`, {
-        method: 'DELETE'
-    })
-    .then(res => res.json())
-    .then(data => {
-        console.log("####data#######", data);
-        if (data.code === "OK") {
-            const el = document.getElementById(`comment-${commentId}`);
-            if (el) el.remove();
-            console.log("댓글 삭제 성공");
-        } else {
-            alert("삭제 실패");
-            console.error(data);
-        }
-    })
-    .catch(err => console.error("삭제 중 오류", err));
+    //브라우저의 'confirm()' 대신 'header.html'의 'confirmAction()'을 호출합니다.
+    confirmAction('정말 삭제하시겠습니까?', () => {
+
+        fetch(`/api/comments/${commentId}`, {
+            method: 'DELETE'
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log("####data#######", data);
+                if (data.code === "OK") {
+                    const el = document.getElementById(`comment-${commentId}`);
+                    if (el) el.remove();
+                    console.log("댓글 삭제 성공");
+
+                     notify('success', '댓글이 삭제되었습니다.', true);
+
+                } else {
+                    // (수정) swal 모달로 실패 알림
+                    notify('danger', data.message || '삭제에 실패했습니다.', false);
+                    console.error(data);
+                }
+            })
+            .catch(err => {
+                console.error("삭제 중 오류", err)
+                notify('danger', '삭제 중 오류가 발생했습니다.', false);
+            });
+    });
 }
-
+console.log("### COMMENT_JS_VERSION: 20251101_SWAL_APPLIED");
 window.onload = loadComments;
 
