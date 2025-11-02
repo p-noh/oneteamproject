@@ -1,6 +1,5 @@
 package com.example.oneteamproject.domain.comment.repository;
 
-
 import com.example.oneteamproject.domain.comment.entity.Comment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,7 +29,13 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     Page<Comment> findByPostIdOrderByCreatedAtDesc(Long postId,Pageable pageable);
 
-    Page<Comment> findByPostIdAndDeletedAtIsNullOrderByPostId(Long postId,Pageable pageable);
+    // ===================== 수정 포인트 =====================
+    // BEFORE: 최신순이 아니라 postId 기준 정렬 -> 페이지 증가/최신노출에 문제
+    // Page<Comment> findByPostIdAndDeletedAtIsNullOrderByPostId(Long postId,Pageable pageable);
+
+    // AFTER: 삭제되지 않은 것만 + 생성일 내림차순(최신이 1페이지 상단)
+    Page<Comment> findByPostIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long postId, Pageable pageable);
+    // =====================================================
 
     // 활성(삭제 안 됨)
     Page<Comment> findByDeletedAtIsNull(Pageable pageable);
@@ -56,7 +61,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     */
 
     // 유저 테이블
-// [추가] "내 작성댓글" 검색용 2개
+    // [추가] "내 작성댓글" 검색용 2개
     Page<Comment> findByUser_IdAndCommentContentContainingAndDeletedAtIsNull(Long userId, String content, Pageable pageable);
     Page<Comment> findByUser_IdAndPost_TitleContainingAndDeletedAtIsNull(Long userId, String postTitle, Pageable pageable);
 
@@ -93,4 +98,5 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
                                        @Param("onlyDeleted") boolean onlyDeleted,
                                        Pageable pageable);
 
+    Page<Comment> findByPost_Board_Id(Long boardId, Pageable pageable);
 }

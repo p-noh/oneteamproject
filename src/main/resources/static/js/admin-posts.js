@@ -28,6 +28,9 @@ let currentPage = 1;
 let totalPages = 1;
 let totalElements = 0;
 
+// ✅ 현재 검색 상태 저장용
+let currentSearch = { keyword: '', type: '', onlyDeleted: '', boardId: '' };
+
 // --- 날짜 포맷
 function formatDate(str) {
     if (!str) return '-';
@@ -43,7 +46,12 @@ async function loadBoards() {
         boards.forEach(b => {
             const opt = document.createElement('option');
             opt.value = b.boardId;
-            opt.textContent = b.boardName;
+            if (b.deletedAt) {
+                opt.textContent = `${b.boardName} (삭제됨)`;
+                opt.style.color = 'red';
+            } else {
+                opt.textContent = b.boardName;
+            }
             boardFilter.appendChild(opt);
         });
     } catch (err) {
@@ -51,29 +59,39 @@ async function loadBoards() {
     }
 }
 
-// --- 게시글 목록 로드
+// --- 게시글 목록 로드 (검색 조건 포함)
 async function loadPosts(page = 1) {
     try {
-        let url = `${apiBase}?page=${page}`;
-        const params = [];
-        const onlyDeleted = deletedFilter.value;
-        const boardId = boardFilter.value;
+        const { keyword, type, onlyDeleted, boardId } = currentSearch;
+        let url;
 
+        if (keyword) {
+            // ✅ 검색 중이면 /search 사용
+            url = `${apiBase}/search?keyword=${encodeURIComponent(keyword)}&type=${type}`;
+        } else {
+            // ✅ 기본 목록
+            url = `${apiBase}?page=${page}`;
+        }
+
+        const params = [];
         if (onlyDeleted) params.push(`onlyDeleted=${onlyDeleted}`);
         if (boardId) params.push(`boardId=${boardId}`);
-        if (params.length > 0) url += "&" + params.join("&");
+        params.push(`page=${page}`);
+        if (params.length) url += '&' + params.join('&');
 
         const res = await apiFetch(url);
-        currentPosts = res.data.content;
-        currentPage = res.data.page;
-        totalPages = res.data.totalPages;
-        totalElements = res.data.totalElements;
+        const data = res.data;
+
+        currentPosts = data.content;
+        currentPage = data.page;
+        totalPages = data.totalPages;
+        totalElements = data.totalElements;
 
         renderPosts(currentPosts);
         renderPagination();
     } catch (err) {
         console.error('게시글 로드 실패:', err);
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#dc2626;">데이터 로드 실패</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="error-text">데이터 로드 실패</td></tr>`;
     }
 }
 
@@ -81,31 +99,31 @@ async function loadPosts(page = 1) {
 function renderPosts(list) {
     tableBody.innerHTML = '';
     if (!list || list.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="padding:12px; text-align:center; color:var(--muted);">게시글이 없습니다.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="empty-text">게시글이 없습니다.</td></tr>`;
         return;
     }
 
     list.forEach(post => {
         const tr = document.createElement('tr');
+        const deletedClass = post.deletedAt ? 'text-deleted' : '';
+
         tr.innerHTML = `
-          <td style="padding:8px; text-align:center;">
-              <input type="checkbox" class="rowCheck" value="${post.postId}">
-          </td>
-          <td style="padding:8px;">${post.boardName}</td>
-          <td style="padding:8px; color:#111827; cursor:pointer; text-decoration:underline;">${post.title}</td>
-          <td style="padding:8px; color:#2563eb; cursor:pointer; text-decoration:underline;">${post.nickName}</td>
-          <td style="padding:8px;">${formatDate(post.createdAt)}</td>
-          <td style="padding:8px; color:${post.deletedAt ? '#dc2626' : 'var(--muted)'};">${formatDate(post.deletedAt)}</td>
+          <td><input type="checkbox" class="rowCheck" value="${post.postId}"></td>
+          <td>${post.boardName}</td>
+          <td class="clickable-title">${post.title}</td>
+          <td class="clickable-author">${post.nickName}</td>
+          <td>${formatDate(post.createdAt)}</td>
+          <td class="${deletedClass}">${formatDate(post.deletedAt)}</td>
         `;
 
         // 제목 클릭 → 게시글 상세로
-        tr.children[2].addEventListener('click', () => {
+        tr.querySelector('.clickable-title')?.addEventListener('click', () => {
             window.location.href = `/posts/${post.postId}`;
         });
 
         // 작성자 클릭 → 유저 상세로
-        tr.children[3].addEventListener('click', () => {
-            window.location.href = `/admin/user-detail/${post.userId}`;
+        tr.querySelector('.clickable-author')?.addEventListener('click', () => {
+            window.location.href = `/admin/users/${post.userId}`;
         });
 
         tableBody.appendChild(tr);
@@ -119,7 +137,7 @@ function renderPagination() {
     pagination.innerHTML = '';
     pageInfo.textContent = '';
 
-    if (totalElements === 0) return;
+    if (totalElements === 0 || totalPages <= 1) return;
 
     const startIdx = (currentPage - 1) * 10 + 1;
     const endIdx = Math.min(startIdx + currentPosts.length - 1, totalElements);
@@ -128,29 +146,23 @@ function renderPagination() {
     const maxButtons = 5;
     let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
     let endPage = Math.min(totalPages, startPage + maxButtons - 1);
-    if (endPage - startPage < maxButtons - 1) startPage = Math.max(1, endPage - maxButtons + 1);
+    if (endPage - startPage < maxButtons - 1)
+        startPage = Math.max(1, endPage - maxButtons + 1);
 
     const makeBtn = (label, enabled, onClick, active = false) => {
         const btn = document.createElement('button');
         btn.textContent = label;
         btn.disabled = !enabled;
         btn.onclick = onClick;
-        btn.style.cssText = `
-            min-width:32px;
-            height:32px;
-            border:1px solid #d1d5db;
-            border-radius:6px;
-            background:${active ? '#111827' : '#fff'};
-            color:${active ? '#fff' : '#374151'};
-            cursor:${enabled ? 'pointer' : 'not-allowed'};
-        `;
+        if (active) btn.classList.add('active');
+        btn.classList.add('page-btn');
         return btn;
     };
 
     const addEllipsis = () => {
         const span = document.createElement('span');
         span.textContent = '...';
-        span.style.cssText = 'padding:6px 8px; color:#9ca3af;';
+        span.classList.add('ellipsis');
         pagination.appendChild(span);
     };
 
@@ -166,7 +178,8 @@ function renderPagination() {
     }
 
     if (endPage < totalPages - 1) addEllipsis();
-    if (endPage < totalPages) pagination.appendChild(makeBtn(totalPages, true, () => loadPosts(totalPages)));
+    if (endPage < totalPages)
+        pagination.appendChild(makeBtn(totalPages, true, () => loadPosts(totalPages)));
 
     pagination.appendChild(makeBtn('›', currentPage < totalPages, () => loadPosts(currentPage + 1)));
 }
@@ -174,26 +187,16 @@ function renderPagination() {
 // --- 검색
 searchBtn.addEventListener('click', async () => {
     const keyword = searchKeyword.value.trim();
-    if (!keyword) return loadPosts();
+    const type = searchType.value;
+    const onlyDeleted = deletedFilter.value;
+    const boardId = boardFilter.value;
 
-    try {
-        const type = searchType.value;
-        const onlyDeleted = deletedFilter.value;
-        const boardId = boardFilter.value;
-
-        let url = `${apiBase}/search?keyword=${encodeURIComponent(keyword)}&type=${type}`;
-        if (onlyDeleted) url += `&onlyDeleted=${onlyDeleted}`;
-        if (boardId) url += `&boardId=${boardId}`;
-
-        const res = await apiFetch(url);
-        currentPosts = res.data.content;
-        renderPosts(currentPosts);
-    } catch (err) {
-        console.error('검색 실패:', err);
-    }
+    // ✅ 검색 조건 저장
+    currentSearch = { keyword, type, onlyDeleted, boardId };
+    await loadPosts(1);
 });
 
-// 엔터키로 검색
+// --- 엔터로 검색
 searchKeyword.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
         e.preventDefault();
@@ -215,7 +218,7 @@ bulkDeleteBtn.addEventListener('click', async () => {
     try {
         await apiFetch(`${apiBase}/bulk`, { method: 'DELETE', body: JSON.stringify(selectedIds) });
         alert('선택한 게시글이 삭제되었습니다.');
-        await loadPosts();
+        await loadPosts(1); // ✅ 삭제 후 첫 페이지 리로드
     } catch (err) {
         console.error('삭제 실패:', err);
         alert('삭제 중 오류 발생');
@@ -223,7 +226,13 @@ bulkDeleteBtn.addEventListener('click', async () => {
 });
 
 // --- 필터 변경 시 자동 로드
-[boardFilter, deletedFilter].forEach(el => el.addEventListener('change', () => loadPosts(1)));
+[boardFilter, deletedFilter].forEach(el =>
+    el.addEventListener('change', () => {
+        currentSearch.boardId = boardFilter.value;
+        currentSearch.onlyDeleted = deletedFilter.value;
+        loadPosts(1);
+    })
+);
 
 // --- 초기 로드
 document.addEventListener('DOMContentLoaded', async () => {
