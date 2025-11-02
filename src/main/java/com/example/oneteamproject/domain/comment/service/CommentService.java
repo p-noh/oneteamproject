@@ -28,12 +28,19 @@ public class CommentService {
 
     //게시글별 댓글조회랑 페이징 적용?
     public Page<CommentResponseDto> getCommentsByPost(Long postId, Pageable pageable) {
-        //Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
-        Page<Comment> commentPage = commentRepository.findByPostIdAndDeletedAtIsNullOrderByPostId(postId, pageable);
+        // ===================== 수정 포인트 =====================
+        // BEFORE
+        // Page<Comment> commentPage = commentRepository.findByPostIdOrderByCreatedAtDesc(postId, pageable);
+        // Page<Comment> commentPage = commentRepository.findByPostIdAndDeletedAtIsNullOrderByPostId(postId, pageable);
 
+        // AFTER: 삭제되지 않은 것만 + 최신순(생성일 DESC)
+        Page<Comment> commentPage = commentRepository
+                .findByPostIdAndDeletedAtIsNullOrderByCreatedAtDesc(postId, pageable);
+        // ======================================================
 
         return commentPage.map(commentMapper::toDto);
     }
+
     //유저별 댓글조회 관리자용
     public Page<CommentResponseDto> getCommentsByUser(Long userId, Pageable pageable) {
         return commentRepository.findByUser_Id(userId, pageable)
@@ -51,35 +58,29 @@ public class CommentService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
         return commentMapper.toResponseDto(comment);
     }
+
     //등록
     @Transactional
-    public CommentResponseDto createComment(CommentRequestDto dto, User u){  // 시큐리티로 작성자 체크를 해라?
+    public CommentResponseDto createComment(CommentRequestDto dto, User u){
         Comment comment = commentMapper.toEntity(dto);
 
         Post post = postRepository.findById(dto.getPostId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "게시글을 찾을 수 없습니다."));
         comment.addPost(post);
-        //comment.setPost(post);
-        //post.getComments().add(comment);
 
         User user = userRepository.findById(u.getId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "작성자를 찾을 수 없습니다."));
         comment.addUser(user);
-        //comment.setUser(u);
 
         Comment saveComment = commentRepository.save(comment);
-
-        // more business
-
-
         return commentMapper.toResponseDto(saveComment);
     }
+
     //수정
     @Transactional
-    public CommentResponseDto updateComment(Long id, CommentRequestDto dto){  //작성자 권한 체크 다른사람 이 수정할수없게 다른부분도 체크하기 하나하나 적지말고 공통 로직으로 만들자 어드민파트도
+    public CommentResponseDto updateComment(Long id, CommentRequestDto dto){
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
-
         comment.setCommentContent(dto.getCommentContent());
         Comment updated = commentRepository.save(comment);
         return commentMapper.toResponseDto(updated);
@@ -90,7 +91,5 @@ public class CommentService {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "댓글을 찾을 수 없습니다."));
         comment.delete();
-        //Comment savedComment =commentRepository.save(comment);
-        //log.debug("@@@@@@{}@@@@@@@@@@@", savedComment.getDeletedAt());
     }
 }

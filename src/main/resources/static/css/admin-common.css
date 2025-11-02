@@ -1,0 +1,753 @@
+/* ===========================
+   관리자 공통 스타일 시트
+   =========================== */
+:root {
+    --brand: #2563eb;
+    --bg: #f9fafb;
+    --border: #d1d5db;
+    --text: #111827;
+    --muted: #6b7280;
+    --panel: #ffffff;
+    --green: #16a34a;
+    --brown: #92400e;
+    --red: #dc2626;
+    --gray: #e5e7eb;
+}
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    height:100%
+}
+
+body{
+    margin:0;
+    font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:var(--bg)
+}
+
+a{
+    color:inherit;text-decoration:none
+}
+
+/* 레이아웃 */
+.admin-shell{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    min-height:100vh
+}
+
+.sidebar{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:20px 12px
+}
+
+.brand{
+    font-weight:700;
+    margin-bottom:16px
+}
+
+.menu .item{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:10px 12px;
+    border-radius:10px;
+    color:var(--muted)
+}
+.menu .item .icon{width:20px;text-align:center}
+.menu .item:hover{background:#f3f4f6;color:var(--text)}
+.menu .item.active{background:#111827;color:#fff}
+
+.content{display:flex;flex-direction:column}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:10}
+.topbar .title{font-weight:600}
+.topbar .ghost{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.topbar .ghost:hover{background:#f9fafb}
+
+.page{padding:24px}
+
+/* 카드 */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.stat-head{font-size:12px;color:var(--muted)}
+.stat-value{font-size:24px;font-weight:700;margin-top:6px}
+
+.placeholder{border:2px dashed var(--border);border-radius:16px;padding:24px;color:var(--muted);text-align:center}
+
+/* 사이드바 접기 */
+.admin-shell.sidebar-collapsed{grid-template-columns:72px 1fr}
+.admin-shell.sidebar-collapsed .menu .item span:last-child{display:none}
+
+/* 반응형 */
+@media (max-width: 1024px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 640px){
+    .cards{grid-template-columns:1fr}
+}
+
+----------
+    /* ===========================
+       게시판 관리 (Board Page)
+       =========================== */
+
+    /* 전체 페이지 */
+.board-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---------------------------
+   상단 툴바 (검색/필터/생성)
+/* ===== 툴바 ===== */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;              /* 버튼 간 거리 살짝 넓힘 */
+    flex-wrap: wrap;
+    margin-bottom: 16px;    /* 아래쪽 여백 추가 */
+    padding: 6px 0;         /* 위아래 숨 쉬게 */
+}
+
+#statusSelect,
+.toolbar select,
+.toolbar input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    min-height: 32px;
+}
+
+#statusSelect:focus,
+.toolbar input[type="text"]:focus,
+.toolbar select:focus {
+    outline: 2px solid var(--brand);
+}
+
+/* ---------------------------
+   메인 레이아웃
+--------------------------- */
+.board-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* ---------------------------
+   카드 공통
+--------------------------- */
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------------------------
+   게시판 목록 테이블
+--------------------------- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: #fff;
+}
+
+.table th,
+.table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table th {
+    background: #f3f4f6;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+/* 삭제된 게시판 */
+.table td.deleted {
+    color: var(--red);
+    font-weight: 600;
+}
+
+/* 빈 데이터 표시 */
+.table .text-muted {
+    color: var(--muted);
+    text-align: center;
+}
+
+/* ---------------------------
+   오른쪽 상세 정보
+--------------------------- */
+.board-detail h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 12px;
+    color: var(--text);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form label {
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.form input {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    color: var(--text);
+    background: #fff;
+}
+.form input:focus {
+    outline: 2px solid var(--brand);
+}
+
+/* ===== 버튼 공통 크기 및 테두리 정리 ===== */
+.btn {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 검색 버튼 (파랑) */
+.btn-blue {
+    background: var(--brand);
+    color: #fff;
+    border: 1px solid var(--brand);
+}
+.btn-blue:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+}
+
+/* 새 게시판 생성 버튼 (검정) */
+.btn-dark {
+    background: #111827;
+    color: #fff;
+    border: 1px solid #111827;
+}
+.btn-dark:hover {
+    background: #374151;
+    border-color: #374151;
+}
+
+/* 삭제 버튼 (빨강) */
+.btn-red {
+    background: var(--red);
+    color: #fff;
+    border: 1px solid var(--red);
+}
+.btn-red:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* ---------------------------
+   반응형
+--------------------------- */
+@media (max-width: 900px) {
+    .board-layout {
+        grid-template-columns: 1fr;
+    }
+    .board-detail {
+        margin-top: 12px;
+    }
+}
+
+/* ===========================
+   Pagination (공통 스타일)
+   =========================== */
+
+/* 전체 영역 정렬 */
+.pagination-wrapper {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between; /* 좌우 분리 */
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 2px;
+}
+
+/* 왼쪽 정보 텍스트 */
+.page-info {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* 버튼 컨테이너 */
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* 버튼 기본 스타일 */
+.pagination button {
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+/* Hover 시 부드러운 음영 */
+.pagination button:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-color: #cbd5e1;
+}
+
+/* 활성 페이지 */
+.pagination button.active {
+    background: #e5e7eb; /* 연회색 */
+    color: #111827;
+    border-color: #d1d5db;
+    font-weight: 600;
+}
+
+/* 비활성(‹, ›) 버튼 */
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 페이지 정보 텍스트 */
+.page-info {
+    font-size: 13px;
+    color: var(--muted);
+    margin-left: 12px;
+}
+
+/* 반응형 여백 */
+@media (max-width: 640px) {
+    .pagination-wrapper {
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+.text-deleted {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.clickable-title,
+.clickable-content,
+.clickable-author {
+    cursor: pointer;
+    color: var(--text);
+    transition: color 0.15s ease;
+}
+
+.clickable-title:hover,
+.clickable-content:hover,
+.clickable-author:hover {
+    color: #374151;
+    text-decoration: underline;
+}
+
+/* ===========================
+   유저 상세 페이지 전용 스타일
+   =========================== */
+:root {
+    --brand: #2563eb;
+    --bg: #f9fafb;
+    --border: #d1d5db;
+    --text: #111827;
+    --muted: #6b7280;
+    --panel: #ffffff;
+    --green: #16a34a;
+    --brown: #92400e;
+    --red: #dc2626;
+    --gray: #e5e7eb;
+}
+
+/* ===== 기본 ===== */
+.user-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+/* ===== 1차 탭 (프로필 / 활동) ===== */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    background: #f9fafb;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+    background: #f3f4f6;
+}
+
+.tab-btn.active {
+    background: #e5e7eb;
+    color: var(--text);
+    font-weight: 600;
+    border-color: #cbd5e1;
+    border-bottom: 1px solid var(--panel);
+}
+
+/* ===== 프로필 탭 ===== */
+.profile-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.profile-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    object-fit: cover;
+}
+
+.profile-info {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    row-gap: 6px;
+    column-gap: 12px;
+}
+.profile-info strong {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+/* ===== 상태 변경 바 ===== */
+.action-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+}
+
+.action-bar label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ===== 활동 탭 ===== */
+.activity-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+}
+
+/* ===== 2차 탭 (게시글 / 댓글) ===== */
+.sub-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+}
+
+.sub-tab-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.sub-tab-btn:hover {
+    background: #f3f4f6;
+}
+
+.sub-tab-btn.active {
+    background: #f1f5f9;
+    color: var(--text);
+    font-weight: 600;
+    border-color: #cbd5e1;
+}
+
+/* ===== 테이블 ===== */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.admin-table thead {
+    background: #f3f4f6;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ===== 삭제일 빨간색 ===== */
+.admin-table td.text-deleted {
+    color: var(--red);
+    font-weight: 600;
+}
+
+/* ===== 선택된 행 강조 ===== */
+.admin-table tbody tr:has(input[type="checkbox"]:checked) td {
+    background-color: #f1f5f9;
+}
+
+/* ===== 버튼 ===== */
+.btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.btn.small {
+    font-size: 13px;
+    padding: 4px 10px;
+}
+.btn:hover {
+    background: #f3f4f6;
+}
+.btn.danger {
+    background: var(--red);
+    color: #fff;
+    border: none;
+}
+.btn.danger:hover {
+    background: #b91c1c;
+}
+
+/* ===== 페이지네이션 ===== */
+.pagination-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.pagination {
+    display: flex;
+    gap: 4px;
+}
+.pagination button {
+    min-width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+}
+.pagination button.active {
+    background: #e5e7eb;
+    font-weight: 600;
+}
+.pagination button:hover:not(:disabled) {
+    background: #f3f4f6;
+}
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ===== 링크형 셀 ===== */
+.clickable-title,
+.clickable-content,
+.clickable-author {
+    cursor: pointer;
+    color: var(--text);
+    transition: color 0.15s ease;
+}
+.clickable-title:hover,
+.clickable-content:hover,
+.clickable-author:hover {
+    color: #374151;
+    text-decoration: underline;
+}
+.comment-board {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ===== 회원 상태 색상 ===== */
+.status-active { color: var(--green); font-weight: 600; }
+.status-suspended { color: var(--brown); font-weight: 600; }
+.status-withdrawn { color: var(--red); font-weight: 600; }
+
+
+/* ===== 상단 탭 공통 ===== */
+.tabs,
+.sub-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border); /* 공통 하단선만 남김 */
+    margin-bottom: 12px;
+    background: transparent;
+}
+
+/* ===== 각 탭 버튼 ===== */
+.tab-btn,
+.sub-tab-btn {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-bottom: none; /* 아래쪽 선 제거해서 .tabs와 자연스럽게 연결 */
+    border-radius: 8px 8px 0 0;
+    padding: 6px 14px;
+    color: var(--muted);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* ===== 활성 탭 ===== */
+.tab-btn.active,
+.sub-tab-btn.active {
+    background: #fff; /* 눌러진 탭처럼 흰색 배경 */
+    color: var(--text);
+    border-color: var(--border);
+    border-bottom: 1px solid #fff; /* 배경색과 같게 만들어 경계선 없애기 */
+    position: relative;
+    z-index: 1; /* 아래 선보다 위에 표시 */
+}
+
+/* ===== 호버 시 ===== */
+.tab-btn:hover:not(.active),
+.sub-tab-btn:hover:not(.active) {
+    background: #f3f4f6;
+}
+
+
+/* ===== 버튼 공통 크기 및 테두리 정리 ===== */
+.btn {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 검색 버튼 (파랑) */
+.btn-blue,
+.applyBtn {
+    background: var(--brand);
+    color: #fff;
+    border: 1px solid var(--brand);
+}
+.btn-blue:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+}
+
+/* 새 게시판 생성 버튼 (검정) */
+.btn-dark {
+    background: #111827;
+    color: #fff;
+    border: 1px solid #111827;
+}
+.btn-dark:hover {
+    background: #374151;
+    border-color: #374151;
+}
+
+/* 삭제 버튼 (빨강) */
+.btn-red {
+    background: var(--red);
+    color: #fff;
+    border: 1px solid var(--red);
+}
+.btn-red:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* ----------------
+

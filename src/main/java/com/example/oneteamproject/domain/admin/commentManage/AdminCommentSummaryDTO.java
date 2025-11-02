@@ -3,7 +3,7 @@ package com.example.oneteamproject.domain.admin.commentManage;
 
 import lombok.Builder;
 import lombok.Getter;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Builder
 @Getter
@@ -15,6 +15,6 @@ public class AdminCommentSummaryDTO {
     private String boardName;    // 게시판 이름
     private String nickName;
     private String commentContent;
-    private LocalDateTime createdAt;
-    private LocalDateTime deletedAt;
+    private LocalDate createdAt;
+    private LocalDate deletedAt;
 }

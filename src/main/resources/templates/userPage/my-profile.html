@@ -13,7 +13,6 @@
 
 <div class="container">
     <!-- ✅ 공통 Alert -->
-    <div th:replace="~{common/alert :: alert}"></div>
 
     <div class="mypage-nav text-center">
         <a th:href="@{/user/me}" th:classappend="${activeTab}=='profile' ? 'active' : ''">프로필</a>

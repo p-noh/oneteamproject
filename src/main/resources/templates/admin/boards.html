@@ -4,62 +4,58 @@
 
 <section class="page board-page" th:fragment="content">
 
+    <h2 class="page-title">게시판 목록</h2>
+
     <!-- 상단 필터 / 검색 / 생성 버튼 -->
-    <div class="board-toolbar" style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
-        <select id="boardFilter" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+    <div class="toolbar">
+        <select id="boardFilter" class="select">
             <option value="all">모든 게시판</option>
             <option value="active">활성 게시판</option>
             <option value="deleted">삭제된 게시판</option>
         </select>
 
-        <input id="searchKeyword" type="text" placeholder="게시판 검색..."
-               style="flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
-
-        <button id="searchBtn" style="padding:6px 12px; border:none; background:var(--brand); color:#fff; border-radius:8px; cursor:pointer;">검색</button>
-        <button id="createBoardBtn" style="padding:6px 12px; border:none; background:#111827; color:#fff; border-radius:8px; cursor:pointer;">＋ 새 게시판 생성</button>
+        <input id="searchKeyword" type="text" class="input" placeholder="게시판 검색...">
+        <button id="searchBtn" class="btn btn-blue">검색</button>
+        <button id="createBoardBtn" class="btn btn-dark">＋ 새 게시판 생성</button>
     </div>
 
-    <!-- 메인 콘텐츠: 목록 + 세부 정보 -->
-    <div class="board-layout" style="display:grid; grid-template-columns:1fr 380px; gap:20px; align-items:start;">
+    <!-- 메인 콘텐츠 -->
+    <div class="board-layout">
 
         <!-- 게시판 목록 -->
-        <div class="board-list" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
-            <table style="width:100%; border-collapse:collapse;">
-                <thead style="background:#f9fafb; border-bottom:1px solid var(--border); text-align:left;">
+        <div class="board-list card">
+            <table class="table" id="boardTableWrapper">
+                <thead>
                 <tr>
-                    <th style="padding:10px;">게시판 이름</th>
-                    <th style="padding:10px;">생성일</th>
-                    <th style="padding:10px;">삭제일</th>
+                    <th>게시판 이름</th>
+                    <th>생성일</th>
+                    <th>삭제일</th>
                 </tr>
                 </thead>
                 <tbody id="boardTable">
-                <tr><td colspan="3" style="padding:12px; color:var(--muted); text-align:center;">데이터를 불러오는 중...</td></tr>
+                <tr>
+                    <td colspan="3" class="text-muted center">데이터를 불러오는 중...</td>
+                </tr>
                 </tbody>
             </table>
         </div>
 
         <!-- 세부 정보 -->
-        <div class="board-detail" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px;">
-            <h3 style="margin-top:0;">보드 세부 정보</h3>
+        <div class="board-detail card">
+            <h3>보드 세부 정보</h3>
 
-            <div style="display:flex; flex-direction:column; gap:12px;">
-                <label style="font-weight:600;">보드 이름</label>
-                <input id="boardNameInput" type="text" placeholder="게시판 이름을 입력하세요"
-                       style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+            <div class="form">
+                <label>보드 이름</label>
+                <input id="boardNameInput" type="text" class="input" placeholder="게시판 이름을 입력하세요">
 
-                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-                    <button id="saveBoardBtn" style="padding:8px 12px; border:none; background:#111827; color:#fff; border-radius:8px; cursor:pointer;">변경 사항 저장</button>
-                    <button id="deleteBoardBtn" style="padding:8px 12px; border:none; background:#dc2626; color:#fff; border-radius:8px; cursor:pointer;">보드 삭제</button>
+                <div class="actions">
+                    <button id="saveBoardBtn" class="btn btn-dark">변경 사항 저장</button>
+                    <button id="deleteBoardBtn" class="btn btn-red">보드 삭제</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JS 파일 -->
     <script th:src="@{/js/admin-boards.js(v=${#dates.createNow().time})}"></script>
-
-<!--
-    <script src="/js/admin-boards.js"></script>
--->
 </section>
 </html>

@@ -10,15 +10,24 @@
         <div class="logo">
             <a th:href="@{/posts}">Brand</a>
         </div>
+        <div class="center-actions">
+            <th:block th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
+                <a th:href="@{/admin}" class="admin-cta" title="관리자 대시보드">
+                    <span class="admin-cta__icon">🛡️</span>
+                    <span class="admin-cta__text">관리자 페이지</span>
+                </a>
+            </th:block>
+        </div>
         <div class="auth-buttons">
             <img th:src="${loggedInUser.profileThumbUrl} ?: '/images/default-avatar.png'"
-                 alt="프로필"
-                 class="profile-thumb">
+                 alt="프로필" class="profile-thumb">
             <a th:href="@{/user/me}" class="link-button">마이페이지</a>
             <a th:href="@{/logout}" class="link-button">로그아웃</a>
         </div>
     </div>
     <div class="top-bar-separator"></div>
+
+    <th:block th:replace="~{:: swalScripts}"></th:block>
 </header>
 
 <header th:fragment="commonHeader">
@@ -26,11 +35,18 @@
         <div class="logo">
             <a th:href="@{/posts}">Brand</a>
         </div>
+        <div class="center-actions">
+            <th:block th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
+                <a th:href="@{/admin}" class="admin-cta" title="관리자 대시보드">
+                    <span class="admin-cta__icon">🛡️</span>
+                    <span class="admin-cta__text">관리자 페이지</span>
+                </a>
+            </th:block>
+        </div>
         <div class="auth-buttons">
             <th:block th:if="${#authentication.principal != 'anonymousUser'}">
                 <img th:src="${#authentication.principal.profileThumbUrl} ?: '/images/default-avatar.png'"
-                     alt="프로필"
-                     class="profile-thumb">
+                     alt="프로필" class="profile-thumb">
                 <a th:href="@{/user/me}" class="link-button">마이페이지</a>
                 <a th:href="@{/logout}" class="link-button">로그아웃</a>
             </th:block>
@@ -40,7 +56,115 @@
         </div>
     </div>
     <div class="top-bar-separator"></div>
+
+    <th:block th:replace="~{:: swalScripts}"></th:block>
 </header>
+
+<th:block th:fragment="swalScripts">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        // 1. flash 객체를 빈 상태로 선언
+        const flash = {};
+        const alertMap = /*[[${#ctx.containsVariable('alert')} ? alert : null]]*/ null;
+        /*]]>*/
+    </script>
+
+    <th:block th:if="${#ctx.containsVariable('successMessage')}">
+        <script th:inline="javascript">
+            flash.success = /*[[${successMessage}]]*/;
+        </script>
+    </th:block>
+    <th:block th:if="${#ctx.containsVariable('errorMessage')}">
+        <script th:inline="javascript">
+            flash.error = /*[[${errorMessage}]]*/;
+        </script>
+    </th:block>
+    <th:block th:if="${#ctx.containsVariable('infoMessage')}">
+        <script th:inline="javascript">
+            flash.info = /*[[${infoMessage}]]*/;
+        </script>
+    </th:block>
+    <th:block th:if="${#ctx.containsVariable('warnMessage')}">
+        <script th:inline="javascript">
+            flash.warn = /*[[${warnMessage}]]*/;
+        </script>
+    </th:block>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+
+        // (확인용 로그)
+        console.log("### [BROWSER CHECK] flash.success 변수의 값:", flash.success);
+
+        /**
+         * 알림창(모달) 또는 토스트(상단 배너)를 띄웁니다.
+         */
+        function notify(type, message, isToast = false) {
+            const icon = (type === 'danger') ? 'error'
+                : (type === 'warning' || type === 'warn') ? 'warning'
+                    : (type === 'info') ? 'info'
+                        : 'success';
+
+            if (isToast) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top',
+                    icon: icon,
+                    title: message,
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            } else {
+                Swal.fire({ title: message, icon, confirmButtonText: '확인' });
+            }
+        }
+
+        // 페이지 진입 시 Flash가 있으면 SweetAlert로 표시
+        (function showFlash() {
+            if (alertMap && alertMap.message) {
+                notify(alertMap.type || 'info', alertMap.message, false);
+                return;
+            }
+            // [수정] flash.success가 null이 아닐 때만 실행하도록
+            if (flash.success) notify('success', flash.success, true);
+            if (flash.error)   notify('danger',  flash.error,   false);
+            if (flash.warn)    notify('warning', flash.warn,    false);
+            if (flash.info)    notify('info',    flash.info,    false);
+        })();
+
+        // ... (confirmAction, confirmForm, validateAndSubmit 함수) ...
+        function confirmAction(message, onConfirm) {
+            Swal.fire({
+                title: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: '확인',
+                cancelButtonText: '취소'
+            }).then(result => {
+                if (result.isConfirmed && typeof onConfirm === 'function') onConfirm();
+            });
+        }
+        function confirmForm(formId, message) {
+            confirmAction(message, () => document.getElementById(formId)?.submit());
+        }
+        function validateAndSubmit(formId, message) {
+            const form = document.getElementById(formId);
+            if (!form) {
+                console.error('Form not found:', formId);
+                return;
+            }
+            if (form.checkValidity()) {
+                confirmForm(formId, message);
+            } else {
+                form.reportValidity();
+            }
+        }
+        /*]]>*/
+    </script>
+</th:block>
 
 </body>
 </html>

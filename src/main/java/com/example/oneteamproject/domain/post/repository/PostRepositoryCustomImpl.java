@@ -3,6 +3,7 @@ package com.example.oneteamproject.domain.post.repository;
 import com.example.oneteamproject.domain.post.dto.PostMainDto;
 import com.example.oneteamproject.domain.post.dto.PostSearchCondition;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -31,6 +32,12 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
         log.debug("### condition: {}", condition);
         log.debug("### pageable: {}", pageable);
 
+        OrderSpecifier<?> orderSpecifier = post.createdAt.desc();
+
+        if ("rating".equals(condition.getSort())) {
+            orderSpecifier = post.rating.desc();
+        }
+
         List<PostMainDto> content = queryFactory
                 .select(Projections.fields(PostMainDto.class,
                         post.id,
@@ -41,7 +48,7 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
                 ))
                 .from(post)
                 .where(createSearchCondition(condition)) // 동적 WHERE 절
-                .orderBy(post.createdAt.desc())
+                .orderBy(orderSpecifier)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -60,6 +67,11 @@ public class PostRepositoryCustomImpl implements PostRepositoryCustom{
 
         builder.and(post.deletedAt.isNull());
 
+        //게시판 선택 필터
+        if (condition.getBoardId() != null) {
+            builder.and(post.board.id.eq(condition.getBoardId()));
+        }
+        //키워드 검색
         if (StringUtils.hasText(condition.getKeyword())) {
             switch (condition.getSearchType()) {
                 case "title":

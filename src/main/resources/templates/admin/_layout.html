@@ -9,13 +9,16 @@
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
+    <link rel="stylesheet" th:href="@{/css/admin-common.css(v=${#dates.createNow().time})}"/>
+
     <!-- 캐시 무력화 파라미터 -->
-    <link rel="stylesheet"
-          th:href="@{/css/admin.css(v=${#dates.createNow().time})}"
-          href="/css/admin.css"/>
 <!--    <link rel="stylesheet"
+          th:href="@{/css/admin-common.css(v=${#dates.createNow().time})}"
+          href="/css/admin-common.css"/>
+&lt;!&ndash;    <link rel="stylesheet"
           th:href="@{/css/admin-users.css(v=${#dates.createNow().time})}"
-          href="/css/admin-users.css"/>-->
+          href="/css/admin-users.css"/>&ndash;&gt;-->
+
 
 </head>
 
@@ -37,7 +40,7 @@
             <div class="title" th:text="${headerTitle}">관리</div>
             <div class="actions">
                 <button class="ghost" id="toggleSidebar" title="사이드바 접기">☰</button>
-                <a class="ghost" href="/" title="사이트로 이동">🏠</a>
+                <a class="ghost" href="/posts" title="사이트로 이동">🏠</a>
                 <a class="ghost" href="/logout" title="로그아웃">🚪</a>
             </div>
         </header>

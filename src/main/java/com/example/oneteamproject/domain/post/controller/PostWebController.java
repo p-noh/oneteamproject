@@ -80,10 +80,10 @@ public class PostWebController {
         log.debug("### pageable: {}", pageable);
         Page<PostMainDto> p = postService.getAllPosts(condition, pageable);
         log.debug("### Page<PostMainDto>: {}", p);
-            if (customUserDetails != null) {
+        if (customUserDetails != null) {
             model.addAttribute("loggedInUser", customUserDetails);
             log.debug("### Logged in user: {}", customUserDetails.getUsername());
-            } else {
+        } else {
             log.debug("### No user logged in.");
         }
         model.addAttribute("condition", condition);
@@ -106,6 +106,7 @@ public class PostWebController {
     ) {
         PostDetailDto post = postService.getPostDetail(id);
         Page<CommentResponseDto> comments = commentService.getCommentsByPost(id, pageable);
+
 
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
@@ -157,6 +158,7 @@ public class PostWebController {
                              RedirectAttributes redirectAttributes) {
         Long userId = customUserDetails.getUserId();
         postService.updatePost(id, dto, images,userId);
+        log.info("### [CHECK] Flash Attribute set to: {}", "게시글이 수정되었습니다.");
         redirectAttributes.addFlashAttribute("successMessage", "게시글이 수정되었습니다.");
         return "redirect:/posts";
     }

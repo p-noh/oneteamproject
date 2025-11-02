@@ -1,156 +1,183 @@
-/*
-// 댓글 로드
-function loadComments(postId, page = 0) {
-    $.ajax({
-        type: "GET",
-        url: `/api/comments/post/${postId}?page=${page}&size=5`,
-        success: function(response) {
-            const comments = response.data.content; // JSON에서 댓글 배열
-            $("#commentList").empty(); // 기존 댓글 초기화
+// comment.js (alert 통일 + 1-베이스 보정 + 201/204 안전 파싱 + active 표시 안정화)
+const pageSize = 5;
 
-            comments.forEach(comment => {
-                $("#commentList").append(
-                    `<tr>
-                        <td>${comment.id}</td>
-                        <td>${comment.content}</td>
-                        <td>
-                            <button onclick="removeComment(${comment.postId}, ${comment.id})">삭제</button>
-                        </td>
-                    </tr>`
-                );
-            });
-        },
-        error: function() {
-            alert("댓글 목록 불러오기 실패");
-        }
-    });
+function getEl(id) { return document.getElementById(id); }
+
+function csrf() {
+    const header = (window.CSRF && window.CSRF.header) || getEl('_csrf_header')?.value || 'X-CSRF-TOKEN';
+    const token  = (window.CSRF && window.CSRF.token)  || getEl('_csrf')?.value || '';
+    return { header, token };
 }
 
-// 댓글 작성
-$("#comment_submit").click(function() {
-    const writer = $("#comment_writer").val();
-    const content = $("#comment_content").val();
-    const postId = $("#comment_pno").val();
+// ApiResponse 래핑/비래핑 모두 대응 + 숫자 강제 변환
+function parsePage(json) {
+    const page = (json && json.data) ? json.data : json;
+    const toNum = (v, def) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : def;
+    };
+    return {
+        content: Array.isArray(page && page.content) ? page.content : [],
+        number: toNum(page && page.number, 0),
+        totalPages: Math.max(1, toNum(page && page.totalPages, 1)),
+    };
+}
 
-    if (!writer || !content) {
-        alert("작성자와 내용을 입력해주세요.");
+// 201/204 본문 없는 응답 안전 파싱
+async function safeParse(res) {
+    if (res.status === 204) return { ok: true };
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) return res.json();
+    const text = await res.text();
+    return { ok: res.ok, text };
+}
+
+// ========== 댓글 목록 ==========
+function loadComments(page = 0) {
+    const list = getEl('commentList');
+    const postId = getEl('comment_pno')?.value;
+    if (!postId) {
+        list.innerHTML = '게시글 ID가 없습니다.';
         return;
     }
 
-    const data = {
-        writer: writer,
-        content: content,
-        postId: postId
-    };
+    // 서버 파라미터 1-베이스 보정
+    const reqPage = page + 1;
 
-    $.ajax({
-        type: "POST",
-        url: '/api/comments',
-        contentType: "application/json",
-        data: JSON.stringify(data),
-        beforeSend: function(xhr) {
-            xhr.setRequestHeader(header, token);
-        },
-        success: function(res) {
-            $("#comment_writer").val('');
-            $("#comment_content").val('');
-            loadComments(postId, 0); // 새로고침 없이 최신 댓글 불러오기
-        },
-        error: function() {
-            alert("댓글 작성 실패");
-        }
-    });
-});
+    fetch(`/api/comments/post/${postId}?page=${reqPage}&size=${pageSize}`)
+        .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then((json) => {
+            const parsed = parsePage(json);
+            const content = parsed.content;
+            const totalPages = parsed.totalPages;
 
-// 댓글 삭제
-function removeComment(postId, id) {
-    if (!confirm("댓글을 삭제하시겠습니까?")) return;
+            // 현재 페이지(active)는 요청한 page(0-베이스)를 기준으로 표시
+            const current = Math.max(0, Math.min(page, totalPages - 1));
 
-    $.ajax({
-        type: "DELETE",
-        url: `/api/comments/${id}`,
-        success: function() {
-            loadComments(postId, 0);
-        },
-        error: function() {
-            alert("댓글 삭제 실패");
-        }
-    });
-}
-
-// 초기 댓글 로드
-$(document).ready(function() {
-    console.log("document ready 실행됨");
-    const postId = $("#comment_pno").val();
-    console.log("postId:", postId);
-    loadComments(postId);
-});*/
-
-function loadComments(){
-    let list = document.getElementById("commentList");
-    fetch(`/api/comments/post/${document.getElementById("comment_pno").value}?page=0&size=5`)
-    .then(response => response.json())
-    .then(comments => {
-    const html = comments.data.content.map(template).join("");
-    list.innerHTML = html;
-})
-    .catch(error => {
-    list.innerHTML = '댓글을 불러오는 중 오류가 발생했습니다.';
-});
+            list.innerHTML = content.map(template).join('');
+            renderPagination(current, totalPages);
+        })
+        .catch((err) => {
+            console.error('댓글 로드 실패:', err);
+            notify('danger', '댓글을 불러오는 중 오류가 발생했습니다.');
+        });
 }
 
 function template(comment) {
-    return `
-    <div class="comment-item" id="comment-${comment.id}">
-        <div class="comment-id">${comment.nickName}</div>
-        <div class="comment-content">
-            ${comment.commentContent}
-            <span class="comment-date">${comment.createdAt ? comment.createdAt.split('T')[0] : ''}</span>
-        </div>
-        ${comment.email == document.getElementById("userId").value
-        ? '<div class="comment-delete" onclick="removeComment(' + comment.id + ')">삭제</div>'
-        : ''}
-    </div>
-`;
+    const created = comment && comment.createdAt ? String(comment.createdAt).split('T')[0] : '';
+    // 서버에서 내려주는 필드명에 맞춰 사용 (owner/canDelete 등)
+    const canDelete =
+        (comment && comment.email === getEl('userId')?.value) ||
+        (comment && (comment.owner === true || comment.Owner === true || comment.canDelete === true));
+
+    return (
+        '<div class="comment-item" id="comment-' + comment.id + '">' +
+        '<div class="comment-id">' + (comment.nickName ?? '') + '</div>' +
+        '<div class="comment-content">' +
+        (comment.commentContent ?? '') +
+        '<span class="comment-date">' + created + '</span>' +
+        '</div>' +
+        (canDelete ? '<div class="comment-delete" onclick="removeComment(' + comment.id + ')">삭제</div>' : '') +
+        '</div>'
+    );
 }
 
-function addComment(event) {
-    event.preventDefault(); // 폼 기본 제출 방지
-    var json = Object.fromEntries(new FormData(document.forms['commentFrm']).entries());
+// ========== 댓글 등록 ==========
+function addComment(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const form = document.forms['commentFrm'];
+    const payload = Object.fromEntries(new FormData(form).entries());
+    const content = (payload.commentContent || '').trim();
+    if (!content) {
+        notify('warning', '내용을 입력하세요.');
+        return;
+    }
 
+    const { header, token } = csrf();
     fetch('/api/comments', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(json)
-})
-    .then(response => response.json())
-    .then(data => {
-    console.log("댓글 등록 성공:", data);
-    loadComments();
-})
-    .catch(error => console.error("댓글 등록 실패:", error));
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [header]: token },
+        body: JSON.stringify(payload),
+    })
+        .then(async (res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return safeParse(res); // 201/204 대응
+        })
+        .then(() => {
+            form.reset();
+            loadComments(0); // 최신이 1페이지 상단
+            notify('success', '댓글이 등록되었습니다.', true);
+        })
+        .catch((err) => {
+            console.error('댓글 등록 실패:', err);
+            notify('danger', '댓글 등록에 실패했습니다.');
+        });
 }
-    // 댓글 삭제
+
+// ========== 댓글 삭제 ==========
 function removeComment(commentId) {
-    if (!confirm('정말 삭제하시겠습니까?')) return;
-
-    fetch(`/api/comments/${commentId}`, {
-        method: 'DELETE'
-    })
-    .then(res => res.json())
-    .then(data => {
-        console.log("####data#######", data);
-        if (data.code === "OK") {
-            const el = document.getElementById(`comment-${commentId}`);
-            if (el) el.remove();
-            console.log("댓글 삭제 성공");
-        } else {
-            alert("삭제 실패");
-            console.error(data);
-        }
-    })
-    .catch(err => console.error("삭제 중 오류", err));
+    confirmAction('정말 삭제하시겠습니까?', () => {
+        const { header, token } = csrf();
+        fetch('/api/comments/' + commentId, {
+            method: 'DELETE',
+            headers: { [header]: token },
+        })
+            .then(async (res) => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return safeParse(res); // 204 대응
+            })
+            .then((data) => {
+                if (!data || data.code === 'OK' || data.ok === true) {
+                    const el = getEl('comment-' + commentId);
+                    if (el) el.remove();
+                    notify('success', '댓글이 삭제되었습니다.', true);
+                } else {
+                    notify('danger', '댓글 삭제 실패');
+                    console.error('Delete response:', data);
+                }
+            })
+            .catch((err) => {
+                console.error('삭제 실패:', err);
+                notify('danger', '댓글 삭제 중 오류가 발생했습니다.');
+            });
+    });
 }
 
-window.onload = loadComments;
+// ========== 페이징 ==========
+function renderPagination(currentPage, totalPages) {
+    const pagination = getEl('commentPagination');
+    pagination.innerHTML = '';
+    if (totalPages <= 1) return;
 
+    const makeBtn = (label, page, disabled) => {
+        const a = document.createElement('a');
+        a.href = '#';
+        a.textContent = label;
+        a.classList.add('page-btn');
+        if (disabled) {
+            a.style.opacity = '0.5';
+            a.style.pointerEvents = 'none';
+        } else {
+            a.addEventListener('click', (e) => { e.preventDefault(); loadComments(page); });
+        }
+        return a;
+    };
+
+    pagination.appendChild(makeBtn('<', currentPage - 1, currentPage <= 0));
+    for (let i = 0; i < totalPages; i++) {
+        const btn = makeBtn(String(i + 1), i, false); // 라벨은 1부터, 값은 0-베이스
+        if (i === currentPage) btn.classList.add('active');
+        pagination.appendChild(btn);
+    }
+    pagination.appendChild(makeBtn('>', currentPage + 1, currentPage >= totalPages - 1));
+}
+
+// ========== 초기화 ==========
+window.onload = () => {
+    const submitBtn = getEl('comment_submit');
+    if (submitBtn) submitBtn.addEventListener('click', addComment);
+    loadComments();
+};

@@ -11,4 +11,5 @@ public class PostSearchCondition {
     String keyword;
     String rating;
     String sort;
+    private Long boardId;
 }
