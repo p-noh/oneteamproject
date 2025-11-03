@@ -39,7 +39,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
 
 
