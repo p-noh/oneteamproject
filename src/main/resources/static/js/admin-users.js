@@ -1,7 +1,8 @@
 const apiBase = "/api/admin/users";
 let currentPage = 1;
 const pageSize = 10;
-
+const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 // ✅ 검색 상태 저장용
 let currentSearch = { keyword: "", searchType: "", excludeWithdrawal: "" };
 
@@ -151,7 +152,10 @@ async function applyBulkStatus() {
     try {
         const res = await fetch(`${apiBase}/status`, {
             method: "PATCH",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                [csrfHeader]: csrfToken
+            },
             body: JSON.stringify({ userIds: selectedIds, status: newStatus })
         });
 

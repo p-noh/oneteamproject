@@ -23,7 +23,8 @@
                  alt="프로필" class="profile-thumb">
             <a th:href="@{/user/me}" class="link-button">마이페이지</a>
             <form id="logoutForm1" th:action="@{/logout}" method="post" style="display:none">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input th:if="${_csrf != null}" type="hidden"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             </form>
 
             <a href="#" class="link-button"
@@ -53,7 +54,8 @@
                      alt="프로필" class="profile-thumb">
                 <a th:href="@{/user/me}" class="link-button">마이페이지</a>
                 <form id="logoutForm" th:action="@{/logout}" method="post" style="display:none">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input th:if="${_csrf != null}" type="hidden"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 </form>
 
                 <a href="#" class="link-button"

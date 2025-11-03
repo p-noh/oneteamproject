@@ -39,7 +39,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+
+
                         // [1] 기존 permitAll() 규칙 (모든 HttpMethod 허용)
                         .requestMatchers(
                                 "/", "/login", "/logout",

@@ -1,5 +1,8 @@
 const apiBase = '/api/admin/comments';
 const boardApi = '/api/admin/boards/list';
+const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
 
 let currentComments = [];
 let currentPage = 1;
@@ -204,7 +207,7 @@ document.getElementById('bulkDeleteBtn').addEventListener('click', async () => {
     try {
         await fetch(`${apiBase}/bulk`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify(ids)
         });
         alert('선택한 댓글이 삭제되었습니다.');
