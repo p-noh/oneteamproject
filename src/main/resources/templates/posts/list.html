@@ -99,47 +99,42 @@
 <div th:replace="~{common/header :: commonHeader}"></div>
 <div class="board-selector">
     <form th:action="@{/posts}" method="get">
+        <!-- 게시판 선택 -->
         <select name="boardId">
             <option value="">Review</option>
             <option th:each="board : ${boards}"
                     th:value="${board.boardId}"
                     th:text="${board.boardName}"
-                    th:selected="${board.boardId == selectedBoardId}">
+                    th:selected="${board.boardId == condition.boardId}">
             </option>
         </select>
-        <button type="submit">게시판 선택</button>
-    </form>
-</div>
 
-<div class="search-bar">
-    <form th:action="@{/posts}" method="get">
-        <!--/*
+        <!-- 정렬 -->
         <select id="sortSelect" name="sort">
-            <option value="id" th:selected="${param.sort != null and param.sort[0] == 'id'}">최신순</option>
-            <option value="rating" th:selected="${param.sort != null and param.sort[0] == 'rating'}">별점순</option>
-        </select>
-        */-->
-        <select id="sortSelect" name="sort">
-            <option value="id" th:selected="${condition.sort !=null and condition.sort == 'id'}">최신순</option>
-            <option value="rating" th:selected="${condition.sort !=null and condition.sort == 'rating'}">별점순</option>
+            <option value="id" th:selected="${condition.sort == 'id'}">최신순</option>
+            <option value="rating" th:selected="${condition.sort == 'rating'}">별점순</option>
         </select>
 
+        <!-- 검색 타입 -->
         <select id="searchType" name="searchType">
-            <option value="title" th:selected="${param.searchType != null and param.searchType[0] == 'title'}">제목 검색</option>
-            <option value="nickName" th:selected="${param.searchType != null and param.searchType[0] == 'nickName'}">닉네임 검색</option>
-            <option value="rating" th:selected="${param.searchType != null and param.searchType[0] == 'rating'}">별점 검색</option>
+            <option value="title" th:selected="${condition.searchType == 'title'}">제목 검색</option>
+            <option value="nickName" th:selected="${condition.searchType == 'nickName'}">닉네임 검색</option>
+            <option value="rating" th:selected="${condition.searchType == 'rating'}">별점 검색</option>
         </select>
 
-        <input type="text" id="boardKeyword" name="keyword" th:value="${param.keyword}" placeholder="검색어">
+        <!-- 검색어 -->
+        <input type="text" name="keyword" th:value="${condition.keyword}" placeholder="검색어">
 
+        <!-- 별점 선택 -->
         <select id="ratingSelect" name="rating" style="display:none;">
             <option value="">별점 선택</option>
-            <option value="5" th:selected="${rating == 5}">5점</option>
-            <option value="4" th:selected="${rating == 4}">4점</option>
-            <option value="3" th:selected="${rating == 3}">3점</option>
-            <option value="2" th:selected="${rating == 2}">2점</option>
-            <option value="1" th:selected="${rating == 1}">1점</option>
+            <option value="5" th:selected="${condition.rating == '5'}">5점</option>
+            <option value="4" th:selected="${condition.rating == '4'}">4점</option>
+            <option value="3" th:selected="${condition.rating == '3'}">3점</option>
+            <option value="2" th:selected="${condition.rating == '2'}">2점</option>
+            <option value="1" th:selected="${condition.rating == '1'}">1점</option>
         </select>
+
         <button type="submit">검색</button>
     </form>
 </div>

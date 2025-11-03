@@ -160,7 +160,7 @@ public class PostWebController {
         postService.updatePost(id, dto, images,userId);
         log.info("### [CHECK] Flash Attribute set to: {}", "게시글이 수정되었습니다.");
         redirectAttributes.addFlashAttribute("successMessage", "게시글이 수정되었습니다.");
-        return "redirect:/posts";
+        return "redirect:/posts/" + id;
     }
     @PostMapping("/{id}/delete")
     public String deletePost(@PathVariable Long id,
